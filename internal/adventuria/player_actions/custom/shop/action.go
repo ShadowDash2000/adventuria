@@ -4,6 +4,7 @@ import (
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_actions"
 	"bytes"
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"slices"
@@ -124,7 +125,19 @@ func (s *Shop) Refresh(ids []string) error {
 	return s.setPayload(payload)
 }
 
-func (s *Shop) SetItemIDs(ids []string) error {
+func (s *Shop) RefreshByFilterIDs() error {
+	if len(s.payload.Filter.Ids) == 0 {
+		return errors.New("shop: filter ids are empty")
+	}
+
+	if len(s.payload.Filter.Ids) <= s.payload.MaxItems {
+		return s.setItemIDs(s.payload.Filter.Ids)
+	}
+
+	return s.Refresh(s.payload.Filter.Ids)
+}
+
+func (s *Shop) setItemIDs(ids []string) error {
 	payload := s.payload
 	payload.Ids = slices.Clone(ids)
 

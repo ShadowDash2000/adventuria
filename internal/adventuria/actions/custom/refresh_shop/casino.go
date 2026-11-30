@@ -5,5 +5,5 @@ import (
 )
 
 func (r *RefreshShop) doCasinoRefresh(shop *shop.Shop) error {
-	return shop.SetItemIDs(shop.Filter().Ids)
+	return shop.RefreshByFilterIDs()
 }
