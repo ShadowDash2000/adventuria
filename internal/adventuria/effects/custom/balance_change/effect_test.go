@@ -13,7 +13,7 @@ func TestBalanceChange_CanUse(t *testing.T) {
 	factory := player.NewFactory(nil, nil)
 	eff := &BalanceChange{
 		EffectBase: effects.NewEffectBase(
-			*model.RestoreEffectInfo(model.EffectData{
+			model.RestoreEffectInfo(model.EffectData{
 				Id:   "eff1",
 				Type: Type,
 			}),
@@ -65,14 +65,17 @@ func TestBalanceChange_Subscribe(t *testing.T) {
 
 	t.Run("successful activation", func(t *testing.T) {
 		actor, called, callback := setup()
+
 		eff := &BalanceChange{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
-					Id:    "eff1",
-					Type:  Type,
-					Value: "100",
+				model.RestoreEffectInfo(model.EffectData{
+					Id:   "eff1",
+					Type: Type,
 				}),
 			),
+			payload: Payload{
+				Amount: new(100),
+			},
 		}
 
 		_, err := eff.Subscribe(ctx, actor, effectCtx, callback)
@@ -102,14 +105,17 @@ func TestBalanceChange_Subscribe(t *testing.T) {
 
 	t.Run("negative change", func(t *testing.T) {
 		actor, called, callback := setup()
+
 		eff := &BalanceChange{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
-					Id:    "eff2",
-					Type:  Type,
-					Value: "-30",
+				model.RestoreEffectInfo(model.EffectData{
+					Id:   "eff2",
+					Type: Type,
 				}),
 			),
+			payload: Payload{
+				Amount: new(-30),
+			},
 		}
 
 		_, err := eff.Subscribe(ctx, actor, effectCtx, callback)
@@ -138,17 +144,25 @@ func TestBalanceChange_Subscribe(t *testing.T) {
 
 	t.Run("wrong trigger item", func(t *testing.T) {
 		actor, called, callback := setup()
+
+		payloadJSON, err := Payload{
+			Amount: new(100),
+		}.Marshal()
+		if err != nil {
+			t.Fatal(err)
+		}
+
 		eff := &BalanceChange{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
-					Id:    "eff1",
-					Type:  Type,
-					Value: "100",
+				model.RestoreEffectInfo(model.EffectData{
+					Id:      "eff1",
+					Type:    Type,
+					Payload: payloadJSON,
 				}),
 			),
 		}
 
-		_, err := eff.Subscribe(ctx, actor, effectCtx, callback)
+		_, err = eff.Subscribe(ctx, actor, effectCtx, callback)
 		if err != nil {
 			t.Fatalf("Subscribe failed: %v", err)
 		}
@@ -169,32 +183,6 @@ func TestBalanceChange_Subscribe(t *testing.T) {
 
 		if actor.Player().Progress().Balance() != 50 {
 			t.Errorf("Balance should not change, got %d", actor.Player().Progress().Balance())
-		}
-	})
-}
-
-func TestBalanceChange_Verify(t *testing.T) {
-	ctx := t.Context()
-	eff := &BalanceChange{}
-
-	t.Run("success", func(t *testing.T) {
-		err := eff.Verify(ctx, "100")
-		if err != nil {
-			t.Errorf("Verify failed for valid value: %v", err)
-		}
-	})
-
-	t.Run("invalid value", func(t *testing.T) {
-		err := eff.Verify(ctx, "abc")
-		if err == nil {
-			t.Error("Verify should fail for non-integer value")
-		}
-	})
-
-	t.Run("empty value", func(t *testing.T) {
-		err := eff.Verify(ctx, "")
-		if err == nil {
-			t.Error("Verify should fail for empty value")
 		}
 	})
 }

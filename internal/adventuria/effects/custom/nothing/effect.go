@@ -19,19 +19,30 @@ const Type model.EffectType = "nothing"
 
 type Nothing struct {
 	effects.EffectBase
-	cells cellsService
+	payload Payload
+	cells   cellsService
 }
 
 func NewDef(cells cellsService) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &Nothing{
-				EffectBase: effects.NewEffectBase(effect),
-				cells:      cells,
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(cells, effect)
 		},
 	)
+}
+
+func New(cells cellsService, info *model.EffectInfo) (*Nothing, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &Nothing{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+		cells:      cells,
+	}, nil
 }
 
 func (n *Nothing) CanUse(_ context.Context, _ *player.Actor) bool {
@@ -44,8 +55,8 @@ func (n *Nothing) Subscribe(
 	effectCtx effects.Context,
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
-	switch n.Value() {
-	case useAfterItemAdd:
+	switch n.payload.UseType {
+	case UseTypeAfterItemAdd:
 		return []event.Unsubscribe{
 			actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemAddEvent) error {
 				if e.Item.Inventory().ID() == effectCtx.InvItemID {
@@ -54,14 +65,14 @@ func (n *Nothing) Subscribe(
 				return e.Next()
 			}, effectCtx.Priority),
 		}, nil
-	case useAfterItemUse:
+	case UseTypeAfterItemUse:
 		return []event.Unsubscribe{
 			actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
 				callback(ctx)
 				return e.Next()
 			}, effectCtx.Priority),
 		}, nil
-	case useBeforeGameDone:
+	case UseTypeBeforeGameDone:
 		return []event.Unsubscribe{
 			actor.Events().OnActivityDone().BindFuncWithPriority(func(ctx context.Context, e *model.OnActivityDoneEvent) error {
 				currentCell, err := n.cells.GetByPlayerWrapped(ctx, actor.Player())

@@ -24,6 +24,7 @@ var _ effects.Effect = (*GoToJail)(nil)
 const Type model.EffectType = "go_to_jail"
 
 type GoToJail struct {
+	payload Payload
 	effects.EffectBase
 	actions actionsService
 	board   boardService
@@ -32,14 +33,24 @@ type GoToJail struct {
 func NewDef(actions actionsService, board boardService) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &GoToJail{
-				EffectBase: effects.NewEffectBase(effect),
-				actions:    actions,
-				board:      board,
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(actions, board, effect)
 		},
 	)
+}
+
+func New(actions actionsService, board boardService, info *model.EffectInfo) (*GoToJail, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &GoToJail{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+		actions:    actions,
+		board:      board,
+	}, nil
 }
 
 func (g *GoToJail) CanUse(ctx context.Context, actor *player.Actor) bool {
@@ -64,8 +75,8 @@ func (g *GoToJail) Subscribe(
 	effectCtx effects.Context,
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
-	switch g.Value() {
-	case useAfterItemAdd:
+	switch g.payload.UseType {
+	case UseTypeAfterItemAdd:
 		return []event.Unsubscribe{
 			actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemAddEvent) error {
 				if e.Item.Inventory().ID() != effectCtx.InvItemID {
@@ -82,7 +93,7 @@ func (g *GoToJail) Subscribe(
 				return e.Next()
 			}, effectCtx.Priority),
 		}, nil
-	case useAfterItemUse:
+	case UseTypeAfterItemUse:
 		return []event.Unsubscribe{
 			actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
 				err := g.tryToApplyEffect(ctx, actor)

@@ -23,6 +23,7 @@ const Type model.EffectType = "add_items_to_inventory"
 
 type AddItemsToInventory struct {
 	effects.EffectBase
+	payload     Payload
 	inventories inventories
 	items       items
 }
@@ -30,14 +31,24 @@ type AddItemsToInventory struct {
 func NewDef(inventories inventories, items items) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &AddItemsToInventory{
-				EffectBase:  effects.NewEffectBase(effect),
-				inventories: inventories,
-				items:       items,
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(inventories, items, effect)
 		},
 	)
+}
+
+func New(inventories inventories, items items, info *model.EffectInfo) (*AddItemsToInventory, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &AddItemsToInventory{
+		EffectBase:  effects.NewEffectBase(info),
+		payload:     payload,
+		inventories: inventories,
+		items:       items,
+	}, nil
 }
 
 func (a *AddItemsToInventory) CanUse(_ context.Context, _ *player.Actor) bool {
@@ -52,8 +63,7 @@ func (a *AddItemsToInventory) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
-			ids := a.decodeValue(a.Value())
-			for _, id := range ids {
+			for _, id := range a.payload.ItemIds {
 				_, err := a.inventories.AddItemByID(ctx, actor, id, item_received.SourceAnotherItem)
 				if err != nil {
 					return err

@@ -1,14 +1,21 @@
 package effects
 
 import (
+	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
 	"fmt"
 	"iter"
 )
 
+type EffectCreator func(effect *model.EffectInfo) (Effect, error)
+
 type EffectDef struct {
-	t   model.EffectType
-	new EffectCreator
+	t model.EffectType
+	c EffectCreator
+}
+
+func (e *EffectDef) New(info *model.EffectInfo) (Effect, error) {
+	return e.c(info)
 }
 
 type EffectPersistentDef struct {
@@ -23,8 +30,6 @@ func (e *EffectPersistentDef) Type() model.EffectType {
 func (e *EffectPersistentDef) Effect() EffectPersistent {
 	return e.e
 }
-
-type EffectCreator func(effect model.EffectInfo) Effect
 
 var (
 	registry           = &Registry{effects: map[model.EffectType]EffectDef{}}
@@ -66,10 +71,10 @@ func (r *RegistryPersistent) GetAll() iter.Seq2[model.EffectType, EffectPersiste
 	}
 }
 
-func NewEffectDef(t model.EffectType, new EffectCreator) EffectDef {
+func NewEffectDef(t model.EffectType, c EffectCreator) EffectDef {
 	return EffectDef{
-		t:   t,
-		new: new,
+		t: t,
+		c: c,
 	}
 }
 
@@ -92,12 +97,12 @@ func Get(t model.EffectType) (EffectDef, bool) {
 	return registry.Get(t)
 }
 
-func Create(effect model.EffectInfo) (Effect, error) {
+func Create(effect *model.EffectInfo) (Effect, error) {
 	effectDef, ok := Get(effect.Type())
 	if !ok {
-		return nil, fmt.Errorf("effect type %s not registered", effect.Type())
+		return nil, fmt.Errorf("%w: %s", errs.ErrUnknownEffectType, effect.Type())
 	}
-	return effectDef.new(effect), nil
+	return effectDef.New(effect)
 }
 
 func GetAllPersistent() iter.Seq2[model.EffectType, EffectPersistentDef] {

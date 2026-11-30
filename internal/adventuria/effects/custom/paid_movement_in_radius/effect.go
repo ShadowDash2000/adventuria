@@ -34,6 +34,7 @@ const Type model.EffectType = "paid_movement_in_radius"
 
 type PaidMovementInRadius struct {
 	effects.EffectBase
+	payload Payload
 	actions actionsService
 	cells   cellsService
 	board   boardService
@@ -42,24 +43,29 @@ type PaidMovementInRadius struct {
 func NewDef(actions actionsService, cells cellsService, board boardService) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &PaidMovementInRadius{
-				EffectBase: effects.NewEffectBase(effect),
-				actions:    actions,
-				cells:      cells,
-				board:      board,
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(actions, cells, board, effect)
 		},
 	)
 }
 
-func (p *PaidMovementInRadius) CanUse(ctx context.Context, actor *player.Actor) bool {
-	effectValue, err := p.decodeValue(p.Value())
+func New(actions actionsService, cells cellsService, board boardService, info *model.EffectInfo) (*PaidMovementInRadius, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
 	if err != nil {
-		return false
+		return nil, err
 	}
 
-	if actor.Player().Progress().Balance() < effectValue.Price {
+	return &PaidMovementInRadius{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+		actions:    actions,
+		cells:      cells,
+		board:      board,
+	}, nil
+}
+
+func (p *PaidMovementInRadius) CanUse(ctx context.Context, actor *player.Actor) bool {
+	if actor.Player().Progress().Balance() < p.payload.Price {
 		return false
 	}
 
@@ -101,11 +107,6 @@ func (p *PaidMovementInRadius) Subscribe(
 				return errors.New("invalid cell_id")
 			}
 
-			effectValue, err := p.decodeValue(p.Value())
-			if err != nil {
-				return err
-			}
-
 			currentCell, err := p.cells.GetByID(ctx, actor.Player().LastAction().Cell())
 			if err != nil {
 				return err
@@ -121,7 +122,7 @@ func (p *PaidMovementInRadius) Subscribe(
 				return err
 			}
 
-			if distance == 0 || distance > effectValue.Radius {
+			if distance == 0 || distance > p.payload.Radius {
 				return errors.New("destination cell is too far")
 			}
 
@@ -130,7 +131,7 @@ func (p *PaidMovementInRadius) Subscribe(
 				return err
 			}
 
-			err = actor.Player().Progress().BalanceChange(-effectValue.Price)
+			err = actor.Player().Progress().BalanceChange(-p.payload.Price)
 			if err != nil {
 				return err
 			}

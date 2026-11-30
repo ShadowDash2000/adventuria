@@ -42,13 +42,13 @@ type TeleportToRandomCell struct {
 func NewDef(actions actionsService, cells cellsService, board boardService) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
+		func(effect *model.EffectInfo) (effects.Effect, error) {
 			return &TeleportToRandomCell{
 				EffectBase: effects.NewEffectBase(effect),
 				actions:    actions,
 				cells:      cells,
 				board:      board,
-			}
+			}, nil
 		},
 	)
 }

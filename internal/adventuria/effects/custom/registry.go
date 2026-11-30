@@ -11,8 +11,8 @@ import (
 	"adventuria/internal/adventuria/effects/custom/add_items_to_inventory"
 	"adventuria/internal/adventuria/effects/custom/balance_change"
 	"adventuria/internal/adventuria/effects/custom/cell_points_divide"
+	"adventuria/internal/adventuria/effects/custom/change_activity_by_id"
 	"adventuria/internal/adventuria/effects/custom/change_dices"
-	"adventuria/internal/adventuria/effects/custom/change_game_by_id"
 	"adventuria/internal/adventuria/effects/custom/change_game_price_filter"
 	"adventuria/internal/adventuria/effects/custom/choose_activity"
 	"adventuria/internal/adventuria/effects/custom/coins_for_all"
@@ -65,7 +65,7 @@ func RegisterEffects(
 		add_items_to_inventory.NewDef(inventories, items),
 		cell_points_divide.NewDef(),
 		change_dices.NewDef(),
-		change_game_by_id.NewDef(actions, activities),
+		change_activity_by_id.NewDef(actions, activities),
 		change_game_price_filter.NewDef(actions, activities),
 		choose_activity.NewDef(actions, activities),
 		coins_for_all.NewDef(progress, progressNotify, outboxes),

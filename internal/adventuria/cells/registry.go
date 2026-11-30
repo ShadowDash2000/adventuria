@@ -5,14 +5,14 @@ import "adventuria/internal/adventuria/model"
 type CellDef struct {
 	t          model.CellType
 	categories []string
-	new        CellCreator
+	c          CellCreator
 }
 
-func (c *CellDef) New(cell model.CellInfo) (Cell, error) {
-	return c.new(cell)
+func (c *CellDef) New(cell *model.CellInfo) (Cell, error) {
+	return c.c(cell)
 }
 
-type CellCreator func(cell model.CellInfo) (Cell, error)
+type CellCreator func(cell *model.CellInfo) (Cell, error)
 
 var registry = &Registry{cellDefs: map[model.CellType]CellDef{}}
 
@@ -31,11 +31,11 @@ func (r *Registry) Get(t model.CellType) (CellDef, bool) {
 	return a, ok
 }
 
-func NewCell(t model.CellType, new CellCreator, categories ...string) CellDef {
+func NewCell(t model.CellType, c CellCreator, categories ...string) CellDef {
 	return CellDef{
 		t:          t,
 		categories: categories,
-		new:        new,
+		c:          c,
 	}
 }
 

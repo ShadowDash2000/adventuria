@@ -1387,7 +1387,7 @@ func init() {
 						"hidden": false,
 						"id": "json494360628",
 						"maxSize": 0,
-						"name": "value",
+						"name": "payload",
 						"presentable": false,
 						"required": false,
 						"system": false,
@@ -1793,19 +1793,15 @@ func init() {
 						"type": "text"
 					},
 					{
-						"autogeneratePattern": "",
 						"help": "",
 						"hidden": false,
-						"id": "text494360628",
-						"max": 0,
-						"min": 0,
-						"name": "value",
-						"pattern": "",
+						"id": "json1110206997",
+						"maxSize": 0,
+						"name": "payload",
 						"presentable": false,
-						"primaryKey": false,
 						"required": false,
 						"system": false,
-						"type": "text"
+						"type": "json"
 					}
 				],
 				"id": "pbc_3646440256",
@@ -2862,7 +2858,7 @@ func init() {
 						"autogeneratePattern": "",
 						"help": "",
 						"hidden": false,
-						"id": "_clone_yPGu",
+						"id": "_clone_LnvH",
 						"max": 0,
 						"min": 0,
 						"name": "name",
@@ -2876,7 +2872,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_EboA",
+						"id": "_clone_pBOH",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_id",
@@ -2889,7 +2885,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_0t3U",
+						"id": "_clone_HbeU",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_price",
@@ -3125,7 +3121,7 @@ func init() {
 						"autogeneratePattern": "",
 						"help": "",
 						"hidden": false,
-						"id": "_clone_XM7I",
+						"id": "_clone_TkuY",
 						"max": 0,
 						"min": 0,
 						"name": "name",
@@ -3139,7 +3135,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_naND",
+						"id": "_clone_Yx2C",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_id",
@@ -3152,7 +3148,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_wt28",
+						"id": "_clone_mSjS",
 						"max": null,
 						"min": 0,
 						"name": "hltb_id",
@@ -3165,7 +3161,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_0ALt",
+						"id": "_clone_HSoS",
 						"max": null,
 						"min": 0,
 						"name": "hltb_campaign_time",
@@ -3488,7 +3484,7 @@ func init() {
 						"autogeneratePattern": "",
 						"help": "",
 						"hidden": false,
-						"id": "_clone_9ngm",
+						"id": "_clone_28UG",
 						"max": 0,
 						"min": 0,
 						"name": "name",
@@ -3502,7 +3498,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_MQ2v",
+						"id": "_clone_6bOM",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_id",
@@ -3515,7 +3511,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_nVGV",
+						"id": "_clone_mSCA",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_price",
@@ -3559,7 +3555,7 @@ func init() {
 						"autogeneratePattern": "",
 						"help": "",
 						"hidden": false,
-						"id": "_clone_rmt1",
+						"id": "_clone_tTA7",
 						"max": 0,
 						"min": 0,
 						"name": "name",
@@ -3573,7 +3569,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_ma5K",
+						"id": "_clone_0392",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_id",
@@ -3586,7 +3582,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_Kv0H",
+						"id": "_clone_Y0en",
 						"max": null,
 						"min": 0,
 						"name": "hltb_id",
@@ -3599,7 +3595,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_QlD6",
+						"id": "_clone_TAvp",
 						"max": null,
 						"min": 0,
 						"name": "hltb_campaign_time",

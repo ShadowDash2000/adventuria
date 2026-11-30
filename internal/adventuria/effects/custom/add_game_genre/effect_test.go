@@ -24,7 +24,7 @@ func TestAddGameGenre_CanUse(t *testing.T) {
 
 		eff := &AddGameGenre{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
+				model.RestoreEffectInfo(model.EffectData{
 					Id:   "eff1",
 					Type: Type,
 				}),
@@ -140,7 +140,7 @@ func TestAddGameGenre_Subscribe(t *testing.T) {
 
 		eff := &AddGameGenre{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
+				model.RestoreEffectInfo(model.EffectData{
 					Id:   "eff1",
 					Type: Type,
 				}),

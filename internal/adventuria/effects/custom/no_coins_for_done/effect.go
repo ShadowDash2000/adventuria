@@ -19,10 +19,10 @@ type NoCoinsForDone struct {
 func NewDef() effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
+		func(effect *model.EffectInfo) (effects.Effect, error) {
 			return &NoCoinsForDone{
 				EffectBase: effects.NewEffectBase(effect),
-			}
+			}, nil
 		},
 	)
 }

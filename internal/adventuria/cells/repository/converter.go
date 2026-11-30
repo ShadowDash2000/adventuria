@@ -5,6 +5,7 @@ import (
 	"adventuria/internal/adventuria/schema"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
 func RecordToCell(record *core.Record) *model.CellInfo {
@@ -31,18 +32,13 @@ func RecordToCell(record *core.Record) *model.CellInfo {
 		IsCustomFilterNotAllowed: record.GetBool(schema.CellSchema.IsCustomFilterNotAllowed),
 		IsChangeGameNotAllowed:   record.GetBool(schema.CellSchema.IsChangeGameNotAllowed),
 		DontGiveItemWheel:        record.GetBool(schema.CellSchema.DontGiveItemWheel),
-		Value:                    record.GetString(schema.CellSchema.Value),
+		Payload:                  record.Get(schema.CellSchema.Payload).(types.JSONRaw),
 		LocalOrder:               record.GetInt("local_order"),
 		GlobalOrder:              record.GetInt("global_order"),
 	})
 }
 
 func cellRowToCellInfo(dto *cellRow) *model.CellInfo {
-	value := ""
-	if dto.Value != nil {
-		value = *dto.Value
-	}
-
 	return model.RestoreCellInfo(model.CellData{
 		Id:                       dto.Id,
 		Disabled:                 dto.Disabled,
@@ -66,7 +62,7 @@ func cellRowToCellInfo(dto *cellRow) *model.CellInfo {
 		IsCustomFilterNotAllowed: dto.IsCustomFilterNotAllowed,
 		IsChangeGameNotAllowed:   dto.IsChangeGameNotAllowed,
 		DontGiveItemWheel:        dto.DontGiveItemWheel,
-		Value:                    value,
+		Payload:                  dto.Payload,
 		LocalOrder:               dto.LocalOrder,
 		GlobalOrder:              dto.GlobalOrder,
 	})

@@ -14,17 +14,28 @@ const Type model.EffectType = "points_change"
 
 type PointsChange struct {
 	effects.EffectBase
+	payload Payload
 }
 
 func NewDef() effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &PointsChange{
-				EffectBase: effects.NewEffectBase(effect),
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(effect)
 		},
 	)
+}
+
+func New(info *model.EffectInfo) (*PointsChange, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &PointsChange{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+	}, nil
 }
 
 func (p *PointsChange) CanUse(_ context.Context, _ *player.Actor) bool {
@@ -39,12 +50,7 @@ func (p *PointsChange) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnActivityDone().BindFuncWithPriority(func(ctx context.Context, e *model.OnActivityDoneEvent) error {
-			amount, err := p.decodeValue(p.Value())
-			if err != nil {
-				return err
-			}
-
-			e.Result.SetPoints(e.Result.Points() + amount)
+			e.Result.SetPoints(e.Result.Points() + p.payload.Amount)
 
 			if e.Mode == model.EffectRunModeApply {
 				callback(ctx)

@@ -15,11 +15,6 @@ type cellView struct {
 }
 
 func (p *PaidMovementInRadius) GetView(ctx context.Context, actor *player.Actor) (any, error) {
-	effectValue, err := p.decodeValue(p.Value())
-	if err != nil {
-		return nil, err
-	}
-
 	currentCell, err := p.cells.GetByID(ctx, actor.Player().LastAction().Cell())
 	if err != nil {
 		return nil, err
@@ -28,7 +23,7 @@ func (p *PaidMovementInRadius) GetView(ctx context.Context, actor *player.Actor)
 	currentCellOrder := currentCell.LocalOrder()
 	currentWorldId := currentCell.World()
 
-	startOrder := currentCellOrder - effectValue.Radius
+	startOrder := currentCellOrder - p.payload.Radius
 	if startOrder < 0 {
 		startOrder = 0
 	}
@@ -38,7 +33,7 @@ func (p *PaidMovementInRadius) GetView(ctx context.Context, actor *player.Actor)
 		return nil, err
 	}
 
-	endOrder := currentCellOrder + effectValue.Radius
+	endOrder := currentCellOrder + p.payload.Radius
 	if endOrder > worldCellsCount-1 {
 		endOrder = worldCellsCount - 1
 	}

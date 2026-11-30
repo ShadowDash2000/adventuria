@@ -3,25 +3,31 @@ package add_items_to_inventory
 import (
 	"adventuria/internal/adventuria/model"
 	"context"
-	"errors"
 	"fmt"
 )
 
 var _ model.Verifiable = (*AddItemsToInventory)(nil)
 
 func (a *AddItemsToInventory) Verify(ctx context.Context, value string) error {
-	ids := a.decodeValue(value)
-	if len(ids) == 0 {
-		return errors.New("item ids is empty")
-	}
-
-	items, err := a.items.GetByIDs(ctx, ids)
+	payload, err := NewPayloadFromJSON([]byte(value))
 	if err != nil {
 		return err
 	}
 
-	if len(ids) != len(items) {
-		return fmt.Errorf("some of ids not found: %s", value)
+	items, err := a.items.GetByIDs(ctx, payload.ItemIds)
+	if err != nil {
+		return err
+	}
+
+	itemsMap := make(map[string]struct{}, len(items))
+	for _, item := range items {
+		itemsMap[item.ID()] = struct{}{}
+	}
+
+	for _, itemId := range payload.ItemIds {
+		if _, ok := itemsMap[itemId]; !ok {
+			return fmt.Errorf("item %s not found", itemId)
+		}
 	}
 
 	return nil

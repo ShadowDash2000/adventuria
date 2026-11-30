@@ -41,15 +41,15 @@ func NewDef(
 ) cells.CellDef {
 	return cells.NewCell(
 		Type,
-		func(cell model.CellInfo) (cells.Cell, error) {
+		func(cell *model.CellInfo) (cells.Cell, error) {
 			return New(cellsService, boardService, actions, cell)
 		},
 		categories...,
 	)
 }
 
-func New(cellsService cellsService, boardService boardService, actionsService actionsService, cell model.CellInfo) (*CellTeleport, error) {
-	payload, err := NewPayloadFromJSON([]byte(cell.Value()))
+func New(cellsService cellsService, boardService boardService, actionsService actionsService, cell *model.CellInfo) (*CellTeleport, error) {
+	payload, err := NewPayloadFromJSON(cell.Payload())
 	if err != nil {
 		return nil, err
 	}

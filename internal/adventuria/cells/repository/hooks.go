@@ -27,14 +27,14 @@ func verify(ctx context.Context, cellInfo *model.CellInfo) error {
 		return fmt.Errorf("%w: %s", errs.ErrUnknownCellType, cellInfo.Type())
 	}
 
-	cell, err := cellDef.New(*cellInfo)
+	cell, err := cellDef.New(cellInfo)
 	if err != nil {
 		return err
 	}
 
 	cellVerifiable, ok := cell.(model.Verifiable)
 	if ok {
-		return cellVerifiable.Verify(ctx, cellInfo.Value())
+		return cellVerifiable.Verify(ctx, string(cellInfo.Payload()))
 	}
 
 	return nil

@@ -23,7 +23,7 @@ func TestChangeGamePriceFilter_CanUse(t *testing.T) {
 
 		eff := &ChangeGamePriceFilter{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
+				model.RestoreEffectInfo(model.EffectData{
 					Id:   "eff1",
 					Type: Type,
 				}),
@@ -170,7 +170,7 @@ func TestChangeGamePriceFilter_Subscribe(t *testing.T) {
 	ctx := t.Context()
 	factory := player.NewFactory(nil, nil)
 
-	setup := func(value string) (
+	setup := func(payload Payload) (
 		*ChangeGamePriceFilter,
 		*player.Actor,
 		*bool,
@@ -184,12 +184,12 @@ func TestChangeGamePriceFilter_Subscribe(t *testing.T) {
 
 		eff := &ChangeGamePriceFilter{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
-					Id:    "eff1",
-					Type:  Type,
-					Value: value,
+				model.RestoreEffectInfo(model.EffectData{
+					Id:   "eff1",
+					Type: Type,
 				}),
 			),
+			payload:    payload,
 			actions:    mActions,
 			activities: mActivities,
 		}
@@ -227,7 +227,11 @@ func TestChangeGamePriceFilter_Subscribe(t *testing.T) {
 	}
 
 	t.Run("usable min price", func(t *testing.T) {
-		eff, actor, called, callback, mCells, mActivities := setup("100;min;usable")
+		eff, actor, called, callback, mCells, mActivities := setup(Payload{
+			Price:     100,
+			PriceType: PriceTypeMin,
+			UseType:   UseTypeUsable,
+		})
 
 		mCell := &cellsMocks.RollableCell{
 			Cell: &cellsMocks.Cell{
@@ -265,7 +269,11 @@ func TestChangeGamePriceFilter_Subscribe(t *testing.T) {
 	})
 
 	t.Run("unusable max price", func(t *testing.T) {
-		eff, actor, called, callback, mCells, mActivities := setup("500;max;unusable")
+		eff, actor, called, callback, mCells, mActivities := setup(Payload{
+			Price:     500,
+			PriceType: PriceTypeMax,
+			UseType:   UseTypeUnusable,
+		})
 
 		mActions := eff.actions.(*actionsMocks.Actions)
 		mActions.CanDoFunc = func(ctx context.Context, actor *player.Actor, t model.ActionType) bool {
@@ -325,53 +333,6 @@ func TestChangeGamePriceFilter_Subscribe(t *testing.T) {
 
 		if !*called {
 			t.Error("Callback was not called on OnAfterItemAdd")
-		}
-	})
-}
-
-func TestChangeGamePriceFilter_Verify(t *testing.T) {
-	ctx := t.Context()
-	eff := &ChangeGamePriceFilter{}
-
-	t.Run("success min", func(t *testing.T) {
-		err := eff.Verify(ctx, "100;min;usable")
-		if err != nil {
-			t.Errorf("Verify failed: %v", err)
-		}
-	})
-
-	t.Run("success max unusable", func(t *testing.T) {
-		err := eff.Verify(ctx, "500;max;unusable")
-		if err != nil {
-			t.Errorf("Verify failed: %v", err)
-		}
-	})
-
-	t.Run("invalid format", func(t *testing.T) {
-		err := eff.Verify(ctx, "100;min")
-		if err == nil {
-			t.Error("Verify should fail for invalid format")
-		}
-	})
-
-	t.Run("invalid price", func(t *testing.T) {
-		err := eff.Verify(ctx, "abc;min;usable")
-		if err == nil {
-			t.Error("Verify should fail for invalid price")
-		}
-	})
-
-	t.Run("invalid price type", func(t *testing.T) {
-		err := eff.Verify(ctx, "100;middle;usable")
-		if err == nil {
-			t.Error("Verify should fail for invalid price type")
-		}
-	})
-
-	t.Run("invalid use type", func(t *testing.T) {
-		err := eff.Verify(ctx, "100;min;always")
-		if err == nil {
-			t.Error("Verify should fail for invalid use type")
 		}
 	})
 }

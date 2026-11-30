@@ -32,7 +32,7 @@ func NewEffects(logger *slog.Logger, repository repository, inventories inventor
 }
 
 func (e *Effects) CreateFromEffectInfo(info *model.EffectInfo) (Effect, error) {
-	return Create(*info)
+	return Create(info)
 }
 
 func (e *Effects) CreateFromEffectInfos(infos []*model.EffectInfo) ([]Effect, error) {

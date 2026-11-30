@@ -6,8 +6,8 @@ type EffectBase struct {
 	*model.EffectInfo
 }
 
-func NewEffectBase(info model.EffectInfo) EffectBase {
-	return EffectBase{&info}
+func NewEffectBase(info *model.EffectInfo) EffectBase {
+	return EffectBase{info}
 }
 
 func (e EffectBase) Data() *model.EffectInfo {

@@ -21,7 +21,7 @@ func TestAddItemsToInventory_CanUse(t *testing.T) {
 
 		eff := &AddItemsToInventory{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
+				model.RestoreEffectInfo(model.EffectData{
 					Id:   "eff1",
 					Type: Type,
 				}),
@@ -65,12 +65,17 @@ func TestAddItemsToInventory_Subscribe(t *testing.T) {
 
 		eff := &AddItemsToInventory{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
-					Id:    "eff1",
-					Type:  Type,
-					Value: "item1;item2",
+				model.RestoreEffectInfo(model.EffectData{
+					Id:   "eff1",
+					Type: Type,
 				}),
 			),
+			payload: Payload{
+				ItemIds: []string{
+					"item1",
+					"item2",
+				},
+			},
 			inventories: mInventories,
 			items:       mItems,
 		}
@@ -177,10 +182,24 @@ func TestAddItemsToInventory_Verify(t *testing.T) {
 		eff, mItems := setup()
 
 		mItems.GetByIDsFunc = func(ctx context.Context, ids []string) ([]*model.Item, error) {
-			return []*model.Item{{}, {}}, nil
+			return []*model.Item{
+				model.RestoreItem(model.ItemData{
+					Id: "item1",
+				}),
+				model.RestoreItem(model.ItemData{
+					Id: "item2",
+				}),
+			}, nil
 		}
 
-		err := eff.Verify(ctx, "item1;item2")
+		payloadJSON, err := Payload{
+			ItemIds: []string{"item1", "item2"},
+		}.Marshal()
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		err = eff.Verify(ctx, string(payloadJSON))
 		if err != nil {
 			t.Errorf("Verify failed: %v", err)
 		}

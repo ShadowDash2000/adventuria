@@ -10,8 +10,8 @@ type CellBase struct {
 	*model.CellInfo
 }
 
-func NewCellBase(cell model.CellInfo) CellBase {
-	return CellBase{&cell}
+func NewCellBase(cell *model.CellInfo) CellBase {
+	return CellBase{cell}
 }
 
 func (c CellBase) Data() *model.CellInfo {

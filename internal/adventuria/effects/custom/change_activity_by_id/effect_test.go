@@ -1,4 +1,4 @@
-package change_game_by_id
+package change_activity_by_id
 
 import (
 	"adventuria/internal/adventuria/actions"
@@ -15,11 +15,11 @@ func TestChangeGameById_CanUse(t *testing.T) {
 	ctx := t.Context()
 	factory := player.NewFactory(nil, nil)
 
-	setup := func() (*ChangeGameById, *actionsMocks.Actions) {
+	setup := func() (*ChangeActivityById, *actionsMocks.Actions) {
 		mActions := &actionsMocks.Actions{}
 		mActivities := &activitiesMocks.Activities{}
-		eff := &ChangeGameById{
-			EffectBase: effects.NewEffectBase(*model.RestoreEffectInfo(model.EffectData{
+		eff := &ChangeActivityById{
+			EffectBase: effects.NewEffectBase(model.RestoreEffectInfo(model.EffectData{
 				Id:   "eff1",
 				Type: Type,
 			})),
@@ -163,14 +163,17 @@ func TestChangeGameById_Subscribe(t *testing.T) {
 
 	t.Run("OnAfterItemUse - successful activity change", func(t *testing.T) {
 		actor, called, callback := setup()
-		eff := &ChangeGameById{
+
+		eff := &ChangeActivityById{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
-					Id:    "eff1",
-					Type:  Type,
-					Value: "new_game_id",
+				model.RestoreEffectInfo(model.EffectData{
+					Id:   "eff1",
+					Type: Type,
 				}),
 			),
+			payload: Payload{
+				ActivityId: "new_game_id",
+			},
 		}
 
 		_, err := eff.Subscribe(ctx, actor, effectCtx, callback)
@@ -196,7 +199,7 @@ func TestChangeGameById_Subscribe(t *testing.T) {
 
 	t.Run("OnAfterMove - call callback", func(t *testing.T) {
 		actor, called, callback := setup()
-		eff := &ChangeGameById{}
+		eff := &ChangeActivityById{}
 
 		_, err := eff.Subscribe(ctx, actor, effectCtx, callback)
 		if err != nil {

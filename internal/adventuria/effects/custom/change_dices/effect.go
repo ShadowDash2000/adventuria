@@ -14,17 +14,28 @@ const Type model.EffectType = "change_dices"
 
 type ChangeDices struct {
 	effects.EffectBase
+	payload Payload
 }
 
 func NewDef() effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &ChangeDices{
-				EffectBase: effects.NewEffectBase(effect),
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(effect)
 		},
 	)
+}
+
+func New(info *model.EffectInfo) (*ChangeDices, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &ChangeDices{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+	}, nil
 }
 
 func (c *ChangeDices) CanUse(_ context.Context, _ *player.Actor) bool {
@@ -39,12 +50,8 @@ func (c *ChangeDices) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnBeforeRoll().BindFuncWithPriority(func(ctx context.Context, e *model.OnBeforeRollEvent) error {
-			dices, err := c.decodeValue(c.Value())
-			if err != nil {
-				return err
-			}
+			e.Dices = c.payload.Dices()
 
-			e.Dices = dices
 			callback(ctx)
 
 			return e.Next()

@@ -27,6 +27,7 @@ const Type model.EffectType = "coins_for_all"
 
 type CoinsForAll struct {
 	effects.EffectBase
+	payload  Payload
 	progress progress
 	notify   notify
 	outboxes outboxes
@@ -35,15 +36,25 @@ type CoinsForAll struct {
 func NewDef(progress progress, notify notify, outboxes outboxes) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &CoinsForAll{
-				EffectBase: effects.NewEffectBase(effect),
-				progress:   progress,
-				notify:     notify,
-				outboxes:   outboxes,
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(progress, notify, outboxes, effect)
 		},
 	)
+}
+
+func New(progress progress, notify notify, outboxes outboxes, info *model.EffectInfo) (*CoinsForAll, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &CoinsForAll{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+		progress:   progress,
+		notify:     notify,
+		outboxes:   outboxes,
+	}, nil
 }
 
 func (c *CoinsForAll) CanUse(_ context.Context, _ *player.Actor) bool {
@@ -58,17 +69,12 @@ func (c *CoinsForAll) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
-			effectValue, err := c.decodeValue(c.Value())
+			err := actor.Player().Progress().BalanceChange(c.payload.CoinsForPlayer)
 			if err != nil {
 				return err
 			}
 
-			err = actor.Player().Progress().BalanceChange(effectValue.CoinsForPlayer)
-			if err != nil {
-				return err
-			}
-
-			err = c.notify.BalanceChangeNotify(ctx, actor.Player().Progress().ID(), effectValue.CoinsForPlayer)
+			err = c.notify.BalanceChangeNotify(ctx, actor.Player().Progress().ID(), c.payload.CoinsForPlayer)
 			if err != nil {
 				return err
 			}
@@ -85,7 +91,7 @@ func (c *CoinsForAll) Subscribe(
 
 				task, err := change_balance.New(change_balance.Payload{
 					ProgressId: p.ID(),
-					Amount:     &effectValue.CoinsForOther,
+					Amount:     &c.payload.CoinsForOther,
 				})
 				if err != nil {
 					return err

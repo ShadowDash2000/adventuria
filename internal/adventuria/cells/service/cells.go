@@ -49,7 +49,7 @@ func toCell(cell *model.CellInfo) (cells.Cell, error) {
 	if !ok {
 		return nil, fmt.Errorf("%w: %s", errs.ErrUnknownCellType, cell.Type())
 	}
-	return cellDef.New(*cell)
+	return cellDef.New(cell)
 }
 
 func (c *Cells) Wrap(cell *model.CellInfo) (cells.Cell, error) {

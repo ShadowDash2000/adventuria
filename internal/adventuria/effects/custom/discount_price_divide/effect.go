@@ -14,17 +14,28 @@ const Type model.EffectType = "discount_price_divide"
 
 type DiscountPriceDivide struct {
 	effects.EffectBase
+	payload Payload
 }
 
 func NewDef() effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &DiscountPriceDivide{
-				EffectBase: effects.NewEffectBase(effect),
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(effect)
 		},
 	)
+}
+
+func New(info *model.EffectInfo) (*DiscountPriceDivide, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &DiscountPriceDivide{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+	}, nil
 }
 
 func (d *DiscountPriceDivide) CanUse(_ context.Context, _ *player.Actor) bool {
@@ -39,12 +50,7 @@ func (d *DiscountPriceDivide) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnItemBuy().BindFuncWithPriority(func(ctx context.Context, e *model.OnItemBuyEvent) error {
-			divider, err := d.decodeValue(d.Value())
-			if err != nil {
-				return err
-			}
-
-			e.Result.SetPrice(e.Result.Price() / divider)
+			e.Result.SetPrice(e.Result.Price() / d.payload.Divider)
 
 			if e.Mode == model.EffectRunModeApply {
 				callback(ctx)

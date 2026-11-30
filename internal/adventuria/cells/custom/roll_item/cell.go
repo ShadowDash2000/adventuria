@@ -30,15 +30,15 @@ func NewDef(
 ) cells.CellDef {
 	return cells.NewCell(
 		Type,
-		func(cell model.CellInfo) (cells.Cell, error) {
+		func(cell *model.CellInfo) (cells.Cell, error) {
 			return New(itemsService, cell)
 		},
 		categories...,
 	)
 }
 
-func New(itemsService itemsService, cell model.CellInfo) (*CellRollItem, error) {
-	payload, err := NewPayloadFromJSON([]byte(cell.Value()))
+func New(itemsService itemsService, cell *model.CellInfo) (*CellRollItem, error) {
+	payload, err := NewPayloadFromJSON(cell.Payload())
 	if err != nil {
 		return nil, err
 	}

@@ -42,13 +42,13 @@ type ReturnToPrevCell struct {
 func NewDef(actions actionsService, board boardService, cells cellsService) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
+		func(effect *model.EffectInfo) (effects.Effect, error) {
 			return &ReturnToPrevCell{
 				EffectBase: effects.NewEffectBase(effect),
 				actions:    actions,
 				board:      board,
 				cells:      cells,
-			}
+			}, nil
 		},
 	)
 }

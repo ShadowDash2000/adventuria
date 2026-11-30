@@ -33,12 +33,12 @@ type ChooseActivity struct {
 func NewDef(actions actionsService, activities activities) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
+		func(effect *model.EffectInfo) (effects.Effect, error) {
 			return &ChooseActivity{
 				EffectBase: effects.NewEffectBase(effect),
 				actions:    actions,
 				activities: activities,
-			}
+			}, nil
 		},
 	)
 }

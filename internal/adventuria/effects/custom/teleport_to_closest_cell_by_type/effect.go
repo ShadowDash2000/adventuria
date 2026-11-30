@@ -25,6 +25,7 @@ const Type model.EffectType = "teleport_to_closest_cell_by_type"
 
 type TeleportToClosestCellByType struct {
 	effects.EffectBase
+	payload Payload
 	actions actionsService
 	board   boardService
 }
@@ -32,14 +33,24 @@ type TeleportToClosestCellByType struct {
 func NewDef(actions actionsService, board boardService) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &TeleportToClosestCellByType{
-				EffectBase: effects.NewEffectBase(effect),
-				actions:    actions,
-				board:      board,
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(actions, board, effect)
 		},
 	)
+}
+
+func New(actions actionsService, board boardService, info *model.EffectInfo) (*TeleportToClosestCellByType, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &TeleportToClosestCellByType{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+		actions:    actions,
+		board:      board,
+	}, nil
 }
 
 func (t *TeleportToClosestCellByType) CanUse(ctx context.Context, actor *player.Actor) bool {
@@ -65,8 +76,7 @@ func (t *TeleportToClosestCellByType) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
-			cellType := t.decodeValue(t.Value())
-			_, err := t.board.MoveToClosestCellType(ctx, actor, cellType)
+			_, err := t.board.MoveToClosestCellType(ctx, actor, t.payload.CellType)
 			if err != nil {
 				return err
 			}

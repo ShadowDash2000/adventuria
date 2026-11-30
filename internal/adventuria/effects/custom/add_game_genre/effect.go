@@ -38,13 +38,13 @@ type AddGameGenre struct {
 func NewDef(actions actionsService, genres genres, activities activities) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
+		func(effect *model.EffectInfo) (effects.Effect, error) {
 			return &AddGameGenre{
 				EffectBase: effects.NewEffectBase(effect),
 				actions:    actions,
 				genres:     genres,
 				activities: activities,
-			}
+			}, nil
 		},
 	)
 }

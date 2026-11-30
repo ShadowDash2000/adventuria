@@ -5,14 +5,15 @@ import (
 	"adventuria/internal/adventuria/schema"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
 func RecordToEffect(record *core.Record) *model.EffectInfo {
 	return model.RestoreEffectInfo(model.EffectData{
-		Id:    record.Id,
-		Name:  record.GetString(schema.EffectSchema.Name),
-		Type:  model.EffectType(record.GetString(schema.EffectSchema.Type)),
-		Value: record.GetString(schema.EffectSchema.Value),
+		Id:      record.Id,
+		Name:    record.GetString(schema.EffectSchema.Name),
+		Type:    model.EffectType(record.GetString(schema.EffectSchema.Type)),
+		Payload: record.Get(schema.EffectSchema.Payload).(types.JSONRaw),
 	})
 }
 

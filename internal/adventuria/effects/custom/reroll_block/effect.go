@@ -19,10 +19,10 @@ type RerollBlock struct {
 func NewDef() effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
+		func(effect *model.EffectInfo) (effects.Effect, error) {
 			return &RerollBlock{
 				EffectBase: effects.NewEffectBase(effect),
-			}
+			}, nil
 		},
 	)
 }

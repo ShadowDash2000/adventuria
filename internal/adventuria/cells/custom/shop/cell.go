@@ -36,7 +36,7 @@ func NewDef(
 ) cells.CellDef {
 	return cells.NewCell(
 		cellType,
-		func(cell model.CellInfo) (cells.Cell, error) {
+		func(cell *model.CellInfo) (cells.Cell, error) {
 			return &CellShop{
 				CellBase:      cells.NewCellBase(cell),
 				itemsType:     itemsType,

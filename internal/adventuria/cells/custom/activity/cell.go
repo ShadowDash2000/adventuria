@@ -29,7 +29,7 @@ func NewDef(
 ) cells.CellDef {
 	return cells.NewCell(
 		model.CellType(activityType),
-		func(cell model.CellInfo) (cells.Cell, error) {
+		func(cell *model.CellInfo) (cells.Cell, error) {
 			return &CellActivity{
 				CellBase: cells.NewCellBase(cell),
 				filters:  activityFilters,

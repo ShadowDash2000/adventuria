@@ -21,7 +21,7 @@ func TestChooseActivity_CanUse(t *testing.T) {
 
 		eff := &ChooseActivity{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
+				model.RestoreEffectInfo(model.EffectData{
 					Id:   "eff1",
 					Type: Type,
 				}),
@@ -84,7 +84,7 @@ func TestChooseActivity_Subscribe(t *testing.T) {
 
 		eff := &ChooseActivity{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
+				model.RestoreEffectInfo(model.EffectData{
 					Id:   "eff1",
 					Type: Type,
 				}),

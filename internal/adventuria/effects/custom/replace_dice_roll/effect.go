@@ -14,17 +14,28 @@ const Type model.EffectType = "replace_dice_roll"
 
 type ReplaceDiceRoll struct {
 	effects.EffectBase
+	payload Payload
 }
 
 func NewDef() effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &ReplaceDiceRoll{
-				EffectBase: effects.NewEffectBase(effect),
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(effect)
 		},
 	)
+}
+
+func New(info *model.EffectInfo) (*ReplaceDiceRoll, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &ReplaceDiceRoll{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+	}, nil
 }
 
 func (r *ReplaceDiceRoll) CanUse(_ context.Context, _ *player.Actor) bool {
@@ -39,12 +50,8 @@ func (r *ReplaceDiceRoll) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnBeforeRollMove().BindFuncWithPriority(func(ctx context.Context, e *model.OnBeforeRollMoveEvent) error {
-			roll, err := r.decodeValue(r.Value())
-			if err != nil {
-				return err
-			}
+			e.N = r.payload.Roll
 
-			e.N = roll
 			callback(ctx)
 
 			return e.Next()

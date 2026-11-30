@@ -24,11 +24,11 @@ type DropInventory struct {
 func NewDef(inventories inventories) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
+		func(effect *model.EffectInfo) (effects.Effect, error) {
 			return &DropInventory{
 				EffectBase:  effects.NewEffectBase(effect),
 				inventories: inventories,
-			}
+			}, nil
 		},
 	)
 }

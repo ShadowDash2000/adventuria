@@ -7,8 +7,8 @@ import (
 	"adventuria/internal/adventuria/activities"
 	customCells "adventuria/internal/adventuria/cells/custom"
 	cellRepo "adventuria/internal/adventuria/cells/repository"
-	"adventuria/internal/adventuria/effects"
 	customEffects "adventuria/internal/adventuria/effects/custom"
+	effectsRepo "adventuria/internal/adventuria/effects/repository"
 	customBehaviors "adventuria/internal/adventuria/npcs/behaviors/custom"
 	customOutboxes "adventuria/internal/adventuria/outboxes/custom"
 	customPlayerActions "adventuria/internal/adventuria/player_actions/custom"
@@ -121,7 +121,7 @@ func (g *Game) init(ctx context.Context, pb core.App) (*Registry, error) {
 	// hooks
 	g.bindHooks(ctx, pb)
 	cellRepo.BindHooks(pb)
-	effects.BindHooks(pb)
+	effectsRepo.BindHooks(pb)
 	action_events.BindHooks(pb)
 	activities.BindHooks(pb, registry.RelationRepo())
 	stream_tracker.BindHooks(pb, registry.StreamTracker())

@@ -14,17 +14,28 @@ const Type model.EffectType = "cell_points_divide"
 
 type CellPointsDivide struct {
 	effects.EffectBase
+	payload Payload
 }
 
 func NewDef() effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &CellPointsDivide{
-				EffectBase: effects.NewEffectBase(effect),
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(effect)
 		},
 	)
+}
+
+func New(info *model.EffectInfo) (*CellPointsDivide, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &CellPointsDivide{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+	}, nil
 }
 
 func (c *CellPointsDivide) CanUse(_ context.Context, _ *player.Actor) bool {
@@ -39,12 +50,7 @@ func (c *CellPointsDivide) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnActivityDone().BindFuncWithPriority(func(ctx context.Context, e *model.OnActivityDoneEvent) error {
-			divider, err := c.decodeValue(c.Value())
-			if err != nil {
-				return err
-			}
-
-			e.Result.SetPoints(e.Result.Points() / divider)
+			e.Result.SetPoints(e.Result.Points() / c.payload.Divider)
 
 			if e.Mode == model.EffectRunModeApply {
 				callback(ctx)

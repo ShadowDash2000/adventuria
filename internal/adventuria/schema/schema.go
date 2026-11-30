@@ -247,15 +247,15 @@ var ItemSchema = struct {
 }
 
 var EffectSchema = struct {
-	Id    string
-	Name  string
-	Type  string
-	Value string
+	Id      string
+	Name    string
+	Type    string
+	Payload string
 }{
-	Id:    "id",
-	Name:  "name",
-	Type:  "type",
-	Value: "value",
+	Id:      "id",
+	Name:    "name",
+	Type:    "type",
+	Payload: "payload",
 }
 
 var CellSchema = struct {
@@ -281,7 +281,7 @@ var CellSchema = struct {
 	IsCustomFilterNotAllowed string
 	IsChangeGameNotAllowed   string
 	DontGiveItemWheel        string
-	Value                    string
+	Payload                  string
 }{
 	Id:                       "id",
 	Disabled:                 "disabled",
@@ -305,7 +305,7 @@ var CellSchema = struct {
 	IsCustomFilterNotAllowed: "is_custom_filter_not_allowed",
 	IsChangeGameNotAllowed:   "is_change_game_not_allowed",
 	DontGiveItemWheel:        "dont_give_item_wheel",
-	Value:                    "value",
+	Payload:                  "payload",
 }
 
 var SettingsSchema = struct {

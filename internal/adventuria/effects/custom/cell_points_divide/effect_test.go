@@ -13,7 +13,7 @@ func TestCellPointsDivide_CanUse(t *testing.T) {
 	factory := player.NewFactory(nil, nil)
 	eff := &CellPointsDivide{
 		EffectBase: effects.NewEffectBase(
-			*model.RestoreEffectInfo(model.EffectData{
+			model.RestoreEffectInfo(model.EffectData{
 				Id:   "eff1",
 				Type: Type,
 			}),
@@ -61,14 +61,17 @@ func TestCellPointsDivide_Subscribe(t *testing.T) {
 
 	t.Run("on done - divide points", func(t *testing.T) {
 		actor, called, callback := setup()
+
 		eff := &CellPointsDivide{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
-					Id:    "eff1",
-					Type:  Type,
-					Value: "2",
+				model.RestoreEffectInfo(model.EffectData{
+					Id:   "eff1",
+					Type: Type,
 				}),
 			),
+			payload: Payload{
+				Divider: 2,
+			},
 		}
 
 		_, err := eff.Subscribe(ctx, actor, effectCtx, callback)
@@ -98,14 +101,17 @@ func TestCellPointsDivide_Subscribe(t *testing.T) {
 
 	t.Run("on after move - call callback", func(t *testing.T) {
 		actor, called, callback := setup()
+
 		eff := &CellPointsDivide{
 			EffectBase: effects.NewEffectBase(
-				*model.RestoreEffectInfo(model.EffectData{
-					Id:    "eff1",
-					Type:  Type,
-					Value: "2",
+				model.RestoreEffectInfo(model.EffectData{
+					Id:   "eff1",
+					Type: Type,
 				}),
 			),
+			payload: Payload{
+				Divider: 2,
+			},
 		}
 
 		_, err := eff.Subscribe(ctx, actor, effectCtx, callback)
@@ -120,39 +126,6 @@ func TestCellPointsDivide_Subscribe(t *testing.T) {
 
 		if !*called {
 			t.Error("Callback was not called")
-		}
-	})
-}
-
-func TestCellPointsDivide_Verify(t *testing.T) {
-	ctx := t.Context()
-	eff := &CellPointsDivide{}
-
-	t.Run("success", func(t *testing.T) {
-		err := eff.Verify(ctx, "2")
-		if err != nil {
-			t.Errorf("Verify failed for valid value: %v", err)
-		}
-	})
-
-	t.Run("invalid value", func(t *testing.T) {
-		err := eff.Verify(ctx, "abc")
-		if err == nil {
-			t.Error("Verify should fail for non-integer value")
-		}
-	})
-
-	t.Run("zero value", func(t *testing.T) {
-		err := eff.Verify(ctx, "0")
-		if err == nil {
-			t.Error("Verify should fail for zero value")
-		}
-	})
-
-	t.Run("negative value", func(t *testing.T) {
-		err := eff.Verify(ctx, "-1")
-		if err == nil {
-			t.Error("Verify should fail for negative value")
 		}
 	})
 }

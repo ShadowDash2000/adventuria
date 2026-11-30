@@ -24,11 +24,11 @@ type SaveFromHole struct {
 func NewDef(cells cellsService) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
+		func(effect *model.EffectInfo) (effects.Effect, error) {
 			return &SaveFromHole{
 				EffectBase: effects.NewEffectBase(effect),
 				cells:      cells,
-			}
+			}, nil
 		},
 	)
 }

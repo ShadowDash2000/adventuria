@@ -19,7 +19,7 @@ type CellStart struct {
 func NewDef() cells.CellDef {
 	return cells.NewCell(
 		Type,
-		func(cell model.CellInfo) (cells.Cell, error) {
+		func(cell *model.CellInfo) (cells.Cell, error) {
 			return &CellStart{
 				cells.NewCellBase(cell),
 			}, nil

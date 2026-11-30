@@ -24,6 +24,7 @@ const Type model.EffectType = "change_game_price_filter"
 
 type ChangeGamePriceFilter struct {
 	effects.EffectBase
+	payload    Payload
 	actions    actionsService
 	activities activities
 }
@@ -31,14 +32,24 @@ type ChangeGamePriceFilter struct {
 func NewDef(actions actionsService, activities activities) effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &ChangeGamePriceFilter{
-				EffectBase: effects.NewEffectBase(effect),
-				actions:    actions,
-				activities: activities,
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(actions, activities, effect)
 		},
 	)
+}
+
+func New(actions actionsService, activities activities, info *model.EffectInfo) (*ChangeGamePriceFilter, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &ChangeGamePriceFilter{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+		actions:    actions,
+		activities: activities,
+	}, nil
 }
 
 func (c *ChangeGamePriceFilter) CanUse(ctx context.Context, actor *player.Actor) bool {
@@ -72,16 +83,11 @@ func (c *ChangeGamePriceFilter) Subscribe(
 	effectCtx effects.Context,
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
-	effectValue, err := c.decodeValue(c.Value())
-	if err != nil {
-		return nil, err
-	}
-
-	switch effectValue.UseType {
-	case useTypeUsable:
+	switch c.payload.UseType {
+	case UseTypeUsable:
 		return []event.Unsubscribe{
 			actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
-				err := c.tryToApplyEffect(ctx, actor.Player(), effectValue)
+				err := c.tryToApplyEffect(ctx, actor.Player())
 				if err != nil {
 					return err
 				}
@@ -91,14 +97,14 @@ func (c *ChangeGamePriceFilter) Subscribe(
 				return e.Next()
 			}, effectCtx.Priority),
 		}, nil
-	case useTypeUnusable:
+	case UseTypeUnusable:
 		return []event.Unsubscribe{
 			actor.Events().OnAfterApplyMovement().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterApplyMovementEvent) error {
 				if !c.CanUse(ctx, actor) {
 					return e.Next()
 				}
 
-				err := c.tryToApplyEffect(ctx, actor.Player(), effectValue)
+				err := c.tryToApplyEffect(ctx, actor.Player())
 				if err != nil {
 					return err
 				}
@@ -116,7 +122,7 @@ func (c *ChangeGamePriceFilter) Subscribe(
 					return e.Next()
 				}
 
-				err := c.tryToApplyEffect(ctx, actor.Player(), effectValue)
+				err := c.tryToApplyEffect(ctx, actor.Player())
 				if err != nil {
 					return err
 				}
@@ -130,18 +136,18 @@ func (c *ChangeGamePriceFilter) Subscribe(
 	return nil, nil
 }
 
-func (c *ChangeGamePriceFilter) tryToApplyEffect(ctx context.Context, player *model.Player, effectValue *effectValue) error {
+func (c *ChangeGamePriceFilter) tryToApplyEffect(ctx context.Context, player *model.Player) error {
 	actionState := player.LastAction().State()
 	if actionState.ActivityFilter == nil {
 		return errs.ErrNoActiveActivityFilter
 	}
 
-	if effectValue.PriceType == priceTypeMin {
-		actionState.ActivityFilter.MinPrice = effectValue.Price
+	if c.payload.PriceType == PriceTypeMin {
+		actionState.ActivityFilter.MinPrice = c.payload.Price
 		actionState.ActivityFilter.MaxPrice = -1
-	} else if effectValue.PriceType == priceTypeMax {
+	} else if c.payload.PriceType == PriceTypeMax {
 		actionState.ActivityFilter.MinPrice = -1
-		actionState.ActivityFilter.MaxPrice = effectValue.Price
+		actionState.ActivityFilter.MaxPrice = c.payload.Price
 	}
 
 	ids, err := c.activities.GetRandomIDsByFilter(ctx, *actionState.ActivityFilter)

@@ -33,7 +33,7 @@ type CellData struct {
 	IsCustomFilterNotAllowed bool
 	IsChangeGameNotAllowed   bool
 	DontGiveItemWheel        bool
-	Value                    string
+	Payload                  []byte
 
 	LocalOrder  int
 	GlobalOrder int
@@ -135,8 +135,8 @@ func (c *CellInfo) DontGiveItemWheel() bool {
 	return c.data.DontGiveItemWheel
 }
 
-func (c *CellInfo) Value() string {
-	return c.data.Value
+func (c *CellInfo) Payload() []byte {
+	return c.data.Payload
 }
 
 func (c *CellInfo) LocalOrder() int {

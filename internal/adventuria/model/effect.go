@@ -1,12 +1,14 @@
 package model
 
+import "slices"
+
 type EffectType string
 
 type EffectData struct {
-	Id    string
-	Name  string
-	Type  EffectType
-	Value string
+	Id      string
+	Name    string
+	Type    EffectType
+	Payload []byte
 }
 
 type EffectInfo struct {
@@ -23,10 +25,10 @@ func (e *EffectInfo) Clone() *EffectInfo {
 	}
 
 	return &EffectInfo{data: EffectData{
-		Id:    e.data.Id,
-		Name:  e.data.Name,
-		Type:  e.data.Type,
-		Value: e.data.Value,
+		Id:      e.data.Id,
+		Name:    e.data.Name,
+		Type:    e.data.Type,
+		Payload: slices.Clone(e.data.Payload),
 	}}
 }
 
@@ -42,6 +44,6 @@ func (e *EffectInfo) Type() EffectType {
 	return e.data.Type
 }
 
-func (e *EffectInfo) Value() string {
-	return e.data.Value
+func (e *EffectInfo) Payload() []byte {
+	return e.data.Payload
 }

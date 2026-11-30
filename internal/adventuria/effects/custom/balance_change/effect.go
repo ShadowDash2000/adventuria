@@ -14,17 +14,28 @@ const Type model.EffectType = "balance_change"
 
 type BalanceChange struct {
 	effects.EffectBase
+	payload Payload
 }
 
 func NewDef() effects.EffectDef {
 	return effects.NewEffectDef(
 		Type,
-		func(effect model.EffectInfo) effects.Effect {
-			return &BalanceChange{
-				EffectBase: effects.NewEffectBase(effect),
-			}
+		func(effect *model.EffectInfo) (effects.Effect, error) {
+			return New(effect)
 		},
 	)
+}
+
+func New(info *model.EffectInfo) (*BalanceChange, error) {
+	payload, err := NewPayloadFromJSON(info.Payload())
+	if err != nil {
+		return nil, err
+	}
+
+	return &BalanceChange{
+		EffectBase: effects.NewEffectBase(info),
+		payload:    payload,
+	}, nil
 }
 
 func (b *BalanceChange) CanUse(_ context.Context, _ *player.Actor) bool {
@@ -43,12 +54,7 @@ func (b *BalanceChange) Subscribe(
 				return e.Next()
 			}
 
-			amount, err := b.decodeValue(b.Value())
-			if err != nil {
-				return err
-			}
-
-			err = actor.Player().Progress().BalanceChange(amount)
+			err := actor.Player().Progress().BalanceChange(*b.payload.Amount)
 			if err != nil {
 				return err
 			}
