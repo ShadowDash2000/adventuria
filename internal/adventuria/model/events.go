@@ -291,7 +291,6 @@ type OnBeforeCurrentCellEvent struct {
 type OnItemBuyEvent struct {
 	event.Event
 	Mode   EffectRunMode
-	Item   *Item
 	Result *BuyResult
 }
 type OnBeforeTeleportOnCellEvent struct {

@@ -18,10 +18,9 @@ type playerActions interface {
 
 var _ player.CellReached = (*CellShop)(nil)
 
-const shopMaxItems = 6
-
 type CellShop struct {
 	cells.CellBase
+	theme         string
 	itemsType     model.ItemType
 	items         itemsService
 	playerActions playerActions
@@ -29,6 +28,7 @@ type CellShop struct {
 
 func NewDef(
 	cellType model.CellType,
+	theme string,
 	itemsType model.ItemType,
 	items itemsService,
 	playerActions playerActions,
@@ -39,6 +39,7 @@ func NewDef(
 		func(cell *model.CellInfo) (cells.Cell, error) {
 			return &CellShop{
 				CellBase:      cells.NewCellBase(cell),
+				theme:         theme,
 				itemsType:     itemsType,
 				items:         items,
 				playerActions: playerActions,
@@ -57,7 +58,8 @@ func (c *CellShop) OnPlayerReached(ctx context.Context, actor *player.Actor, _ *
 	}
 
 	shopAction, err := shop.New(shop.Payload{
-		Type: shop.TypeBuffet,
+		Type:  shop.TypeDefault,
+		Theme: c.theme,
 		Filter: shop.Filter{
 			ItemType: c.itemsType,
 		},

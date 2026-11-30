@@ -43,7 +43,7 @@ import (
 	"adventuria/internal/adventuria/effects/custom/teleport_to_random_cell"
 	"adventuria/internal/adventuria/genres"
 	"adventuria/internal/adventuria/inventories"
-	"adventuria/internal/adventuria/items"
+	itemsService "adventuria/internal/adventuria/items/service"
 	"adventuria/internal/adventuria/outboxes"
 	"adventuria/internal/adventuria/player_progress"
 )
@@ -53,7 +53,7 @@ func RegisterEffects(
 	cells *cellsService.Cells,
 	genres *genres.Genres,
 	inventories *inventories.Inventories,
-	items *items.Items,
+	items *itemsService.Items,
 	activities *activities.Activities,
 	progress *player_progress.PlayerProgress,
 	progressNotify *player_progress.PlayerProgressNotify,

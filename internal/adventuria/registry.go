@@ -44,8 +44,10 @@ import (
 	genresRepo "adventuria/internal/adventuria/genres/repository"
 	"adventuria/internal/adventuria/inventories"
 	inventoriesRepo "adventuria/internal/adventuria/inventories/repository"
-	"adventuria/internal/adventuria/items"
 	itemsRepo "adventuria/internal/adventuria/items/repository"
+	itemsViewRepo "adventuria/internal/adventuria/items/repository/view"
+	itemsService "adventuria/internal/adventuria/items/service"
+	itemsView "adventuria/internal/adventuria/items/service/view"
 	"adventuria/internal/adventuria/npcs"
 	"adventuria/internal/adventuria/npcs/behaviors"
 	npcsRepo "adventuria/internal/adventuria/npcs/repository"
@@ -113,6 +115,7 @@ type Registry struct {
 	activitiesRepo          *activitiesRepo.Repository
 	activityFiltersRepo     *activityFiltersRepo.Repository
 	itemsRepo               *itemsRepo.Repository
+	itemsViewRepo           *itemsViewRepo.Repository
 	genresRepo              *genresRepo.Repository
 	reviewsRepo             *reviewsRepo.Repository
 	reviewsFilesRepo        *reviewsStorageRepo.Repository
@@ -162,7 +165,8 @@ type Registry struct {
 	inventories          *inventories.Inventories
 	activities           *activities.Activities
 	activityFilters      *activity_filters.ActivityFilters
-	items                *items.Items
+	items                *itemsService.Items
+	itemsView            *itemsView.Items
 	board                *board.Board
 	boardNotify          *board.Notify
 	genres               *genres.Genres
@@ -319,6 +323,13 @@ func (r *Registry) ItemsRepo() *itemsRepo.Repository {
 		r.itemsRepo = itemsRepo.NewRepository(r.pb)
 	}
 	return r.itemsRepo
+}
+
+func (r *Registry) ItemsViewRepo() *itemsViewRepo.Repository {
+	if r.itemsViewRepo == nil {
+		r.itemsViewRepo = itemsViewRepo.NewRepository(r.pb)
+	}
+	return r.itemsViewRepo
 }
 
 func (r *Registry) GenresRepo() *genresRepo.Repository {
@@ -674,11 +685,18 @@ func (r *Registry) ActivityFilters() *activity_filters.ActivityFilters {
 	return r.activityFilters
 }
 
-func (r *Registry) Items() *items.Items {
+func (r *Registry) Items() *itemsService.Items {
 	if r.items == nil {
-		r.items = items.NewItems(r.ItemsRepo())
+		r.items = itemsService.NewItems(r.ItemsRepo())
 	}
 	return r.items
+}
+
+func (r *Registry) ItemsView() *itemsView.Items {
+	if r.itemsView == nil {
+		r.itemsView = itemsView.NewItems(r.ItemsViewRepo())
+	}
+	return r.itemsView
 }
 
 func (r *Registry) Board() *board.Board {

@@ -11,8 +11,8 @@ import (
 type Type string
 
 const (
-	TypeBuffet Type = "buffet"
-	TypeCasino Type = "casino"
+	TypeDefault Type = "default"
+	TypeFixed   Type = "fixed"
 )
 
 const (
@@ -22,6 +22,7 @@ const (
 
 type Payload struct {
 	Type            Type     `json:"type"`
+	Theme           string   `json:"theme"`
 	Ids             []string `json:"ids,omitempty"`
 	PriceMultiplier float64  `json:"price_multiplier"`
 	RefreshPrice    int      `json:"refresh_price"`
@@ -56,6 +57,7 @@ func (p Payload) Marshal() ([]byte, error) {
 func (p Payload) clone() Payload {
 	return Payload{
 		Type:            p.Type,
+		Theme:           p.Theme,
 		Ids:             slices.Clone(p.Ids),
 		PriceMultiplier: p.PriceMultiplier,
 		RefreshPrice:    p.RefreshPrice,
@@ -67,6 +69,9 @@ func (p Payload) clone() Payload {
 func (p Payload) validate() error {
 	if p.Type == "" {
 		return errors.New("shop: type is empty")
+	}
+	if p.Theme == "" {
+		return errors.New("shop: theme is empty")
 	}
 	return p.Filter.validate()
 }

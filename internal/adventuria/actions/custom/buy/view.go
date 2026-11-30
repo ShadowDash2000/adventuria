@@ -4,21 +4,20 @@ import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors/player"
 	"adventuria/internal/adventuria/errs"
+	itemsView "adventuria/internal/adventuria/items/service/view"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_actions/custom/shop"
-	"adventuria/internal/adventuria/schema"
 	"context"
 )
 
 var _ actions.View = (*Buy)(nil)
 
 type itemView struct {
-	Id             string `json:"id"`
-	CollectionName string `json:"collectionName"`
-	Name           string `json:"name"`
-	Description    string `json:"description"`
-	Icon           string `json:"icon"`
-	Price          int    `json:"price"`
+	Id          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Icon        string `json:"icon"`
+	Price       int    `json:"price"`
 }
 
 func (b *Buy) GetView(ctx context.Context, actor *player.Actor) (any, error) {
@@ -30,21 +29,21 @@ func (b *Buy) GetView(ctx context.Context, actor *player.Actor) (any, error) {
 	shopAction := shopEntry.Action()
 
 	shopIds := shopAction.IDs()
-	items, err := b.items.GetByIDs(ctx, shopIds)
+	items, err := b.itemsView.GetByIDs(ctx, shopIds)
 	if err != nil {
 		return nil, err
 	}
 
 	itemsViewMap := make(map[string]*itemView, len(items))
 	for _, item := range items {
-		buyResult, err := calculatePrice(ctx, actor.Events(), item, shopAction, model.EffectRunModePreview)
+		buyResult, err := calculatePrice(ctx, actor.Events(), item.Price, shopAction, model.EffectRunModePreview)
 		if err != nil {
 			return nil, err
 		}
 
 		itemView := itemToItemView(item)
 		itemView.Price = buyResult.Price()
-		itemsViewMap[item.ID()] = itemView
+		itemsViewMap[item.Id] = itemView
 	}
 
 	result := make([]*itemView, len(shopIds))
@@ -55,21 +54,22 @@ func (b *Buy) GetView(ctx context.Context, actor *player.Actor) (any, error) {
 	}
 
 	return struct {
-		ShopType shop.Type   `json:"shop_type"`
-		Items    []*itemView `json:"items"`
+		ShopType  shop.Type   `json:"shop_type"`
+		ShopTheme string      `json:"shop_theme"`
+		Items     []*itemView `json:"items"`
 	}{
-		ShopType: shopAction.ShopType(),
-		Items:    result,
+		ShopType:  shopAction.ShopType(),
+		ShopTheme: shopAction.ShopTheme(),
+		Items:     result,
 	}, nil
 }
 
-func itemToItemView(item *model.Item) *itemView {
+func itemToItemView(item *itemsView.Item) *itemView {
 	return &itemView{
-		Id:             item.ID(),
-		CollectionName: schema.CollectionItems,
-		Name:           item.Name(),
-		Description:    item.Description(),
-		Icon:           item.Icon(),
-		Price:          item.Price(),
+		Id:          item.Id,
+		Name:        item.Name,
+		Description: item.Description,
+		Icon:        item.Icon,
+		Price:       item.Price,
 	}
 }

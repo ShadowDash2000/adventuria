@@ -4,12 +4,12 @@ import (
 	"adventuria/internal/adventuria/action_events"
 	"adventuria/internal/adventuria/action_events/custom/casino"
 	"adventuria/internal/adventuria/action_events/custom/coins_for_item_dealer"
-	"adventuria/internal/adventuria/items"
+	itemsService "adventuria/internal/adventuria/items/service"
 	"adventuria/internal/adventuria/player_actions"
 )
 
 func RegisterActionEvents(
-	items *items.Items,
+	items *itemsService.Items,
 	playerActions *player_actions.PlayerActions,
 ) {
 	action_events.Register(

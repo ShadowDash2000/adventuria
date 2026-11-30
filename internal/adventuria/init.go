@@ -84,6 +84,7 @@ func (g *Game) init(ctx context.Context, pb core.App) (*Registry, error) {
 		registry.Board(),
 		registry.Actions(),
 		registry.Items(),
+		registry.ItemsView(),
 		registry.Inventories(),
 		registry.RollWheelRepo(),
 		registry.Activities(),

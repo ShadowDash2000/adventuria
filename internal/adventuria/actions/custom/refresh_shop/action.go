@@ -58,13 +58,13 @@ func (r *RefreshShop) Do(ctx context.Context, actor *player.Actor, _ actions.Req
 	}
 
 	switch shopAction.ShopType() {
-	case shop.TypeBuffet:
-		err := r.doBuffetRefresh(ctx, shopAction)
+	case shop.TypeDefault:
+		err := r.doDefaultRefresh(ctx, shopAction)
 		if err != nil {
 			return nil, err
 		}
-	case shop.TypeCasino:
-		err := r.doCasinoRefresh(shopAction)
+	case shop.TypeFixed:
+		err := r.doFixedRefresh(shopAction)
 		if err != nil {
 			return nil, err
 		}

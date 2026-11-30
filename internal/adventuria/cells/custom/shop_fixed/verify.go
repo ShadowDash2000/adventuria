@@ -1,4 +1,4 @@
-package casino
+package shop_fixed
 
 import (
 	"adventuria/internal/adventuria/model"
@@ -6,9 +6,9 @@ import (
 	"fmt"
 )
 
-var _ model.Verifiable = (*CellCasino)(nil)
+var _ model.Verifiable = (*CellShopFixed)(nil)
 
-func (c *CellCasino) Verify(ctx context.Context, value string) error {
+func (c *CellShopFixed) Verify(ctx context.Context, value string) error {
 	payload, err := NewPayloadFromJSON([]byte(value))
 	if err != nil {
 		return err

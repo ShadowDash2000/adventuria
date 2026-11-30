@@ -5,6 +5,7 @@ import (
 	"adventuria/internal/adventuria/board/actors/player"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/errs"
+	itemsView "adventuria/internal/adventuria/items/service/view"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_actions/custom/shop"
 	"adventuria/internal/adventuria/player_events/custom/item_received"
@@ -15,7 +16,10 @@ import (
 
 type items interface {
 	GetByID(ctx context.Context, id string) (*model.Item, error)
-	GetByIDs(ctx context.Context, ids []string) ([]*model.Item, error)
+}
+
+type itemsViewService interface {
+	GetByIDs(ctx context.Context, ids []string) ([]*itemsView.Item, error)
 }
 
 type inventories interface {
@@ -33,17 +37,19 @@ const Type model.ActionType = "buy"
 type Buy struct {
 	actions.ActionBase
 	items         items
+	itemsView     itemsViewService
 	inventories   inventories
 	playerActions playerActions
 }
 
-func NewDef(items items, inventories inventories, playerActions playerActions) actions.ActionDef {
+func NewDef(items items, itemsView itemsViewService, inventories inventories, playerActions playerActions) actions.ActionDef {
 	return actions.NewAction(
 		Type,
 		func() actions.Action {
 			return &Buy{
 				ActionBase:    actions.NewActionBase(Type),
 				items:         items,
+				itemsView:     itemsView,
 				inventories:   inventories,
 				playerActions: playerActions,
 			}
@@ -81,7 +87,7 @@ func (b *Buy) Do(ctx context.Context, actor *player.Actor, actionReq actions.Req
 		return nil, err
 	}
 
-	buyResult, err := calculatePrice(ctx, actor.Events(), item, shopAction, model.EffectRunModeApply)
+	buyResult, err := calculatePrice(ctx, actor.Events(), item.Price(), shopAction, model.EffectRunModeApply)
 	if err != nil {
 		return nil, err
 	}

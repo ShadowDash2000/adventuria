@@ -50,7 +50,7 @@ func NewFromJSON(items items, playerActions playerActions, data []byte) (*Casino
 
 func (c *Casino) Init(ctx context.Context, npc *model.NPC, player *model.Player) error {
 	shopAction, err := shop.New(shop.Payload{
-		Type:            shop.TypeCasino,
+		Type:            shop.TypeFixed,
 		Ids:             c.payload.ItemIds,
 		PriceMultiplier: c.payload.PriceMultiplier,
 		Filter: shop.Filter{

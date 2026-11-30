@@ -78,6 +78,10 @@ func (s *Shop) ShopType() Type {
 	return s.payload.Type
 }
 
+func (s *Shop) ShopTheme() string {
+	return s.payload.Theme
+}
+
 func (s *Shop) IDs() []string {
 	return slices.Clone(s.payload.Ids)
 }

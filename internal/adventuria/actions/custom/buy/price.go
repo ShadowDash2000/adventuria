@@ -9,15 +9,14 @@ import (
 func calculatePrice(
 	ctx context.Context,
 	events *model.Events,
-	item *model.Item,
+	price int,
 	shop *shop.Shop,
 	mode model.EffectRunMode,
 ) (*model.BuyResult, error) {
-	price := shop.ApplyPriceMultiplier(item.Price())
+	price = shop.ApplyPriceMultiplier(price)
 
 	onItemBuy := &model.OnItemBuyEvent{
 		Mode:   mode,
-		Item:   item,
 		Result: model.NewBuyResult(price),
 	}
 	err := events.OnItemBuy().Trigger(ctx, onItemBuy)

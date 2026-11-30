@@ -1,4 +1,4 @@
-package casino
+package shop_fixed
 
 import (
 	"encoding/json"
@@ -16,7 +16,7 @@ func NewPayloadFromJSON(payload []byte) (Payload, error) {
 	var decoded Payload
 	err := json.Unmarshal(payload, &decoded)
 	if err != nil {
-		return Payload{}, fmt.Errorf("casino: failed to unmarshal payload: %w", err)
+		return Payload{}, fmt.Errorf("shop_fixed: failed to unmarshal payload: %w", err)
 	}
 
 	err = decoded.validate()
@@ -36,7 +36,7 @@ func (p Payload) clone() Payload {
 
 func (p Payload) validate() error {
 	if len(p.ItemIds) == 0 {
-		return errors.New("casino: item_ids is empty")
+		return errors.New("shop_fixed: item_ids is empty")
 	}
 	return nil
 }

@@ -6,21 +6,21 @@ import (
 	"adventuria/internal/adventuria/board"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/cells/custom/activity"
-	"adventuria/internal/adventuria/cells/custom/casino"
 	"adventuria/internal/adventuria/cells/custom/jail"
 	"adventuria/internal/adventuria/cells/custom/roll_item"
 	"adventuria/internal/adventuria/cells/custom/shop"
+	"adventuria/internal/adventuria/cells/custom/shop_fixed"
 	"adventuria/internal/adventuria/cells/custom/start"
 	"adventuria/internal/adventuria/cells/custom/teleport"
 	cellsService "adventuria/internal/adventuria/cells/service"
-	"adventuria/internal/adventuria/items"
+	itemsService "adventuria/internal/adventuria/items/service"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_actions"
 )
 
 func RegisterCells(
 	activityFilters *activity_filters.ActivityFilters,
-	items *items.Items,
+	items *itemsService.Items,
 	cellsService *cellsService.Cells,
 	actions *actions.Actions,
 	board *board.Board,
@@ -49,12 +49,13 @@ func RegisterCells(
 			"wheel", "activity", "game",
 		),
 		roll_item.NewDef(items, "wheel"),
-		casino.NewDef(
+		shop_fixed.NewDef(
+			cells.CellTypeCasino, "casino",
 			items, playerActions,
 			"shop",
 		),
 		shop.NewDef(
-			cells.CellTypeShop, model.ItemTypeBuff,
+			cells.CellTypeShop, "buffet", model.ItemTypeBuff,
 			items, playerActions,
 			"shop",
 		),

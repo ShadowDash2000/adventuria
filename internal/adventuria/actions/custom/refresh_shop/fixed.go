@@ -4,6 +4,6 @@ import (
 	"adventuria/internal/adventuria/player_actions/custom/shop"
 )
 
-func (r *RefreshShop) doCasinoRefresh(shop *shop.Shop) error {
+func (r *RefreshShop) doFixedRefresh(shop *shop.Shop) error {
 	return shop.RefreshByFilterIDs()
 }

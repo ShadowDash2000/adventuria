@@ -20,7 +20,8 @@ import (
 	"adventuria/internal/adventuria/board"
 	cellsSerivce "adventuria/internal/adventuria/cells/service"
 	"adventuria/internal/adventuria/inventories"
-	"adventuria/internal/adventuria/items"
+	itemsService "adventuria/internal/adventuria/items/service"
+	itemsView "adventuria/internal/adventuria/items/service/view"
 	"adventuria/internal/adventuria/player_actions"
 	"adventuria/internal/adventuria/player_events"
 	"adventuria/internal/adventuria/player_progress"
@@ -36,7 +37,8 @@ func RegisterActions(
 	settings *settings.Settings,
 	board *board.Board,
 	actionsService *actions.Actions,
-	items *items.Items,
+	items *itemsService.Items,
+	itemsView *itemsView.Items,
 	inventories *inventories.Inventories,
 	rollWheelRepo *rollWheelRepo.Repository,
 	activities *activities.Activities,
@@ -52,7 +54,7 @@ func RegisterActions(
 		done.NewDef(actionsService, cells, doneResultCalculator, reviews, progressNotify, playerEvents),
 		drop.NewDef(dropResultCalculator, actionsService, reviews, players, settings, board),
 		reroll.NewDef(reviews, actionsService, activities),
-		buy.NewDef(items, inventories, playerActions),
+		buy.NewDef(items, itemsView, inventories, playerActions),
 		refresh_shop.NewActionRefreshShopDef(items, playerActions),
 		roll_dice.NewDef(actionsService, board),
 		roll_item.NewDef(actionsService, inventories, items),

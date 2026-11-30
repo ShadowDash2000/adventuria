@@ -1,6 +1,7 @@
-package items
+package service
 
 import (
+	"adventuria/internal/adventuria/items"
 	"adventuria/internal/adventuria/model"
 	"context"
 )
@@ -8,8 +9,8 @@ import (
 type repository interface {
 	GetByID(ctx context.Context, id string) (*model.Item, error)
 	GetByIDs(ctx context.Context, ids []string) ([]*model.Item, error)
-	GetByFilter(ctx context.Context, filter Filter) ([]*model.Item, error)
-	GetIDsByFilter(ctx context.Context, filter Filter) ([]string, error)
+	GetByFilter(ctx context.Context, filter items.Filter) ([]*model.Item, error)
+	GetIDsByFilter(ctx context.Context, filter items.Filter) ([]string, error)
 	GetByName(ctx context.Context, name string) (*model.Item, error)
 	GetBySlug(ctx context.Context, slug string) (*model.Item, error)
 }
@@ -30,11 +31,11 @@ func (i *Items) GetByIDs(ctx context.Context, ids []string) ([]*model.Item, erro
 	return i.repository.GetByIDs(ctx, ids)
 }
 
-func (i *Items) GetByFilter(ctx context.Context, filter Filter) ([]*model.Item, error) {
+func (i *Items) GetByFilter(ctx context.Context, filter items.Filter) ([]*model.Item, error) {
 	return i.repository.GetByFilter(ctx, filter)
 }
 
-func (i *Items) GetIDsByFilter(ctx context.Context, filter Filter) ([]string, error) {
+func (i *Items) GetIDsByFilter(ctx context.Context, filter items.Filter) ([]string, error) {
 	return i.repository.GetIDsByFilter(ctx, filter)
 }
 
@@ -47,7 +48,7 @@ func (i *Items) GetBySlug(ctx context.Context, slug string) (*model.Item, error)
 }
 
 func (i *Items) GetAllBuyableIDsByType(ctx context.Context, t model.ItemType) ([]string, error) {
-	return i.GetIDsByFilter(ctx, Filter{
+	return i.GetIDsByFilter(ctx, items.Filter{
 		ItemType:         t,
 		Disabled:         new(false),
 		IsRollable:       new(true),
@@ -56,14 +57,14 @@ func (i *Items) GetAllBuyableIDsByType(ctx context.Context, t model.ItemType) ([
 }
 
 func (i *Items) GetAllRollable(ctx context.Context) ([]*model.Item, error) {
-	return i.GetByFilter(ctx, Filter{
+	return i.GetByFilter(ctx, items.Filter{
 		Disabled:   new(false),
 		IsRollable: new(true),
 	})
 }
 
 func (i *Items) GetAllRollableByType(ctx context.Context, t model.ItemType) ([]*model.Item, error) {
-	return i.GetByFilter(ctx, Filter{
+	return i.GetByFilter(ctx, items.Filter{
 		ItemType:   t,
 		Disabled:   new(false),
 		IsRollable: new(true),
