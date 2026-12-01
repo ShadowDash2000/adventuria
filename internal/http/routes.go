@@ -98,6 +98,8 @@ func Route(game *adventuria.Game, registry *adventuria.Registry, router *router.
 	gab.POST("/buy-item", handlers.BuyItemHandler)
 	gab.POST("/refresh-shop", handlers.RefreshShopHandler)
 	gab.POST("/coins-for-item", handlers.CoinsForItemHandler)
+	gab.POST("/refill-energy-partial", handlers.RefillEnergyPartialHandler)
+	gab.POST("/refill-energy-full", handlers.RefillEnergyFullHandler)
 
 	gab.POST("/use-item", handlers.UseItemHandler)
 	gab.POST("/drop-item", handlers.DropItemHandler)
