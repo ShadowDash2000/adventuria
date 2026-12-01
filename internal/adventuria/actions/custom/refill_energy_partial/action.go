@@ -6,8 +6,13 @@ import (
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_actions/custom/energy_refill"
+	"adventuria/internal/adventuria/player_events/custom/energy_changed"
 	"context"
 )
+
+type playerEvents interface {
+	Save(ctx context.Context, playerEvent *model.PlayerEventInfo) (*model.PlayerEventInfo, error)
+}
 
 var _ actions.Action = (*RefillEnergyPartial)(nil)
 
@@ -15,14 +20,16 @@ const Type model.ActionType = "refill_energy_partial"
 
 type RefillEnergyPartial struct {
 	actions.ActionBase
+	playerEvents playerEvents
 }
 
-func NewDef() actions.ActionDef {
+func NewDef(playerEvents playerEvents) actions.ActionDef {
 	return actions.NewAction(
 		Type,
 		func() actions.Action {
 			return &RefillEnergyPartial{
-				ActionBase: actions.NewActionBase(Type),
+				ActionBase:   actions.NewActionBase(Type),
+				playerEvents: playerEvents,
 			}
 		},
 	)
@@ -62,7 +69,27 @@ func (r *RefillEnergyPartial) Do(ctx context.Context, actor *player.Actor, _ act
 		return nil, err
 	}
 
-	_, err = actor.Player().Progress().EnergyChange(refillResult.Amount())
+	changedAmount, err := actor.Player().Progress().EnergyChange(refillResult.Amount())
+	if err != nil {
+		return nil, err
+	}
+
+	energyChangedEvent, err := energy_changed.NewPlayerEvent(
+		model.PlayerEventCreate{
+			Player: actor.Player().ID(),
+			Season: actor.Player().Progress().Season(),
+			Action: actor.Player().Progress().LastAction(),
+		},
+		energy_changed.Payload{
+			Amount: new(changedAmount),
+			Source: energy_changed.SourceEnergyRefill,
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	_, err = r.playerEvents.Save(ctx, energyChangedEvent)
 	if err != nil {
 		return nil, err
 	}

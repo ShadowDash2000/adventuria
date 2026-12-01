@@ -7,6 +7,7 @@ import (
 	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/model"
+	"adventuria/internal/adventuria/player_events/custom/energy_changed"
 	"adventuria/internal/adventuria/reviews"
 	"context"
 	"errors"
@@ -36,6 +37,10 @@ type boardService interface {
 	MoveToClosestCellType(ctx context.Context, actor actors.Actor, cellType model.CellType) ([]*model.MoveResult, error)
 }
 
+type playerEvents interface {
+	Save(ctx context.Context, playerEvent *model.PlayerEventInfo) (*model.PlayerEventInfo, error)
+}
+
 var _ actions.Action = (*Drop)(nil)
 
 const Type model.ActionType = "drop"
@@ -48,6 +53,7 @@ type Drop struct {
 	players              players
 	settings             settings
 	board                boardService
+	playerEvents         playerEvents
 }
 
 func NewDef(
@@ -57,6 +63,7 @@ func NewDef(
 	players players,
 	settings settings,
 	board boardService,
+	playerEvents playerEvents,
 ) actions.ActionDef {
 	return actions.NewAction(
 		Type,
@@ -69,6 +76,7 @@ func NewDef(
 				players:              players,
 				settings:             settings,
 				board:                board,
+				playerEvents:         playerEvents,
 			}
 		},
 	)
@@ -142,5 +150,45 @@ func (d *Drop) Do(ctx context.Context, actor *player.Actor, actionReq actions.Re
 		}
 	}
 
+	err = d.recordEnergyChange(ctx, actor.Player().ID(), progress, lastAction, -dropResult.EnergyConsume())
+	if err != nil {
+		return nil, err
+	}
+
 	return nil, actor.Events().OnAfterDrop().Trigger(ctx, &events.OnAfterDropEvent{})
+}
+
+func (d *Drop) recordEnergyChange(
+	ctx context.Context,
+	playerId string,
+	progress *model.PlayerProgress,
+	action *model.ActionInfo,
+	amount int,
+) error {
+	changedAmount, err := progress.EnergyChange(amount)
+	if err != nil {
+		return err
+	}
+
+	energyChangedEvent, err := energy_changed.NewPlayerEvent(
+		model.PlayerEventCreate{
+			Player: playerId,
+			Season: progress.Season(),
+			Action: action.ID(),
+		},
+		energy_changed.Payload{
+			Amount: new(changedAmount),
+			Source: energy_changed.SourceActivityDrop,
+		},
+	)
+	if err != nil {
+		return err
+	}
+
+	_, err = d.playerEvents.Save(ctx, energyChangedEvent)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

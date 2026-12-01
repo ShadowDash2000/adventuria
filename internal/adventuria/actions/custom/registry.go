@@ -55,7 +55,7 @@ func RegisterActions(
 		start.NewDef(),
 		complete_activity.NewDef(doneResultCalculator, dropResultCalculator),
 		done.NewDef(actionsService, cells, doneResultCalculator, reviews, progressNotify, playerEvents),
-		drop.NewDef(dropResultCalculator, actionsService, reviews, players, settings, board),
+		drop.NewDef(dropResultCalculator, actionsService, reviews, players, settings, board, playerEvents),
 		reroll.NewDef(reviews, actionsService, activities),
 		buy.NewDef(items, itemsView, inventories, playerActions),
 		refresh_shop.NewActionRefreshShopDef(items, playerActions),
@@ -66,7 +66,7 @@ func RegisterActions(
 		generate_wheel.NewDef(activities),
 		coins_for_item.NewDef(inventories, items, playerActions),
 		refill_energy.NewDef(),
-		refill_energy_partial.NewDef(),
-		refill_energy_full.NewDef(),
+		refill_energy_partial.NewDef(playerEvents),
+		refill_energy_full.NewDef(playerEvents),
 	)
 }
