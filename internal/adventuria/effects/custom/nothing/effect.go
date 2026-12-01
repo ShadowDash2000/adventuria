@@ -2,6 +2,7 @@ package nothing
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
@@ -58,7 +59,7 @@ func (n *Nothing) Subscribe(
 	switch n.payload.UseType {
 	case UseTypeAfterItemAdd:
 		return []event.Unsubscribe{
-			actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemAddEvent) error {
+			actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
 				if e.Item.Inventory().ID() == effectCtx.InvItemID {
 					callback(ctx)
 				}
@@ -67,14 +68,14 @@ func (n *Nothing) Subscribe(
 		}, nil
 	case UseTypeAfterItemUse:
 		return []event.Unsubscribe{
-			actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
+			actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemUseEvent) error {
 				callback(ctx)
 				return e.Next()
 			}, effectCtx.Priority),
 		}, nil
 	case UseTypeBeforeGameDone:
 		return []event.Unsubscribe{
-			actor.Events().OnActivityDone().BindFuncWithPriority(func(ctx context.Context, e *model.OnActivityDoneEvent) error {
+			actor.Events().OnActivityDone().BindFuncWithPriority(func(ctx context.Context, e *events.OnActivityDoneEvent) error {
 				currentCell, err := n.cells.GetByPlayerWrapped(ctx, actor.Player())
 				if err != nil {
 					return err

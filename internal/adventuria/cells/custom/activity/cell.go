@@ -2,6 +2,7 @@ package activity
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
@@ -39,7 +40,7 @@ func NewDef(
 	)
 }
 
-func (c *CellActivity) Roll(_ context.Context, _ *model.Events, player *model.Player) (*model.WheelRollResult, error) {
+func (c *CellActivity) Roll(_ context.Context, _ *events.Events, player *model.Player) (*model.WheelRollResult, error) {
 	activitiesState := player.LastAction().State().Activities
 
 	if activitiesState == nil {

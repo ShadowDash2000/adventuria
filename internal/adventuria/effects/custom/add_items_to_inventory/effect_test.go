@@ -2,6 +2,7 @@ package add_items_to_inventory
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	inventoriesMocks "adventuria/internal/adventuria/inventories/mocks"
 	itemsMocks "adventuria/internal/adventuria/items/mocks"
@@ -35,7 +36,7 @@ func TestAddItemsToInventory_CanUse(t *testing.T) {
 
 	t.Run("success", func(t *testing.T) {
 		eff, _, _ := setup()
-		actor := factory.New(model.NewEvents(), model.RestorePlayer(
+		actor := factory.New(events.NewEvents(), model.RestorePlayer(
 			model.PlayerData{},
 			&model.PlayerProgress{},
 			nil,
@@ -80,7 +81,7 @@ func TestAddItemsToInventory_Subscribe(t *testing.T) {
 			items:       mItems,
 		}
 
-		events := model.NewEvents()
+		events := events.NewEvents()
 		player := model.RestorePlayer(
 			model.PlayerData{Id: "p1"},
 			&model.PlayerProgress{},
@@ -116,7 +117,7 @@ func TestAddItemsToInventory_Subscribe(t *testing.T) {
 			return &effects.InventoryItemWithEffects{}, nil
 		}
 
-		err = actor.Events().OnAfterItemUse().Trigger(ctx, &model.OnAfterItemUseEvent{
+		err = actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
 			InvItemId: "trigger_item",
 		})
 		if err != nil {
@@ -150,7 +151,7 @@ func TestAddItemsToInventory_Subscribe(t *testing.T) {
 			return &effects.InventoryItemWithEffects{}, nil
 		}
 
-		err = actor.Events().OnAfterItemUse().Trigger(ctx, &model.OnAfterItemUseEvent{
+		err = actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
 			InvItemId: "other_item",
 		})
 		if err != nil {

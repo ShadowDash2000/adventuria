@@ -2,6 +2,7 @@ package give_soap_on_jail_completion
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/errs"
@@ -35,7 +36,7 @@ func NewDef(inventories inventories) effects.EffectPersistentDef {
 
 func (g *GiveSoapOnJailCompletion) Subscribe(_ context.Context, actor *player.Actor) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnAfterDone().BindFunc(func(ctx context.Context, e *model.OnAfterDoneEvent) error {
+		actor.Events().OnAfterDone().BindFunc(func(ctx context.Context, e *events.OnAfterDoneEvent) error {
 			if e.CurrentCell.Type() != cells.CellTypeJail {
 				return e.Next()
 			}

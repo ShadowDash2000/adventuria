@@ -2,6 +2,7 @@ package roll_item
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/helper"
@@ -50,7 +51,7 @@ func New(itemsService itemsService, cell *model.CellInfo) (*CellRollItem, error)
 	}, nil
 }
 
-func (c *CellRollItem) Roll(_ context.Context, _ *model.Events, player *model.Player) (*model.WheelRollResult, error) {
+func (c *CellRollItem) Roll(_ context.Context, _ *events.Events, player *model.Player) (*model.WheelRollResult, error) {
 	itemsState := player.LastAction().State().Items
 
 	if len(itemsState.Ids) == 0 {

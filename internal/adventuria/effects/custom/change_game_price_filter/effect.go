@@ -3,6 +3,7 @@ package change_game_price_filter
 import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
@@ -86,7 +87,7 @@ func (c *ChangeGamePriceFilter) Subscribe(
 	switch c.payload.UseType {
 	case UseTypeUsable:
 		return []event.Unsubscribe{
-			actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
+			actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemUseEvent) error {
 				err := c.tryToApplyEffect(ctx, actor.Player())
 				if err != nil {
 					return err
@@ -99,7 +100,7 @@ func (c *ChangeGamePriceFilter) Subscribe(
 		}, nil
 	case UseTypeUnusable:
 		return []event.Unsubscribe{
-			actor.Events().OnAfterApplyMovement().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterApplyMovementEvent) error {
+			actor.Events().OnAfterApplyMovement().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterApplyMovementEvent) error {
 				if !c.CanUse(ctx, actor) {
 					return e.Next()
 				}
@@ -113,7 +114,7 @@ func (c *ChangeGamePriceFilter) Subscribe(
 
 				return e.Next()
 			}, effectCtx.Priority),
-			actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemAddEvent) error {
+			actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
 				if e.Item.Inventory().ID() != effectCtx.InvItemID {
 					return e.Next()
 				}

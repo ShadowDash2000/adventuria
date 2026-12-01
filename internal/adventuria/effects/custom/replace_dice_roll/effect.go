@@ -2,6 +2,7 @@ package replace_dice_roll
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -49,7 +50,7 @@ func (r *ReplaceDiceRoll) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnBeforeRollMove().BindFuncWithPriority(func(ctx context.Context, e *model.OnBeforeRollMoveEvent) error {
+		actor.Events().OnBeforeRollMove().BindFuncWithPriority(func(ctx context.Context, e *events.OnBeforeRollMoveEvent) error {
 			e.N = r.payload.Roll
 
 			callback(ctx)

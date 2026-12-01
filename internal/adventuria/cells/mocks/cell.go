@@ -1,6 +1,7 @@
 package mocks
 
 import (
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/helper"
@@ -29,10 +30,10 @@ func (c *Cell) InCategories(categories []string) bool {
 	return helper.SliceContainsAll(c.Categories(), categories)
 }
 
-func (c *Cell) OnCellReached(context.Context, *model.Events, *model.Player, *cells.ReachedContext) error {
+func (c *Cell) OnCellReached(context.Context, *events.Events, *model.Player, *cells.ReachedContext) error {
 	return nil
 }
 
-func (c *Cell) OnCellLeft(context.Context, *model.Events, *model.Player) error {
+func (c *Cell) OnCellLeft(context.Context, *events.Events, *model.Player) error {
 	return nil
 }

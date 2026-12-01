@@ -2,6 +2,7 @@ package activities
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/model"
 	"context"
 	"errors"
@@ -19,7 +20,7 @@ func (d *DoneResultCalculator) Calculate(ctx context.Context, actor *player.Acto
 		return nil, errors.New("no activity completion state")
 	}
 
-	onActivityComplete := &model.OnActivityDoneEvent{
+	onActivityComplete := &events.OnActivityDoneEvent{
 		Mode: mode,
 		Result: model.NewActivityDoneResult(model.ActivityDoneResultData{
 			Points:        state.Points,

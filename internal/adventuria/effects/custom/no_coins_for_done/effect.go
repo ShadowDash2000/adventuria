@@ -2,6 +2,7 @@ package no_coins_for_done
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -38,7 +39,7 @@ func (n *NoCoinsForDone) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnActivityDone().BindFuncWithPriority(func(ctx context.Context, e *model.OnActivityDoneEvent) error {
+		actor.Events().OnActivityDone().BindFuncWithPriority(func(ctx context.Context, e *events.OnActivityDoneEvent) error {
 			e.Result.SetCoins(0)
 
 			if e.Mode == model.EffectRunModeApply {

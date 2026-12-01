@@ -247,17 +247,13 @@ var (
 		Code:    "no_active_shop",
 		Message: "No active shop",
 	}
-	ErrNoActiveShopFilter = &AppError{
-		Code:    "no_active_shop_filter",
-		Message: "No active shop filter",
-	}
-	ErrNoActiveDeals = &AppError{
-		Code:    "no_active_deals",
-		Message: "No active deals",
-	}
 	ErrNoActiveCoinsForItemDeal = &AppError{
 		Code:    "no_active_coins_for_item_deal",
 		Message: "No active coins for item deal",
+	}
+	ErrNoActiveEnergyRefill = &AppError{
+		Code:    "no_active_energy_refill",
+		Message: "No active energy refill",
 	}
 
 	ErrInvalidActivityFilter = &AppError{

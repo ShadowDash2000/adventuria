@@ -5,6 +5,7 @@ import (
 	actionsMocks "adventuria/internal/adventuria/actions/mocks"
 	activitiesMocks "adventuria/internal/adventuria/activities/mocks"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	cellsMocks "adventuria/internal/adventuria/cells/mocks"
 	"adventuria/internal/adventuria/effects"
@@ -47,7 +48,7 @@ func TestChangeGamePriceFilter_CanUse(t *testing.T) {
 				},
 			},
 		})
-		actor := factory.New(model.NewEvents(), model.RestorePlayer(
+		actor := factory.New(events.NewEvents(), model.RestorePlayer(
 			model.PlayerData{},
 			&model.PlayerProgress{},
 			lastAction,
@@ -66,7 +67,7 @@ func TestChangeGamePriceFilter_CanUse(t *testing.T) {
 
 	t.Run("cannot roll wheel", func(t *testing.T) {
 		eff, mActions, _ := setup()
-		actor := factory.New(model.NewEvents(), model.RestorePlayer(
+		actor := factory.New(events.NewEvents(), model.RestorePlayer(
 			model.PlayerData{},
 			&model.PlayerProgress{},
 			nil,
@@ -92,7 +93,7 @@ func TestChangeGamePriceFilter_CanUse(t *testing.T) {
 				},
 			},
 		})
-		actor := factory.New(model.NewEvents(), model.RestorePlayer(
+		actor := factory.New(events.NewEvents(), model.RestorePlayer(
 			model.PlayerData{},
 			&model.PlayerProgress{},
 			lastAction,
@@ -118,7 +119,7 @@ func TestChangeGamePriceFilter_CanUse(t *testing.T) {
 				},
 			},
 		})
-		actor := factory.New(model.NewEvents(), model.RestorePlayer(
+		actor := factory.New(events.NewEvents(), model.RestorePlayer(
 			model.PlayerData{},
 			&model.PlayerProgress{},
 			lastAction,
@@ -144,7 +145,7 @@ func TestChangeGamePriceFilter_CanUse(t *testing.T) {
 				},
 			},
 		})
-		actor := factory.New(model.NewEvents(), model.RestorePlayer(
+		actor := factory.New(events.NewEvents(), model.RestorePlayer(
 			model.PlayerData{},
 			&model.PlayerProgress{},
 			lastAction,
@@ -194,7 +195,7 @@ func TestChangeGamePriceFilter_Subscribe(t *testing.T) {
 			activities: mActivities,
 		}
 
-		events := model.NewEvents()
+		events := events.NewEvents()
 		action := model.RestoreAction(model.ActionData{
 			State: model.ActionState{
 				ActivityCompletion: &model.ActionActivityCompletionState{
@@ -251,7 +252,7 @@ func TestChangeGamePriceFilter_Subscribe(t *testing.T) {
 			t.Fatalf("Subscribe failed: %v", err)
 		}
 
-		err = actor.Events().OnAfterItemUse().Trigger(ctx, &model.OnAfterItemUseEvent{
+		err = actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
 			InvItemId: "item1",
 		})
 		if err != nil {
@@ -303,7 +304,7 @@ func TestChangeGamePriceFilter_Subscribe(t *testing.T) {
 			t.Fatalf("Subscribe failed: %v", err)
 		}
 
-		err = actor.Events().OnAfterApplyMovement().Trigger(ctx, &model.OnAfterApplyMovementEvent{})
+		err = actor.Events().OnAfterApplyMovement().Trigger(ctx, &events.OnAfterApplyMovementEvent{})
 		if err != nil {
 			t.Errorf("Trigger OnAfterMove failed: %v", err)
 		}
@@ -324,7 +325,7 @@ func TestChangeGamePriceFilter_Subscribe(t *testing.T) {
 			nil,
 		)
 
-		err = actor.Events().OnAfterItemAdd().Trigger(ctx, &model.OnAfterItemAddEvent{
+		err = actor.Events().OnAfterItemAdd().Trigger(ctx, &events.OnAfterItemAddEvent{
 			Item: item,
 		})
 		if err != nil {

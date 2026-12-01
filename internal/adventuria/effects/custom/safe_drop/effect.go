@@ -2,6 +2,7 @@ package safe_drop
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -38,7 +39,7 @@ func (s *SafeDrop) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnActivityDrop().BindFuncWithPriority(func(ctx context.Context, e *model.OnActivityDropEvent) error {
+		actor.Events().OnActivityDrop().BindFuncWithPriority(func(ctx context.Context, e *events.OnActivityDropEvent) error {
 			if !e.Result.IsSafe() {
 				e.Result.SetIsSafe(true)
 

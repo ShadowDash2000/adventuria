@@ -2,6 +2,7 @@ package player
 
 import (
 	"adventuria/internal/adventuria/board/actors"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/model"
 	"context"
@@ -21,10 +22,10 @@ type Actor struct {
 	actions actionsService
 	notify  notifyService
 	player  *model.Player
-	events  *model.Events
+	events  *events.Events
 }
 
-func NewPlayerActor(actions actionsService, notify notifyService, events *model.Events, player *model.Player) *Actor {
+func NewPlayerActor(actions actionsService, notify notifyService, events *events.Events, player *model.Player) *Actor {
 	return &Actor{
 		actions: actions,
 		notify:  notify,
@@ -37,7 +38,7 @@ func (a *Actor) Player() *model.Player {
 	return a.player
 }
 
-func (a *Actor) Events() *model.Events {
+func (a *Actor) Events() *events.Events {
 	return a.events
 }
 
@@ -63,7 +64,7 @@ func (a *Actor) ChangeWorld(ctx context.Context, worldID string) error {
 	progress.SetCurrentWorld(worldID)
 	progress.SetCellsPassed(0)
 
-	return a.events.OnWorldChanged().Trigger(ctx, &model.OnWorldChangedEvent{
+	return a.events.OnWorldChanged().Trigger(ctx, &events.OnWorldChangedEvent{
 		OldWorldId: oldWorldID,
 		NewWorldId: worldID,
 	})
@@ -92,7 +93,7 @@ func (a *Actor) ApplyMovement(ctx context.Context, movement model.ActorMovement)
 	a.player.SetLastAction(newAction)
 	progress.SetCanMove(false)
 
-	return a.events.OnAfterApplyMovement().Trigger(ctx, &model.OnAfterApplyMovementEvent{
+	return a.events.OnAfterApplyMovement().Trigger(ctx, &events.OnAfterApplyMovementEvent{
 		Steps: movement.Steps,
 	})
 }
@@ -123,7 +124,7 @@ func (a *Actor) ReachCell(ctx context.Context, cell cells.Cell, reached *cells.R
 
 func (a *Actor) AfterMovement(ctx context.Context, movement model.ActorMovement) error {
 	if movement.Steps > 0 && movement.Laps > 0 {
-		return a.events.OnNewLap().Trigger(ctx, &model.OnNewLapEvent{
+		return a.events.OnNewLap().Trigger(ctx, &events.OnNewLapEvent{
 			Laps: movement.Laps,
 		})
 	}
@@ -132,7 +133,7 @@ func (a *Actor) AfterMovement(ctx context.Context, movement model.ActorMovement)
 }
 
 func (a *Actor) MovementFinished(ctx context.Context, moves []*model.MoveResult) error {
-	err := a.events.OnMovementFinished().Trigger(ctx, &model.OnMovementFinishedEvent{
+	err := a.events.OnMovementFinished().Trigger(ctx, &events.OnMovementFinishedEvent{
 		Position: a.Position(),
 	})
 	if err != nil {

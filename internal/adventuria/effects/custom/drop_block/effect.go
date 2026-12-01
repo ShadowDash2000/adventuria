@@ -2,6 +2,7 @@ package drop_block
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -38,11 +39,11 @@ func (d *DropBlock) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnActivityDrop().BindFuncWithPriority(func(ctx context.Context, e *model.OnActivityDropEvent) error {
+		actor.Events().OnActivityDrop().BindFuncWithPriority(func(ctx context.Context, e *events.OnActivityDropEvent) error {
 			e.Result.SetIsBlocked(true)
 			return e.Next()
 		}, effectCtx.Priority),
-		actor.Events().OnAfterDone().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterDoneEvent) error {
+		actor.Events().OnAfterDone().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterDoneEvent) error {
 			callback(ctx)
 			return e.Next()
 		}, effectCtx.Priority),

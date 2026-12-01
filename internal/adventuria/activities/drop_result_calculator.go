@@ -2,6 +2,7 @@ package activities
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/model"
 	"context"
 	"errors"
@@ -19,7 +20,7 @@ func (d *DropResultCalculator) Calculate(ctx context.Context, actor *player.Acto
 		return nil, errors.New("no activity completion state")
 	}
 
-	onActivityDrop := &model.OnActivityDropEvent{
+	onActivityDrop := &events.OnActivityDropEvent{
 		Mode: mode,
 		Result: model.NewActivityDropResult(model.ActivityDropResultData{
 			IsBlocked:     !state.CanDrop,

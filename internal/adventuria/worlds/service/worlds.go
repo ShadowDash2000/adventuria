@@ -2,6 +2,7 @@ package service
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"context"
@@ -60,7 +61,7 @@ func (w *Worlds) SubscribeEffects(ctx context.Context, actor *player.Actor, worl
 		unsubKeys[i] = unsubKey
 	}
 
-	actor.Events().OnWorldChanged().BindFuncOnce(func(ctx context.Context, e *model.OnWorldChangedEvent) error {
+	actor.Events().OnWorldChanged().BindFuncOnce(func(ctx context.Context, e *events.OnWorldChangedEvent) error {
 		for _, key := range unsubKeys {
 			actor.Events().Unsubscribe(key)
 		}

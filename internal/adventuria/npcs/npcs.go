@@ -3,6 +3,7 @@ package npcs
 import (
 	"adventuria/internal/adventuria/action_events"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
@@ -265,7 +266,7 @@ func (n *NPCs) ListenToCellEvents(ctx context.Context, actor *player.Actor) erro
 }
 
 func (n *NPCs) listenToActionEvents(npcsByCellId map[string][]*NPC, actor *player.Actor) error {
-	actor.Events().OnMovementFinished().BindFunc(func(ctx context.Context, e *model.OnMovementFinishedEvent) error {
+	actor.Events().OnMovementFinished().BindFunc(func(ctx context.Context, e *events.OnMovementFinishedEvent) error {
 		npcs, ok := npcsByCellId[e.Position.CellId]
 		if !ok {
 			return e.Next()
@@ -295,7 +296,7 @@ func (n *NPCs) listenToCellEventEffects(ctx context.Context, npcsByCellId map[st
 		return err
 	}
 
-	actor.Events().OnMovementFinished().BindFunc(func(ctx context.Context, e *model.OnMovementFinishedEvent) error {
+	actor.Events().OnMovementFinished().BindFunc(func(ctx context.Context, e *events.OnMovementFinishedEvent) error {
 		if len(unsubKeys) > 0 {
 			for _, unsubKey := range unsubKeys {
 				actor.Events().Unsubscribe(unsubKey)

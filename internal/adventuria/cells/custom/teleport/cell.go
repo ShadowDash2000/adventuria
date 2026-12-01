@@ -3,6 +3,7 @@ package teleport
 import (
 	"adventuria/internal/adventuria/board/actors"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/model"
 	"context"
@@ -64,7 +65,7 @@ func New(cellsService cellsService, boardService boardService, actionsService ac
 }
 
 func (c *CellTeleport) OnPlayerReached(ctx context.Context, actor *player.Actor, reached *cells.ReachedContext) error {
-	onBeforeTeleportOnCell := &model.OnBeforeTeleportOnCellEvent{
+	onBeforeTeleportOnCell := &events.OnBeforeTeleportOnCellEvent{
 		CellId:       c.payload.CellId,
 		SkipTeleport: false,
 	}

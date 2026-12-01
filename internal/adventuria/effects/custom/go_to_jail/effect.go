@@ -4,6 +4,7 @@ import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
@@ -78,7 +79,7 @@ func (g *GoToJail) Subscribe(
 	switch g.payload.UseType {
 	case UseTypeAfterItemAdd:
 		return []event.Unsubscribe{
-			actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemAddEvent) error {
+			actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
 				if e.Item.Inventory().ID() != effectCtx.InvItemID {
 					return e.Next()
 				}
@@ -95,7 +96,7 @@ func (g *GoToJail) Subscribe(
 		}, nil
 	case UseTypeAfterItemUse:
 		return []event.Unsubscribe{
-			actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
+			actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemUseEvent) error {
 				err := g.tryToApplyEffect(ctx, actor)
 				if err != nil {
 					return err

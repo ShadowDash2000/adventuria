@@ -2,6 +2,7 @@ package effects
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/model"
 	"context"
 	"log/slog"
@@ -130,7 +131,7 @@ func (e *Effects) SubscribePersistentEffects(ctx context.Context, actor *player.
 	return nil
 }
 
-func (e *Effects) UnsubscribeActiveEffects(events *model.Events, items []*model.InventoryItem) {
+func (e *Effects) UnsubscribeActiveEffects(events *events.Events, items []*model.InventoryItem) {
 	for _, item := range items {
 		for _, effectId := range item.Item().Effects() {
 			events.Unsubscribe(item.Inventory().ID() + ":" + effectId)

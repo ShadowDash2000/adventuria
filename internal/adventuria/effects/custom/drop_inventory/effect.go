@@ -2,6 +2,7 @@ package drop_inventory
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -9,7 +10,7 @@ import (
 )
 
 type inventories interface {
-	DropAllItemsByPlayerID(ctx context.Context, events *model.Events, playerId string) error
+	DropAllItemsByPlayerID(ctx context.Context, events *events.Events, playerId string) error
 }
 
 var _ effects.Effect = (*DropInventory)(nil)
@@ -44,7 +45,7 @@ func (d *DropInventory) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemAddEvent) error {
+		actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
 			if e.Item.Inventory().ID() != effectCtx.InvItemID {
 				return e.Next()
 			}

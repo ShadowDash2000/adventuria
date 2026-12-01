@@ -2,6 +2,7 @@ package cell_points_divide
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -49,7 +50,7 @@ func (c *CellPointsDivide) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnActivityDone().BindFuncWithPriority(func(ctx context.Context, e *model.OnActivityDoneEvent) error {
+		actor.Events().OnActivityDone().BindFuncWithPriority(func(ctx context.Context, e *events.OnActivityDoneEvent) error {
 			e.Result.SetPoints(e.Result.Points() / c.payload.Divider)
 
 			if e.Mode == model.EffectRunModeApply {
@@ -58,7 +59,7 @@ func (c *CellPointsDivide) Subscribe(
 
 			return e.Next()
 		}, effectCtx.Priority),
-		actor.Events().OnAfterApplyMovement().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterApplyMovementEvent) error {
+		actor.Events().OnAfterApplyMovement().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterApplyMovementEvent) error {
 			callback(ctx)
 			return e.Next()
 		}, effectCtx.Priority),

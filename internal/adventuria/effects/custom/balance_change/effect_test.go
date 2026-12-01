@@ -2,6 +2,7 @@ package balance_change
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"context"
@@ -21,7 +22,7 @@ func TestBalanceChange_CanUse(t *testing.T) {
 	}
 
 	t.Run("success", func(t *testing.T) {
-		actor := factory.New(model.NewEvents(), model.RestorePlayer(
+		actor := factory.New(events.NewEvents(), model.RestorePlayer(
 			model.PlayerData{},
 			&model.PlayerProgress{},
 			nil,
@@ -40,7 +41,7 @@ func TestBalanceChange_Subscribe(t *testing.T) {
 	factory := player.NewFactory(nil, nil)
 
 	setup := func() (*player.Actor, *bool, func(context.Context)) {
-		events := model.NewEvents()
+		events := events.NewEvents()
 		progress := model.RestorePlayerProgress(model.PlayerProgressData{
 			Balance: 50,
 		})
@@ -87,7 +88,7 @@ func TestBalanceChange_Subscribe(t *testing.T) {
 		item := model.RestoreItem(model.ItemData{Id: "item1"})
 		invItem := model.RestoreInventoryItem(inv, item)
 
-		err = actor.Events().OnAfterItemAdd().Trigger(ctx, &model.OnAfterItemAddEvent{
+		err = actor.Events().OnAfterItemAdd().Trigger(ctx, &events.OnAfterItemAddEvent{
 			Item: invItem,
 		})
 		if err != nil {
@@ -126,7 +127,7 @@ func TestBalanceChange_Subscribe(t *testing.T) {
 		inv := model.RestoreInventory(model.InventoryData{Id: "trigger_item"})
 		invItem := model.RestoreInventoryItem(inv, nil)
 
-		err = actor.Events().OnAfterItemAdd().Trigger(ctx, &model.OnAfterItemAddEvent{
+		err = actor.Events().OnAfterItemAdd().Trigger(ctx, &events.OnAfterItemAddEvent{
 			Item: invItem,
 		})
 		if err != nil {
@@ -170,7 +171,7 @@ func TestBalanceChange_Subscribe(t *testing.T) {
 		inv := model.RestoreInventory(model.InventoryData{Id: "other_item"})
 		invItem := model.RestoreInventoryItem(inv, nil)
 
-		err = actor.Events().OnAfterItemAdd().Trigger(ctx, &model.OnAfterItemAddEvent{
+		err = actor.Events().OnAfterItemAdd().Trigger(ctx, &events.OnAfterItemAddEvent{
 			Item: invItem,
 		})
 		if err != nil {

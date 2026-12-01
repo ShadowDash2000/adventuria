@@ -2,6 +2,7 @@ package give_wheel_on_new_lap
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -31,7 +32,7 @@ func NewDef(notify notify) effects.EffectPersistentDef {
 
 func (g *GiveWheelOnNewLap) Subscribe(_ context.Context, actor *player.Actor) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnNewLap().BindFunc(func(ctx context.Context, e *model.OnNewLapEvent) error {
+		actor.Events().OnNewLap().BindFunc(func(ctx context.Context, e *events.OnNewLapEvent) error {
 			err := actor.Player().Progress().ItemWheelsCountChange(e.Laps)
 			if err != nil {
 				return err

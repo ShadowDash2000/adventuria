@@ -2,6 +2,7 @@ package change_dices
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -49,7 +50,7 @@ func (c *ChangeDices) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnBeforeRoll().BindFuncWithPriority(func(ctx context.Context, e *model.OnBeforeRollEvent) error {
+		actor.Events().OnBeforeRoll().BindFuncWithPriority(func(ctx context.Context, e *events.OnBeforeRollEvent) error {
 			e.Dices = c.payload.Dices()
 
 			callback(ctx)

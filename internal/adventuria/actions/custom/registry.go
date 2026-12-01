@@ -8,6 +8,9 @@ import (
 	"adventuria/internal/adventuria/actions/custom/done"
 	"adventuria/internal/adventuria/actions/custom/drop"
 	"adventuria/internal/adventuria/actions/custom/generate_wheel"
+	"adventuria/internal/adventuria/actions/custom/refill_energy"
+	"adventuria/internal/adventuria/actions/custom/refill_energy_full"
+	"adventuria/internal/adventuria/actions/custom/refill_energy_partial"
 	"adventuria/internal/adventuria/actions/custom/refresh_shop"
 	"adventuria/internal/adventuria/actions/custom/reroll"
 	"adventuria/internal/adventuria/actions/custom/roll_dice"
@@ -62,5 +65,8 @@ func RegisterActions(
 		roll_wheel.NewDef(cells, rollWheelRepo),
 		generate_wheel.NewDef(activities),
 		coins_for_item.NewDef(inventories, items, playerActions),
+		refill_energy.NewDef(),
+		refill_energy_partial.NewDef(),
+		refill_energy_full.NewDef(),
 	)
 }

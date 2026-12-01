@@ -2,6 +2,7 @@ package cell_points_divide
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"context"
@@ -21,7 +22,7 @@ func TestCellPointsDivide_CanUse(t *testing.T) {
 	}
 
 	t.Run("success", func(t *testing.T) {
-		actor := factory.New(model.NewEvents(), model.RestorePlayer(
+		actor := factory.New(events.NewEvents(), model.RestorePlayer(
 			model.PlayerData{},
 			&model.PlayerProgress{},
 			nil,
@@ -40,7 +41,7 @@ func TestCellPointsDivide_Subscribe(t *testing.T) {
 	factory := player.NewFactory(nil, nil)
 
 	setup := func() (*player.Actor, *bool, func(context.Context)) {
-		events := model.NewEvents()
+		events := events.NewEvents()
 		player := model.RestorePlayer(
 			model.PlayerData{Id: "p1"},
 			&model.PlayerProgress{},
@@ -79,7 +80,7 @@ func TestCellPointsDivide_Subscribe(t *testing.T) {
 			t.Fatalf("Subscribe failed: %v", err)
 		}
 
-		e := &model.OnActivityDoneEvent{
+		e := &events.OnActivityDoneEvent{
 			Mode: model.EffectRunModeApply,
 			Result: model.NewActivityDoneResult(model.ActivityDoneResultData{
 				Points: 100,
@@ -119,7 +120,7 @@ func TestCellPointsDivide_Subscribe(t *testing.T) {
 			t.Fatalf("Subscribe failed: %v", err)
 		}
 
-		err = actor.Events().OnAfterApplyMovement().Trigger(ctx, &model.OnAfterApplyMovementEvent{})
+		err = actor.Events().OnAfterApplyMovement().Trigger(ctx, &events.OnAfterApplyMovementEvent{})
 		if err != nil {
 			t.Errorf("Trigger failed: %v", err)
 		}

@@ -2,6 +2,7 @@ package change_dices
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"context"
@@ -29,7 +30,7 @@ func TestChangeDices_CanUse(t *testing.T) {
 			nil,
 		)
 
-		actor := factory.New(model.NewEvents(), player)
+		actor := factory.New(events.NewEvents(), player)
 
 		if !eff.CanUse(ctx, actor) {
 			t.Error("CanUse should return true")
@@ -42,7 +43,7 @@ func TestChangeDices_Subscribe(t *testing.T) {
 	factory := player.NewFactory(nil, nil)
 
 	setup := func() (*player.Actor, *bool, func(context.Context)) {
-		events := model.NewEvents()
+		events := events.NewEvents()
 		player := model.RestorePlayer(
 			model.PlayerData{Id: "p1"},
 			&model.PlayerProgress{},
@@ -84,7 +85,7 @@ func TestChangeDices_Subscribe(t *testing.T) {
 			t.Fatalf("Subscribe failed: %v", err)
 		}
 
-		e := &model.OnBeforeRollEvent{
+		e := &events.OnBeforeRollEvent{
 			Dices: []model.Dice{model.DiceD6()},
 		}
 		err = actor.Events().OnBeforeRoll().Trigger(ctx, e)

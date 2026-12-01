@@ -2,6 +2,7 @@ package debuff_block
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -38,7 +39,7 @@ func (d *DebuffBlock) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnBeforeItemAdd().BindFuncWithPriority(func(ctx context.Context, e *model.OnBeforeItemAddEvent) error {
+		actor.Events().OnBeforeItemAdd().BindFuncWithPriority(func(ctx context.Context, e *events.OnBeforeItemAddEvent) error {
 			if e.ItemRecord.Type() == model.ItemTypeDebuff {
 				e.ShouldAddItem = false
 				callback(ctx)

@@ -1,6 +1,9 @@
 package player
 
-import "adventuria/internal/adventuria/model"
+import (
+	"adventuria/internal/adventuria/board/actors/player/events"
+	"adventuria/internal/adventuria/model"
+)
 
 type Factory struct {
 	actions actionsService
@@ -14,6 +17,6 @@ func NewFactory(actions actionsService, notify notifyService) *Factory {
 	}
 }
 
-func (f *Factory) New(events *model.Events, player *model.Player) *Actor {
+func (f *Factory) New(events *events.Events, player *model.Player) *Actor {
 	return NewPlayerActor(f.actions, f.notify, events, player)
 }

@@ -2,6 +2,7 @@ package stats
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -32,7 +33,7 @@ func NewDef(activityFilters activityFilters) effects.EffectPersistentDef {
 
 func (s *Stats) Subscribe(_ context.Context, actor *player.Actor) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnAfterDone().BindFunc(func(ctx context.Context, e *model.OnAfterDoneEvent) error {
+		actor.Events().OnAfterDone().BindFunc(func(ctx context.Context, e *events.OnAfterDoneEvent) error {
 			activityFilter, err := s.activityFilters.GetByID(ctx, e.CurrentCell.Filter())
 			if err != nil {
 				return err
@@ -51,27 +52,27 @@ func (s *Stats) Subscribe(_ context.Context, actor *player.Actor) ([]event.Unsub
 
 			return e.Next()
 		}),
-		actor.Events().OnAfterApplyMovement().BindFunc(func(ctx context.Context, e *model.OnAfterApplyMovementEvent) error {
+		actor.Events().OnAfterApplyMovement().BindFunc(func(ctx context.Context, e *events.OnAfterApplyMovementEvent) error {
 			actor.Player().Stats().CellsPassedChange(mathhelper.Abs(e.Steps))
 			return e.Next()
 		}),
-		actor.Events().OnAfterDrop().BindFunc(func(ctx context.Context, e *model.OnAfterDropEvent) error {
+		actor.Events().OnAfterDrop().BindFunc(func(ctx context.Context, e *events.OnAfterDropEvent) error {
 			actor.Player().Stats().DropsChange(1)
 			return e.Next()
 		}),
-		actor.Events().OnAfterGoToJail().BindFunc(func(ctx context.Context, e *model.OnAfterGoToJailEvent) error {
+		actor.Events().OnAfterGoToJail().BindFunc(func(ctx context.Context, e *events.OnAfterGoToJailEvent) error {
 			actor.Player().Stats().WasInJailChange(1)
 			return e.Next()
 		}),
-		actor.Events().OnAfterItemUse().BindFunc(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
+		actor.Events().OnAfterItemUse().BindFunc(func(ctx context.Context, e *events.OnAfterItemUseEvent) error {
 			actor.Player().Stats().ItemsUsedChange(1)
 			return e.Next()
 		}),
-		actor.Events().OnAfterRoll().BindFunc(func(ctx context.Context, e *model.OnAfterRollEvent) error {
+		actor.Events().OnAfterRoll().BindFunc(func(ctx context.Context, e *events.OnAfterRollEvent) error {
 			actor.Player().Stats().DiceRollsChange(1)
 			return e.Next()
 		}),
-		actor.Events().OnAfterWheelRoll().BindFunc(func(ctx context.Context, e *model.OnAfterWheelRollEvent) error {
+		actor.Events().OnAfterWheelRoll().BindFunc(func(ctx context.Context, e *events.OnAfterWheelRollEvent) error {
 			actor.Player().Stats().WheelsRolledChange(1)
 			return e.Next()
 		}),

@@ -5,6 +5,7 @@ import (
 	actionsMocks "adventuria/internal/adventuria/actions/mocks"
 	activitiesMocks "adventuria/internal/adventuria/activities/mocks"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	genresMocks "adventuria/internal/adventuria/genres/mocks"
 	"adventuria/internal/adventuria/model"
@@ -34,7 +35,7 @@ func TestAddGameGenre_CanUse(t *testing.T) {
 			activities: mActivities,
 		}
 
-		events := model.NewEvents()
+		events := events.NewEvents()
 		player := model.RestorePlayer(
 			model.PlayerData{Id: "p1"},
 			&model.PlayerProgress{},
@@ -150,7 +151,7 @@ func TestAddGameGenre_Subscribe(t *testing.T) {
 			activities: mActivities,
 		}
 
-		events := model.NewEvents()
+		events := events.NewEvents()
 		action := model.RestoreAction(model.ActionData{
 			State: model.ActionState{
 				ActivityFilter: &model.ActivityFilter{},
@@ -190,7 +191,7 @@ func TestAddGameGenre_Subscribe(t *testing.T) {
 			return id == genreID, nil
 		}
 
-		err = actor.Events().OnAfterItemUse().Trigger(ctx, &model.OnAfterItemUseEvent{
+		err = actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
 			InvItemId: "item1",
 			Data:      map[string]any{"genre_id": genreID},
 		})

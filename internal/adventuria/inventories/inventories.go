@@ -2,6 +2,7 @@ package inventories
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/errs"
 	inventoryModel "adventuria/internal/adventuria/inventories/model"
@@ -30,7 +31,7 @@ type effectsService interface {
 	CreateFromEffectInfos(infos []*model.EffectInfo) ([]effects.Effect, error)
 	GetAllByItemID(ctx context.Context, itemId string) ([]effects.Effect, error)
 	SubscribeInventoryEffects(ctx context.Context, actor *player.Actor, items []*effects.InventoryItemWithEffects) error
-	UnsubscribeActiveEffects(events *model.Events, items []*model.InventoryItem)
+	UnsubscribeActiveEffects(events *events.Events, items []*model.InventoryItem)
 }
 
 type items interface {
@@ -51,7 +52,7 @@ type playerEvents interface {
 }
 
 type playerFactory interface {
-	New(events *model.Events, player *model.Player) *player.Actor
+	New(events *events.Events, player *model.Player) *player.Actor
 }
 
 type eventsSubscriber interface {
@@ -162,7 +163,7 @@ func (i *Inventories) AddItem(
 	item *model.Item,
 	source item_received.Source,
 ) (*effects.InventoryItemWithEffects, error) {
-	onBeforeItemAddEvent := model.OnBeforeItemAddEvent{
+	onBeforeItemAddEvent := events.OnBeforeItemAddEvent{
 		ItemRecord:    item,
 		ShouldAddItem: true,
 	}
@@ -228,7 +229,7 @@ func (i *Inventories) AddItem(
 		return nil, err
 	}
 
-	err = actor.Events().OnAfterItemAdd().Trigger(ctx, &model.OnAfterItemAddEvent{
+	err = actor.Events().OnAfterItemAdd().Trigger(ctx, &events.OnAfterItemAddEvent{
 		Item: inventoryItem,
 	})
 	if err != nil {
@@ -355,7 +356,7 @@ func (i *Inventories) CanDropItem(ctx context.Context, playerId string, itemId s
 	return item.CanDrop(), nil
 }
 
-func (i *Inventories) DropItem(ctx context.Context, events *model.Events, player *model.Player, item *model.InventoryItem) error {
+func (i *Inventories) DropItem(ctx context.Context, events *events.Events, player *model.Player, item *model.InventoryItem) error {
 	err := i.repository.DeleteByID(ctx, item.Inventory().ID())
 	if err != nil {
 		return err
@@ -371,7 +372,7 @@ func (i *Inventories) DropItem(ctx context.Context, events *model.Events, player
 	return nil
 }
 
-func (i *Inventories) DropPlayerItemByID(ctx context.Context, events *model.Events, player *model.Player, itemId string) error {
+func (i *Inventories) DropPlayerItemByID(ctx context.Context, events *events.Events, player *model.Player, itemId string) error {
 	item, err := i.GetPlayerInventoryItemByID(ctx, player.ID(), itemId)
 	if err != nil {
 		return err
@@ -380,7 +381,7 @@ func (i *Inventories) DropPlayerItemByID(ctx context.Context, events *model.Even
 	return i.DropItem(ctx, events, player, item)
 }
 
-func (i *Inventories) DropRandomItem(ctx context.Context, events *model.Events, player *model.Player) error {
+func (i *Inventories) DropRandomItem(ctx context.Context, events *events.Events, player *model.Player) error {
 	items, err := i.repository.GetAllDroppableUsingSlotByPlayerID(ctx, player.ID())
 	if err != nil {
 		return err
@@ -393,7 +394,7 @@ func (i *Inventories) DropRandomItem(ctx context.Context, events *model.Events, 
 	return i.DropItem(ctx, events, player, helper.RandomItemFromSlice(items))
 }
 
-func (i *Inventories) DropAllItemsByPlayerID(ctx context.Context, events *model.Events, playerId string) error {
+func (i *Inventories) DropAllItemsByPlayerID(ctx context.Context, events *events.Events, playerId string) error {
 	items, err := i.repository.GetAllByPlayerID(ctx, playerId)
 	if err != nil {
 		return err
@@ -452,7 +453,7 @@ func (i *Inventories) GetPlayerInventory(ctx context.Context, playerId, seasonId
 		)
 	}
 
-	actor := i.playerFactory.New(model.NewEvents(), player)
+	actor := i.playerFactory.New(events.NewEvents(), player)
 
 	err = i.eventsSubscriber.Subscribe(ctx, actor, itemsWithEffects)
 	if err != nil {

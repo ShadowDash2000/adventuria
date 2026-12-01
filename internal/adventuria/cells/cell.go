@@ -1,6 +1,7 @@
 package cells
 
 import (
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/model"
 	"context"
 )
@@ -14,7 +15,7 @@ type Cell interface {
 
 type Rollable interface {
 	Cell
-	Roll(ctx context.Context, events *model.Events, player *model.Player) (*model.WheelRollResult, error)
+	Roll(ctx context.Context, events *events.Events, player *model.Player) (*model.WheelRollResult, error)
 }
 
 type ReachedContext struct {

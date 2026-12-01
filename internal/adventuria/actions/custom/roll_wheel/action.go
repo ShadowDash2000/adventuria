@@ -3,6 +3,7 @@ package roll_wheel
 import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/model"
 	"context"
@@ -65,7 +66,7 @@ func (r *RollWheel) Do(ctx context.Context, actor *player.Actor, _ actions.Reque
 	lastAction.SetStatus(model.ActionStatusRollWheel)
 	lastAction.SetActivity(res.WinnerId)
 
-	err = actor.Events().OnAfterWheelRoll().Trigger(ctx, &model.OnAfterWheelRollEvent{
+	err = actor.Events().OnAfterWheelRoll().Trigger(ctx, &events.OnAfterWheelRollEvent{
 		ItemId: res.WinnerId,
 	})
 	if err != nil {

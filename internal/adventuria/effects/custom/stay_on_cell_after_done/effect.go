@@ -2,6 +2,7 @@ package stay_on_cell_after_done
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -44,7 +45,7 @@ func (s *StayOnCellAfterDone) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnAfterDone().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterDoneEvent) error {
+		actor.Events().OnAfterDone().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterDoneEvent) error {
 			lastAction := actor.Player().LastAction()
 			if lastAction.Status() != model.ActionStatusDone {
 				return e.Next()

@@ -2,6 +2,7 @@ package save_from_hole
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -44,7 +45,7 @@ func (s *SaveFromHole) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnBeforeTeleportOnCell().BindFuncWithPriority(func(ctx context.Context, e *model.OnBeforeTeleportOnCellEvent) error {
+		actor.Events().OnBeforeTeleportOnCell().BindFuncWithPriority(func(ctx context.Context, e *events.OnBeforeTeleportOnCellEvent) error {
 			if e.SkipTeleport {
 				return e.Next()
 			}

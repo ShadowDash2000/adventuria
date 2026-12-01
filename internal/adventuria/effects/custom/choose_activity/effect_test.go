@@ -5,6 +5,7 @@ import (
 	actionsMocks "adventuria/internal/adventuria/actions/mocks"
 	activitiesMocks "adventuria/internal/adventuria/activities/mocks"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"context"
@@ -42,7 +43,7 @@ func TestChooseActivity_CanUse(t *testing.T) {
 				},
 			},
 		})
-		actor := factory.New(model.NewEvents(), model.RestorePlayer(
+		actor := factory.New(events.NewEvents(), model.RestorePlayer(
 			model.PlayerData{},
 			&model.PlayerProgress{},
 			lastAction,
@@ -61,7 +62,7 @@ func TestChooseActivity_CanUse(t *testing.T) {
 
 	t.Run("failure", func(t *testing.T) {
 		eff, _ := setup()
-		actor := factory.New(model.NewEvents(), model.RestorePlayer(
+		actor := factory.New(events.NewEvents(), model.RestorePlayer(
 			model.PlayerData{},
 			&model.PlayerProgress{},
 			&model.ActionInfo{},
@@ -92,7 +93,7 @@ func TestChooseActivity_Subscribe(t *testing.T) {
 			activities: mActivities,
 		}
 
-		events := model.NewEvents()
+		events := events.NewEvents()
 		action := model.RestoreAction(model.ActionData{
 			State: model.ActionState{
 				Activities: &model.ActionActivitiesState{
@@ -129,7 +130,7 @@ func TestChooseActivity_Subscribe(t *testing.T) {
 			t.Fatalf("Subscribe failed: %v", err)
 		}
 
-		err = actor.Events().OnAfterItemUse().Trigger(ctx, &model.OnAfterItemUseEvent{
+		err = actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
 			InvItemId: "item1",
 			Data:      map[string]any{"activity_id": "game1"},
 		})
@@ -154,7 +155,7 @@ func TestChooseActivity_Subscribe(t *testing.T) {
 			t.Fatalf("Subscribe failed: %v", err)
 		}
 
-		err = actor.Events().OnAfterItemUse().Trigger(ctx, &model.OnAfterItemUseEvent{
+		err = actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
 			InvItemId: "wrong_item",
 			Data:      map[string]any{"activity_id": "game1"},
 		})
@@ -175,7 +176,7 @@ func TestChooseActivity_Subscribe(t *testing.T) {
 			t.Fatalf("Subscribe failed: %v", err)
 		}
 
-		err = actor.Events().OnAfterItemUse().Trigger(ctx, &model.OnAfterItemUseEvent{
+		err = actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
 			InvItemId: "item1",
 			Data:      map[string]any{},
 		})
@@ -196,7 +197,7 @@ func TestChooseActivity_Subscribe(t *testing.T) {
 			t.Fatalf("Subscribe failed: %v", err)
 		}
 
-		err = actor.Events().OnAfterItemUse().Trigger(ctx, &model.OnAfterItemUseEvent{
+		err = actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
 			InvItemId: "item1",
 			Data:      map[string]any{"activity_id": "unknown_game"},
 		})

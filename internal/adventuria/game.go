@@ -4,6 +4,7 @@ import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	cellsService "adventuria/internal/adventuria/cells/service"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/errs"
@@ -85,7 +86,7 @@ func Start(fn func(game *Game, registry *Registry, se *core.ServeEvent) error) (
 }
 
 func (g *Game) initScope(ctx context.Context, player *model.Player) (*player.Actor, error) {
-	actor := g.playerFactory.New(model.NewEvents(), player)
+	actor := g.playerFactory.New(events.NewEvents(), player)
 
 	inventory, err := g.inventories.GetAllWithEffectsByPlayerID(ctx, player.ID())
 	if err != nil {
@@ -226,7 +227,7 @@ func (g *Game) UseItem(
 			return err
 		}
 
-		err = actor.Events().OnAfterItemUse().Trigger(ctx, &model.OnAfterItemUseEvent{
+		err = actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
 			InvItemId: itemId,
 			Data:      data,
 		})

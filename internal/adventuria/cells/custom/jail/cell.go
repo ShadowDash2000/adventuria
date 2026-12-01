@@ -2,6 +2,7 @@ package jail
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/helper"
@@ -42,7 +43,7 @@ func NewDef(
 	)
 }
 
-func (c *CellJail) Roll(_ context.Context, _ *model.Events, player *model.Player) (*model.WheelRollResult, error) {
+func (c *CellJail) Roll(_ context.Context, _ *events.Events, player *model.Player) (*model.WheelRollResult, error) {
 	activitiesState := player.LastAction().State().Activities
 
 	if len(activitiesState.Ids) == 0 {
@@ -78,7 +79,7 @@ func (c *CellJail) OnPlayerReached(ctx context.Context, actor *player.Actor, _ *
 			GiveItemWheel:           !c.DontGiveItemWheel(),
 		}
 
-		err = actor.Events().OnAfterGoToJail().Trigger(ctx, &model.OnAfterGoToJailEvent{})
+		err = actor.Events().OnAfterGoToJail().Trigger(ctx, &events.OnAfterGoToJailEvent{})
 		if err != nil {
 			return err
 		}

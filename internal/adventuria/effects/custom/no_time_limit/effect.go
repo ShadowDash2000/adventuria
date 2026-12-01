@@ -3,6 +3,7 @@ package no_time_limit
 import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
@@ -65,7 +66,7 @@ func (n *NoTimeLimit) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnAfterApplyMovement().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterApplyMovementEvent) error {
+		actor.Events().OnAfterApplyMovement().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterApplyMovementEvent) error {
 			if !n.CanUse(ctx, actor) {
 				return e.Next()
 			}
@@ -79,7 +80,7 @@ func (n *NoTimeLimit) Subscribe(
 
 			return e.Next()
 		}, effectCtx.Priority),
-		actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemAddEvent) error {
+		actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
 			if e.Item.Inventory().ID() != effectCtx.InvItemID {
 				return e.Next()
 			}

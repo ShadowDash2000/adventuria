@@ -3,6 +3,7 @@ package reroll
 import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/reviews"
@@ -63,7 +64,7 @@ func (r *Reroll) CanDo(ctx context.Context, actor *player.Actor) bool {
 		return false
 	}
 
-	onBeforeRerollCheckEvent := &model.OnBeforeRerollCheckEvent{
+	onBeforeRerollCheckEvent := &events.OnBeforeRerollCheckEvent{
 		IsRerollBlocked: false,
 	}
 	err := actor.Events().OnBeforeRerollCheck().Trigger(ctx, onBeforeRerollCheckEvent)
@@ -135,5 +136,5 @@ func (r *Reroll) Do(ctx context.Context, actor *player.Actor, actionReq actions.
 
 	newAction.SetRootAction(lastAction.ActionChainID())
 
-	return nil, actor.Events().OnAfterReroll().Trigger(ctx, &model.OnAfterRerollEvent{})
+	return nil, actor.Events().OnAfterReroll().Trigger(ctx, &events.OnAfterRerollEvent{})
 }

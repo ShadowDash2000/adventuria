@@ -6,6 +6,7 @@ import (
 	"adventuria/internal/adventuria/board"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/cells/custom/activity"
+	"adventuria/internal/adventuria/cells/custom/energy_refill"
 	"adventuria/internal/adventuria/cells/custom/jail"
 	"adventuria/internal/adventuria/cells/custom/roll_item"
 	"adventuria/internal/adventuria/cells/custom/shop"
@@ -60,5 +61,6 @@ func RegisterCells(
 			"shop",
 		),
 		teleport.NewDef(cellsService, board, actions),
+		energy_refill.NewDef(playerActions),
 	)
 }

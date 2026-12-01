@@ -3,6 +3,7 @@ package done
 import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_events/custom/energy_changed"
 	"adventuria/internal/adventuria/reviews"
@@ -133,7 +134,7 @@ func (d *Done) Do(ctx context.Context, actor *player.Actor, actionReq actions.Re
 		return nil, err
 	}
 
-	return nil, actor.Events().OnAfterDone().Trigger(ctx, &model.OnAfterDoneEvent{
+	return nil, actor.Events().OnAfterDone().Trigger(ctx, &events.OnAfterDoneEvent{
 		CurrentCell: currentCell,
 	})
 }

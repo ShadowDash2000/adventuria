@@ -3,6 +3,7 @@ package roll_item
 import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
@@ -94,13 +95,13 @@ func (r *RollItem) Do(ctx context.Context, actor *player.Actor, _ actions.Reques
 		return nil, err
 	}
 
-	err = actor.Events().OnAfterItemRoll().Trigger(ctx, &model.OnAfterItemRollEvent{
+	err = actor.Events().OnAfterItemRoll().Trigger(ctx, &events.OnAfterItemRollEvent{
 		ItemId: res.WinnerId,
 	})
 	if err != nil {
 		return nil, err
 	}
-	err = actor.Events().OnAfterWheelRoll().Trigger(ctx, &model.OnAfterWheelRollEvent{
+	err = actor.Events().OnAfterWheelRoll().Trigger(ctx, &events.OnAfterWheelRollEvent{
 		ItemId: res.WinnerId,
 	})
 	if err != nil {

@@ -4,6 +4,7 @@ import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/reviews"
@@ -141,5 +142,5 @@ func (d *Drop) Do(ctx context.Context, actor *player.Actor, actionReq actions.Re
 		}
 	}
 
-	return nil, actor.Events().OnAfterDrop().Trigger(ctx, &model.OnAfterDropEvent{})
+	return nil, actor.Events().OnAfterDrop().Trigger(ctx, &events.OnAfterDropEvent{})
 }

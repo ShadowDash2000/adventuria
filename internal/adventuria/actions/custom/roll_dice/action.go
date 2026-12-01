@@ -4,6 +4,7 @@ import (
 	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors"
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/model"
 	"context"
 	"strconv"
@@ -64,7 +65,7 @@ type diceRoll struct {
 }
 
 func (r *RollDice) Do(ctx context.Context, actor *player.Actor, _ actions.Request) (any, error) {
-	onBeforeRollEvent := &model.OnBeforeRollEvent{
+	onBeforeRollEvent := &events.OnBeforeRollEvent{
 		Dices: []model.Dice{model.DiceD6(), model.DiceD6()},
 	}
 	err := actor.Events().OnBeforeRoll().Trigger(ctx, onBeforeRollEvent)
@@ -72,7 +73,7 @@ func (r *RollDice) Do(ctx context.Context, actor *player.Actor, _ actions.Reques
 		return nil, err
 	}
 
-	onBeforeRollMoveEvent := &model.OnBeforeRollMoveEvent{
+	onBeforeRollMoveEvent := &events.OnBeforeRollMoveEvent{
 		N: 0,
 	}
 	diceRolls := make([]diceRoll, len(onBeforeRollEvent.Dices))
@@ -113,7 +114,7 @@ func (r *RollDice) Do(ctx context.Context, actor *player.Actor, _ actions.Reques
 
 	actor.Player().LastAction().SetStatus(model.ActionStatusRollDice)
 
-	err = actor.Events().OnAfterRoll().Trigger(ctx, &model.OnAfterRollEvent{
+	err = actor.Events().OnAfterRoll().Trigger(ctx, &events.OnAfterRollEvent{
 		Dices: onBeforeRollEvent.Dices,
 		N:     onBeforeRollMoveEvent.N,
 	})

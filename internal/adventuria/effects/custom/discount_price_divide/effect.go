@@ -2,6 +2,7 @@ package discount_price_divide
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -49,7 +50,7 @@ func (d *DiscountPriceDivide) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnItemBuy().BindFuncWithPriority(func(ctx context.Context, e *model.OnItemBuyEvent) error {
+		actor.Events().OnItemBuy().BindFuncWithPriority(func(ctx context.Context, e *events.OnItemBuyEvent) error {
 			e.Result.SetPrice(e.Result.Price() / d.payload.Divider)
 
 			if e.Mode == model.EffectRunModeApply {

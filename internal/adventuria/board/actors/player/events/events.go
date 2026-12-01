@@ -1,6 +1,7 @@
-package model
+package events
 
 import (
+	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
 )
 
@@ -30,6 +31,8 @@ type Events struct {
 	onBeforeItemAdd        *event.Hook[*OnBeforeItemAddEvent]
 	onAfterItemAdd         *event.Hook[*OnAfterItemAddEvent]
 	onItemBuy              *event.Hook[*OnItemBuyEvent]
+	onPartialEnergyRefill  *event.Hook[*OnPartialEnergyRefillEvent]
+	onFullEnergyRefill     *event.Hook[*OnFullEnergyRefillEvent]
 	onBeforeTeleportOnCell *event.Hook[*OnBeforeTeleportOnCellEvent]
 	onWorldChanged         *event.Hook[*OnWorldChangedEvent]
 }
@@ -59,6 +62,8 @@ func NewEvents() *Events {
 		onBeforeItemAdd:        &event.Hook[*OnBeforeItemAddEvent]{},
 		onAfterItemAdd:         &event.Hook[*OnAfterItemAddEvent]{},
 		onItemBuy:              &event.Hook[*OnItemBuyEvent]{},
+		onPartialEnergyRefill:  &event.Hook[*OnPartialEnergyRefillEvent]{},
+		onFullEnergyRefill:     &event.Hook[*OnFullEnergyRefillEvent]{},
 		onBeforeTeleportOnCell: &event.Hook[*OnBeforeTeleportOnCellEvent]{},
 		onWorldChanged:         &event.Hook[*OnWorldChangedEvent]{},
 	}
@@ -181,6 +186,14 @@ func (e *Events) OnItemBuy() *event.Hook[*OnItemBuyEvent] {
 	return e.onItemBuy
 }
 
+func (e *Events) OnPartialEnergyRefill() *event.Hook[*OnPartialEnergyRefillEvent] {
+	return e.onPartialEnergyRefill
+}
+
+func (e *Events) OnFullEnergyRefill() *event.Hook[*OnFullEnergyRefillEvent] {
+	return e.onFullEnergyRefill
+}
+
 func (e *Events) OnBeforeTeleportOnCell() *event.Hook[*OnBeforeTeleportOnCellEvent] {
 	return e.onBeforeTeleportOnCell
 }
@@ -207,21 +220,21 @@ type OnAfterGoToJailEvent struct {
 }
 type OnActivityDoneEvent struct {
 	event.Event
-	Mode   EffectRunMode
-	Result *ActivityDoneResult
+	Mode   model.EffectRunMode
+	Result *model.ActivityDoneResult
 }
 type OnActivityDropEvent struct {
 	event.Event
-	Mode   EffectRunMode
-	Result *ActivityDropResult
+	Mode   model.EffectRunMode
+	Result *model.ActivityDropResult
 }
 type OnAfterDoneEvent struct {
 	event.Event
-	CurrentCell *CellInfo
+	CurrentCell *model.CellInfo
 }
 type OnBeforeRollEvent struct {
 	event.Event
-	Dices []Dice
+	Dices []model.Dice
 }
 type OnBeforeRollMoveEvent struct {
 	event.Event
@@ -229,7 +242,7 @@ type OnBeforeRollMoveEvent struct {
 }
 type OnAfterRollEvent struct {
 	event.Event
-	Dices []Dice
+	Dices []model.Dice
 	N     int
 }
 type OnAfterWheelRollEvent struct {
@@ -256,12 +269,12 @@ func (e *OnAfterItemUseEvent) Tags() []string {
 
 type OnBeforeItemAddEvent struct {
 	event.Event
-	ItemRecord    *Item
+	ItemRecord    *model.Item
 	ShouldAddItem bool
 }
 type OnAfterItemAddEvent struct {
 	event.Event
-	Item *InventoryItem
+	Item *model.InventoryItem
 }
 type OnNewLapEvent struct {
 	event.Event
@@ -270,11 +283,11 @@ type OnNewLapEvent struct {
 type OnBeforeNextStepEvent struct {
 	event.Event
 	NextStepType string
-	CurrentCell  *CellInfo
+	CurrentCell  *model.CellInfo
 }
 type OnAfterActionEvent struct {
 	event.Event
-	ActionType ActionType
+	ActionType model.ActionType
 }
 type OnAfterApplyMovementEvent struct {
 	event.Event
@@ -282,16 +295,26 @@ type OnAfterApplyMovementEvent struct {
 }
 type OnMovementFinishedEvent struct {
 	event.Event
-	Position ActorPosition
+	Position model.ActorPosition
 }
 type OnBeforeCurrentCellEvent struct {
 	event.Event
-	CurrentCell *CellInfo
+	CurrentCell *model.CellInfo
 }
 type OnItemBuyEvent struct {
 	event.Event
-	Mode   EffectRunMode
+	Mode   model.EffectRunMode
 	Result *BuyResult
+}
+type OnPartialEnergyRefillEvent struct {
+	event.Event
+	Mode   model.EffectRunMode
+	Result *PartialEnergyRefillResult
+}
+type OnFullEnergyRefillEvent struct {
+	event.Event
+	Mode   model.EffectRunMode
+	Result *FullEnergyRefillResult
 }
 type OnBeforeTeleportOnCellEvent struct {
 	event.Event

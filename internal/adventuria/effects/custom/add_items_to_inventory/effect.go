@@ -2,6 +2,7 @@ package add_items_to_inventory
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_events/custom/item_received"
@@ -62,7 +63,7 @@ func (a *AddItemsToInventory) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *model.OnAfterItemUseEvent) error {
+		actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemUseEvent) error {
 			for _, id := range a.payload.ItemIds {
 				_, err := a.inventories.AddItemByID(ctx, actor, id, item_received.SourceAnotherItem)
 				if err != nil {

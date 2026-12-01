@@ -2,6 +2,7 @@ package give_wheel_on_done
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
+	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
 	"adventuria/pkg/event"
@@ -32,7 +33,7 @@ func NewDef(notify notify) effects.EffectPersistentDef {
 
 func (g *GiveWheelOnDone) Subscribe(_ context.Context, actor *player.Actor) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnAfterDone().BindFunc(func(ctx context.Context, e *model.OnAfterDoneEvent) error {
+		actor.Events().OnAfterDone().BindFunc(func(ctx context.Context, e *events.OnAfterDoneEvent) error {
 			state := actor.Player().LastAction().State().ActivityCompletion
 			if state == nil {
 				return errors.New("no activity completion state")

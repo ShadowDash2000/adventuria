@@ -1,4 +1,4 @@
-package model
+package events
 
 type BuyResultData struct {
 	Price int
