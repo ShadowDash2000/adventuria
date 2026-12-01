@@ -14,7 +14,7 @@ type playerActions interface {
 
 var _ player.CellReached = (*CellEnergyRefill)(nil)
 
-const Type model.CellType = "jail"
+const Type model.CellType = "energy_refill"
 
 type CellEnergyRefill struct {
 	cells.CellBase
