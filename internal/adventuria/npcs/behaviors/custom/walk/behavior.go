@@ -52,6 +52,10 @@ func NewFromJSON(board board, data []byte) (*Walk, error) {
 func (w *Walk) Move(ctx context.Context, actor *npc.Actor) (model.ActorPosition, error) {
 	steps := rand.IntN(w.payload.MaxDistance-w.payload.MinDistance+1) + w.payload.MinDistance
 
+	if w.payload.Backwards {
+		steps *= -1
+	}
+
 	_, err := w.board.MovePath(ctx, actor, steps)
 	if err != nil {
 		return model.ActorPosition{}, err

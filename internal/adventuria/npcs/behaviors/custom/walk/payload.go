@@ -7,8 +7,9 @@ import (
 )
 
 type Payload struct {
-	MinDistance int `json:"min_distance"`
-	MaxDistance int `json:"max_distance"`
+	MinDistance int  `json:"min_distance"`
+	MaxDistance int  `json:"max_distance"`
+	Backwards   bool `json:"backwards"`
 }
 
 func NewPayloadFromJSON(data []byte) (Payload, error) {
@@ -30,6 +31,7 @@ func (p Payload) clone() Payload {
 	return Payload{
 		MinDistance: p.MinDistance,
 		MaxDistance: p.MaxDistance,
+		Backwards:   p.Backwards,
 	}
 }
 
