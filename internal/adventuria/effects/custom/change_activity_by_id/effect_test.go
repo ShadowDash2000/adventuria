@@ -8,6 +8,7 @@ import (
 	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
+	playerEventsMocks "adventuria/internal/adventuria/player_events/mocks"
 	"context"
 	"testing"
 )
@@ -145,8 +146,12 @@ func TestChangeGameById_Subscribe(t *testing.T) {
 		events := events.NewEvents()
 		player := model.RestorePlayer(
 			model.PlayerData{Id: "p1"},
-			&model.PlayerProgress{},
-			model.RestoreAction(model.ActionData{}),
+			model.RestorePlayerProgress(model.PlayerProgressData{
+				Season: "season",
+			}),
+			model.RestoreAction(model.ActionData{
+				Activity: "game1",
+			}),
 			nil,
 			nil,
 		)
@@ -174,6 +179,25 @@ func TestChangeGameById_Subscribe(t *testing.T) {
 			),
 			payload: Payload{
 				ActivityId: "new_game_id",
+			},
+			activities: &activitiesMocks.Activities{
+				GetByIDsFunc: func(ctx context.Context, ids []string) ([]*model.Activity, error) {
+					return []*model.Activity{
+						model.RestoreActivity(model.ActivityData{
+							Id:   "new_game_id",
+							Name: "New Game",
+						}),
+						model.RestoreActivity(model.ActivityData{
+							Id:   "game1",
+							Name: "Game 1",
+						}),
+					}, nil
+				},
+			},
+			playerEvents: &playerEventsMocks.PlayerEvents{
+				SaveFunc: func(ctx context.Context, playerEvent *model.PlayerEventInfo) (*model.PlayerEventInfo, error) {
+					return nil, nil
+				},
 			},
 		}
 

@@ -8,6 +8,7 @@ import (
 	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/effects"
 	"adventuria/internal/adventuria/model"
+	playerEventsMocks "adventuria/internal/adventuria/player_events/mocks"
 	"context"
 	"testing"
 )
@@ -81,8 +82,6 @@ func TestChooseActivity_Subscribe(t *testing.T) {
 	factory := player.NewFactory(nil, nil)
 
 	setup := func() (*ChooseActivity, *player.Actor, *bool, effects.Callback) {
-		mActivities := &activitiesMocks.Activities{}
-
 		eff := &ChooseActivity{
 			EffectBase: effects.NewEffectBase(
 				model.RestoreEffectInfo(model.EffectData{
@@ -90,11 +89,30 @@ func TestChooseActivity_Subscribe(t *testing.T) {
 					Type: Type,
 				}),
 			),
-			activities: mActivities,
+			activities: &activitiesMocks.Activities{
+				GetByIDsFunc: func(ctx context.Context, ids []string) ([]*model.Activity, error) {
+					return []*model.Activity{
+						model.RestoreActivity(model.ActivityData{
+							Id:   "game1",
+							Name: "Game 1",
+						}),
+						model.RestoreActivity(model.ActivityData{
+							Id:   "game2",
+							Name: "Game 2",
+						}),
+					}, nil
+				},
+			},
+			playerEvents: &playerEventsMocks.PlayerEvents{
+				SaveFunc: func(ctx context.Context, playerEvent *model.PlayerEventInfo) (*model.PlayerEventInfo, error) {
+					return nil, nil
+				},
+			},
 		}
 
 		events := events.NewEvents()
 		action := model.RestoreAction(model.ActionData{
+			Activity: "game2",
 			State: model.ActionState{
 				Activities: &model.ActionActivitiesState{
 					Ids: []string{"game1", "game2"},
@@ -103,7 +121,9 @@ func TestChooseActivity_Subscribe(t *testing.T) {
 		})
 		player := model.RestorePlayer(
 			model.PlayerData{Id: "p1"},
-			&model.PlayerProgress{},
+			model.RestorePlayerProgress(model.PlayerProgressData{
+				Season: "season",
+			}),
 			action,
 			nil,
 			nil,
