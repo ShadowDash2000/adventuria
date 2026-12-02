@@ -22,7 +22,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, cheapShark *model.CheapShark) (*model.CheapShark, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionCheapshark)
 	if err != nil {
@@ -32,7 +32,7 @@ func (r *Repository) Create(ctx context.Context, cheapShark *model.CheapShark) (
 	record := core.NewRecord(collection)
 	CheapSharkToRecord(cheapShark, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func (r *Repository) Create(ctx context.Context, cheapShark *model.CheapShark) (
 }
 
 func (r *Repository) Update(ctx context.Context, cheapShark *model.CheapShark) (*model.CheapShark, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionCheapshark, cheapShark.ID())
 	if err != nil {
@@ -52,7 +52,7 @@ func (r *Repository) Update(ctx context.Context, cheapShark *model.CheapShark) (
 	}
 
 	CheapSharkToRecord(cheapShark, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -61,13 +61,12 @@ func (r *Repository) Update(ctx context.Context, cheapShark *model.CheapShark) (
 }
 
 func (r *Repository) ExistsByIdDb(ctx context.Context, idDb int) (bool, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record struct {
 		Id string `db:"id"`
 	}
 	err := pb.RecordQuery(schema.CollectionCheapshark).
-		WithContext(ctx).
 		Select(schema.CheapSharkSchema.Id).
 		Where(dbx.HashExp{schema.CheapSharkSchema.IdDb: idDb}).
 		Limit(1).
@@ -83,11 +82,10 @@ func (r *Repository) ExistsByIdDb(ctx context.Context, idDb int) (bool, error) {
 }
 
 func (r *Repository) GetByAppID(ctx context.Context, id int) (*model.CheapShark, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionCheapshark).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.CheapSharkSchema.IdDb: id,
 		}).

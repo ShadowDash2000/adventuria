@@ -59,7 +59,7 @@ func baseCellQuery(db dbx.Builder, includeDisabled bool) *dbx.SelectQuery {
 }
 
 func (r *Repository) GetByID(ctx context.Context, id string) (*model.CellInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	subQuery := baseCellQuery(pb.DB(), false).Build()
 
@@ -71,7 +71,6 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.CellInfo, e
 			pbhelper.DotExpand("t", schema.CellSchema.Id): id,
 		}).
 		Bind(subQuery.Params()).
-		WithContext(ctx).
 		One(&cell)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -84,7 +83,7 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.CellInfo, e
 }
 
 func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*model.CellInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	if len(ids) == 0 {
 		return []*model.CellInfo{}, nil
@@ -101,7 +100,6 @@ func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*model.CellI
 			pbhelper.SliceToAny(ids)...,
 		)).
 		Bind(subQuery.Params()).
-		WithContext(ctx).
 		All(&cells)
 	if err != nil {
 		return nil, err
@@ -111,7 +109,7 @@ func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*model.CellI
 }
 
 func (r *Repository) GetByLocalOrder(ctx context.Context, worldId string, order int) (*model.CellInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	subQuery := baseCellQuery(pb.DB(), false).Build()
 
@@ -124,7 +122,6 @@ func (r *Repository) GetByLocalOrder(ctx context.Context, worldId string, order 
 		Limit(1).
 		Offset(int64(order)).
 		Bind(subQuery.Params()).
-		WithContext(ctx).
 		One(&cell)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -137,7 +134,7 @@ func (r *Repository) GetByLocalOrder(ctx context.Context, worldId string, order 
 }
 
 func (r *Repository) GetByGlobalOrder(ctx context.Context, order int) (*model.CellInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	subQuery := baseCellQuery(pb.DB(), false).Build()
 
@@ -149,7 +146,6 @@ func (r *Repository) GetByGlobalOrder(ctx context.Context, order int) (*model.Ce
 		Limit(1).
 		Offset(int64(order)).
 		Bind(subQuery.Params()).
-		WithContext(ctx).
 		One(&cell)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -162,7 +158,7 @@ func (r *Repository) GetByGlobalOrder(ctx context.Context, order int) (*model.Ce
 }
 
 func (r *Repository) GetAllGlobalByType(ctx context.Context, t model.CellType) ([]*model.CellInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	subQuery := baseCellQuery(pb.DB(), false).Build()
 
@@ -175,7 +171,6 @@ func (r *Repository) GetAllGlobalByType(ctx context.Context, t model.CellType) (
 			pbhelper.DotExpand("t", schema.CellSchema.Type): string(t),
 		}).
 		Bind(subQuery.Params()).
-		WithContext(ctx).
 		All(&cells)
 	if err != nil {
 		return nil, err
@@ -185,7 +180,7 @@ func (r *Repository) GetAllGlobalByType(ctx context.Context, t model.CellType) (
 }
 
 func (r *Repository) CountLocal(ctx context.Context, worldId string) (int, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var count int
 	err := pb.DB().
@@ -195,7 +190,6 @@ func (r *Repository) CountLocal(ctx context.Context, worldId string) (int, error
 			schema.CellSchema.World:    worldId,
 			schema.CellSchema.Disabled: false,
 		}).
-		WithContext(ctx).
 		Row(&count)
 	if err != nil {
 		return 0, err
@@ -205,7 +199,7 @@ func (r *Repository) CountLocal(ctx context.Context, worldId string) (int, error
 }
 
 func (r *Repository) CountGlobal(ctx context.Context) (int, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var count int
 	err := pb.DB().
@@ -214,7 +208,6 @@ func (r *Repository) CountGlobal(ctx context.Context) (int, error) {
 		Where(dbx.HashExp{
 			schema.CellSchema.Disabled: false,
 		}).
-		WithContext(ctx).
 		Row(&count)
 	if err != nil {
 		return 0, err
@@ -224,7 +217,7 @@ func (r *Repository) CountGlobal(ctx context.Context) (int, error) {
 }
 
 func (r *Repository) GetAllByWorldID(ctx context.Context, worldId string) ([]*model.CellInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	subQuery := baseCellQuery(pb.DB(), false).Build()
 
@@ -237,7 +230,6 @@ func (r *Repository) GetAllByWorldID(ctx context.Context, worldId string) ([]*mo
 			pbhelper.DotExpand("t", schema.CellSchema.World): worldId,
 		}).
 		Bind(subQuery.Params()).
-		WithContext(ctx).
 		All(&cells)
 	if err != nil {
 		return nil, err
@@ -247,13 +239,12 @@ func (r *Repository) GetAllByWorldID(ctx context.Context, worldId string) ([]*mo
 }
 
 func (r *Repository) GetAllIDs(ctx context.Context) ([]string, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var ids []string
 	err := pb.DB().
 		Select(schema.CellSchema.Id).
 		From(schema.CollectionCells).
-		WithContext(ctx).
 		Column(&ids)
 	if err != nil {
 		return nil, err
@@ -263,7 +254,7 @@ func (r *Repository) GetAllIDs(ctx context.Context) ([]string, error) {
 }
 
 func (r *Repository) GetActivityFilterIDByID(ctx context.Context, id string) (string, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var filterId string
 	err := pb.DB().
@@ -273,7 +264,6 @@ func (r *Repository) GetActivityFilterIDByID(ctx context.Context, id string) (st
 			schema.CellSchema.Id: id,
 		}).
 		Limit(1).
-		WithContext(ctx).
 		Row(&filterId)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -286,7 +276,7 @@ func (r *Repository) GetActivityFilterIDByID(ctx context.Context, id string) (st
 }
 
 func (r *Repository) UpdateAverageCampaignTimeByID(ctx context.Context, id string, campaignTime float64) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	res, err := pb.DB().
 		Update(

@@ -21,7 +21,7 @@ func NewCells(pb core.App) *Cells {
 }
 
 func (c *Cells) GetIDByName(ctx context.Context, name string) (string, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, c.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, c.pb).WithContext(ctx)
 
 	var id string
 	err := pb.DB().
@@ -30,7 +30,6 @@ func (c *Cells) GetIDByName(ctx context.Context, name string) (string, error) {
 		Where(dbx.HashExp{
 			schema.CellSchema.Name: name,
 		}).
-		WithContext(ctx).
 		Row(&id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

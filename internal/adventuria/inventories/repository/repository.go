@@ -27,7 +27,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, inventory *model.Inventory) (*model.Inventory, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionInventory)
 	if err != nil {
@@ -37,7 +37,7 @@ func (r *Repository) Create(ctx context.Context, inventory *model.Inventory) (*m
 	record := core.NewRecord(collection)
 	InventoryToRecord(inventory, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func (r *Repository) Create(ctx context.Context, inventory *model.Inventory) (*m
 }
 
 func (r *Repository) Update(ctx context.Context, inventory *model.Inventory) (*model.Inventory, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionInventory, inventory.ID())
 	if err != nil {
@@ -58,7 +58,7 @@ func (r *Repository) Update(ctx context.Context, inventory *model.Inventory) (*m
 
 	InventoryToRecord(inventory, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -67,11 +67,10 @@ func (r *Repository) Update(ctx context.Context, inventory *model.Inventory) (*m
 }
 
 func (r *Repository) GetAllByPlayerID(ctx context.Context, playerId string) ([]*model.InventoryItem, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var records []*core.Record
 	err := pb.RecordQuery(schema.CollectionInventory).
-		WithContext(ctx).
 		Where(dbx.HashExp{schema.InventorySchema.Player: playerId}).
 		All(&records)
 	if err != nil {
@@ -94,11 +93,10 @@ func (r *Repository) GetAllByPlayerID(ctx context.Context, playerId string) ([]*
 }
 
 func (r *Repository) GetAllDetailedByPlayerID(ctx context.Context, playerId string) ([]*inventoryModel.InventoryItemDetails, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var records []*core.Record
 	err := pb.RecordQuery(schema.CollectionInventory).
-		WithContext(ctx).
 		Where(dbx.HashExp{schema.InventorySchema.Player: playerId}).
 		OrderBy(schema.InventorySchema.Activated + " ASC").
 		All(&records)
@@ -136,19 +134,17 @@ func (r *Repository) GetAllDetailedByPlayerID(ctx context.Context, playerId stri
 }
 
 func (r *Repository) DeleteByID(ctx context.Context, id string) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionInventory).
-		WithContext(ctx).
-		Where(dbx.HashExp{schema.InventorySchema.Id: id}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionInventory, id)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return errs.ErrInventoryNotFound
+		}
 		return err
 	}
 
-	err = pb.DeleteWithContext(ctx, &record)
+	err = pb.Delete(record)
 	if err != nil {
 		return err
 	}
@@ -157,22 +153,15 @@ func (r *Repository) DeleteByID(ctx context.Context, id string) error {
 }
 
 func (r *Repository) DeleteByIDs(ctx context.Context, ids []string) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var records []*core.Record
-	err := pb.RecordQuery(schema.CollectionInventory).
-		WithContext(ctx).
-		Where(dbx.In(
-			schema.InventorySchema.Id,
-			pbhelper.SliceToAny(ids)...,
-		)).
-		All(&records)
+	records, err := pb.FindRecordsByIds(schema.CollectionInventory, ids)
 	if err != nil {
 		return err
 	}
 
 	for _, record := range records {
-		err = pb.DeleteWithContext(ctx, record)
+		err = pb.Delete(record)
 		if err != nil {
 			return err
 		}
@@ -182,14 +171,9 @@ func (r *Repository) DeleteByIDs(ctx context.Context, ids []string) error {
 }
 
 func (r *Repository) GetByID(ctx context.Context, id string) (*model.Inventory, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionInventory).
-		WithContext(ctx).
-		Where(dbx.HashExp{schema.InventorySchema.Id: id}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionInventory, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrInventoryNotFound
@@ -197,15 +181,14 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.Inventory, 
 		return nil, err
 	}
 
-	return RecordToInventory(&record), nil
+	return RecordToInventory(record), nil
 }
 
 func (r *Repository) GetPlayerInventoryItemByID(ctx context.Context, playerId, itemId string) (*model.InventoryItem, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionInventory).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.InventorySchema.Id:     itemId,
 			schema.InventorySchema.Player: playerId,
@@ -231,11 +214,10 @@ func (r *Repository) GetPlayerInventoryItemByID(ctx context.Context, playerId, i
 }
 
 func (r *Repository) GetPlayerInventoryItemWithEffectsByID(ctx context.Context, playerId, itemId string) (*inventoryModel.InventoryItemDetails, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var inventoryRecord core.Record
 	err := pb.RecordQuery(schema.CollectionInventory).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.InventorySchema.Id:     itemId,
 			schema.InventorySchema.Player: playerId,
@@ -274,11 +256,10 @@ func (r *Repository) GetPlayerInventoryItemWithEffectsByID(ctx context.Context, 
 }
 
 func (r *Repository) GetPlayerUsedSlots(ctx context.Context, playerId string) (int, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var count int
 	err := pb.RecordQuery(schema.CollectionInventory).
-		WithContext(ctx).
 		Select("count(*)").
 		InnerJoin(
 			schema.CollectionItems,
@@ -302,11 +283,10 @@ func (r *Repository) GetPlayerUsedSlots(ctx context.Context, playerId string) (i
 }
 
 func (r *Repository) GetAllDroppableUsingSlotByPlayerID(ctx context.Context, playerId string) ([]*model.InventoryItem, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var records []*core.Record
 	err := pb.RecordQuery(schema.CollectionInventory).
-		WithContext(ctx).
 		Select(pbhelper.DotExpand(schema.CollectionInventory, "*")).
 		InnerJoin(
 			schema.CollectionItems,

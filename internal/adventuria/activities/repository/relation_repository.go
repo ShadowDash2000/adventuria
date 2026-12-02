@@ -19,11 +19,10 @@ func NewRelationRepository(pb core.App) *RelationRepository {
 func (r *RelationRepository) SyncRelations(
 	ctx context.Context, collection, activityField, relationField, activityId string, relationIds []string,
 ) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var records []*core.Record
 	err := pb.RecordQuery(collection).
-		WithContext(ctx).
 		Where(dbx.HashExp{activityField: activityId}).
 		All(&records)
 	if err != nil {
@@ -47,7 +46,7 @@ func (r *RelationRepository) SyncRelations(
 	}
 
 	for _, record := range toDelete {
-		err = pb.DeleteWithContext(ctx, record)
+		err = pb.Delete(record)
 		if err != nil {
 			return err
 		}
@@ -59,11 +58,10 @@ func (r *RelationRepository) SyncRelations(
 func (r *RelationRepository) DeleteAllRelations(
 	ctx context.Context, collection, activityField, activityId string,
 ) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var records []*core.Record
 	err := pb.RecordQuery(collection).
-		WithContext(ctx).
 		Where(dbx.HashExp{activityField: activityId}).
 		All(&records)
 	if err != nil {
@@ -71,7 +69,7 @@ func (r *RelationRepository) DeleteAllRelations(
 	}
 
 	for _, record := range records {
-		err = pb.DeleteWithContext(ctx, record)
+		err = pb.Delete(record)
 		if err != nil {
 			return err
 		}
@@ -83,7 +81,7 @@ func (r *RelationRepository) DeleteAllRelations(
 func (r *RelationRepository) createRelation(
 	ctx context.Context, collection, activityField, relationField, activityId, relationId string,
 ) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	coll, err := pb.FindCollectionByNameOrId(collection)
 	if err != nil {
@@ -94,5 +92,5 @@ func (r *RelationRepository) createRelation(
 	record.Set(activityField, activityId)
 	record.Set(relationField, relationId)
 
-	return pb.SaveWithContext(ctx, record)
+	return pb.Save(record)
 }

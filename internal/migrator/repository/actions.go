@@ -19,7 +19,7 @@ func NewActions(pb core.App) *Actions {
 }
 
 func (a *Actions) Create(ctx context.Context, actionCreate model.ActionImport) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, a.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, a.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionActions)
 	if err != nil {
@@ -36,5 +36,5 @@ func (a *Actions) Create(ctx context.Context, actionCreate model.ActionImport) e
 	record.SetRaw("created", actionCreate.Created)
 	record.SetRaw("updated", actionCreate.Updated)
 
-	return pb.SaveWithContext(ctx, record)
+	return pb.Save(record)
 }

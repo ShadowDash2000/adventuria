@@ -9,7 +9,6 @@ import (
 	"database/sql"
 	"errors"
 
-	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
@@ -22,14 +21,9 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetByID(ctx context.Context, id string) (*model.ActivityFilterInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionActivityFilter).
-		WithContext(ctx).
-		Where(dbx.HashExp{schema.ActivityFilterSchema.Id: id}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionActivityFilter, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrActivityFilterNotFound
@@ -37,5 +31,5 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.ActivityFil
 		return nil, err
 	}
 
-	return RecordToActivityFilter(&record), nil
+	return RecordToActivityFilter(record), nil
 }

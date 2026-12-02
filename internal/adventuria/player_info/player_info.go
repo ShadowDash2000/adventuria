@@ -11,7 +11,6 @@ type repository interface {
 	GetNameByID(ctx context.Context, id string) (string, error)
 	IsDisabled(ctx context.Context, id string) (bool, error)
 	IsDebugEnabled(ctx context.Context, id string) (bool, error)
-	NotifyChange(ctx context.Context, id string) error
 }
 
 type PlayerInfo struct {
@@ -42,8 +41,4 @@ func (p *PlayerInfo) IsDisabled(ctx context.Context, id string) (bool, error) {
 
 func (p *PlayerInfo) IsDebugEnabled(ctx context.Context, id string) (bool, error) {
 	return p.repository.IsDebugEnabled(ctx, id)
-}
-
-func (p *PlayerInfo) NotifyChange(ctx context.Context, id string) error {
-	return p.repository.NotifyChange(ctx, id)
 }

@@ -19,11 +19,10 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetByID(ctx context.Context, id string) (*model.World, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionWorlds).
-		WithContext(ctx).
 		Where(dbx.HashExp{schema.WorldSchema.Id: id}).
 		Limit(1).
 		One(&record)
@@ -35,12 +34,9 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.World, erro
 }
 
 func (r *Repository) GetAll(ctx context.Context) ([]*model.World, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var records []*core.Record
-	err := pb.RecordQuery(schema.CollectionWorlds).
-		WithContext(ctx).
-		All(&records)
+	records, err := pb.FindAllRecords(schema.CollectionWorlds)
 	if err != nil {
 		return nil, err
 	}
@@ -49,11 +45,10 @@ func (r *Repository) GetAll(ctx context.Context) ([]*model.World, error) {
 }
 
 func (r *Repository) GetDefault(ctx context.Context) (*model.World, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionWorlds).
-		WithContext(ctx).
 		Where(dbx.HashExp{schema.WorldSchema.IsDefaultWorld: true}).
 		Limit(1).
 		One(&record)

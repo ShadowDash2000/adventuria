@@ -18,7 +18,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) UpdateStreamStatusOrSkip(ctx context.Context, playerId string, status bool) (bool, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	res, err := pb.DB().
 		Update(
@@ -31,7 +31,6 @@ func (r *Repository) UpdateStreamStatusOrSkip(ctx context.Context, playerId stri
 				schema.PlayerSchema.IsStreamLive: !status,
 			},
 		).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return false, err

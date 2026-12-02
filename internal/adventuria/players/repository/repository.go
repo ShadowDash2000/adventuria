@@ -20,13 +20,12 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Exists(ctx context.Context, id string) (bool, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record struct {
 		Id string `db:"id"`
 	}
 	err := pb.RecordQuery(schema.CollectionPlayers).
-		WithContext(ctx).
 		Select(schema.PlayerSchema.Id).
 		Where(dbx.HashExp{schema.PlayerSchema.Id: id}).
 		Limit(1).

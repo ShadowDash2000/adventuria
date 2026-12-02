@@ -24,7 +24,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, season *model.Season) (*model.Season, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionSeasons)
 	if err != nil {
@@ -37,7 +37,7 @@ func (r *Repository) Create(ctx context.Context, season *model.Season) (*model.S
 		return nil, err
 	}
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -46,11 +46,10 @@ func (r *Repository) Create(ctx context.Context, season *model.Season) (*model.S
 }
 
 func (r *Repository) GetFirst(ctx context.Context) (*model.Season, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionSeasons).
-		WithContext(ctx).
 		OrderBy("created DESC").
 		Limit(1).
 		One(&record)
@@ -65,14 +64,9 @@ func (r *Repository) GetFirst(ctx context.Context) (*model.Season, error) {
 }
 
 func (r *Repository) GetByID(ctx context.Context, id string) (*model.Season, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionSeasons).
-		WithContext(ctx).
-		Where(dbx.HashExp{schema.SeasonSchema.Id: id}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionSeasons, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrSeasonNotFound
@@ -80,15 +74,14 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.Season, err
 		return nil, err
 	}
 
-	return RecordToSeason(&record), nil
+	return RecordToSeason(record), nil
 }
 
 func (r *Repository) GetDateEndByID(ctx context.Context, id string) (time.Time, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var dateEnd types.DateTime
 	err := pb.RecordQuery(schema.CollectionSeasons).
-		WithContext(ctx).
 		Select(schema.SeasonSchema.SeasonDateEnd).
 		Where(dbx.HashExp{schema.SeasonSchema.Id: id}).
 		Limit(1).

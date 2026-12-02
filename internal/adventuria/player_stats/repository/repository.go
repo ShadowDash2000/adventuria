@@ -22,7 +22,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, stats *model.PlayerStats) (*model.PlayerStats, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionPlayerStats)
 	if err != nil {
@@ -32,7 +32,7 @@ func (r *Repository) Create(ctx context.Context, stats *model.PlayerStats) (*mod
 	record := core.NewRecord(collection)
 	PlayerStatsToRecord(stats, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func (r *Repository) Create(ctx context.Context, stats *model.PlayerStats) (*mod
 }
 
 func (r *Repository) Update(ctx context.Context, stats *model.PlayerStats) (*model.PlayerStats, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionPlayerStats, stats.ID())
 	if err != nil {
@@ -52,7 +52,7 @@ func (r *Repository) Update(ctx context.Context, stats *model.PlayerStats) (*mod
 	}
 
 	PlayerStatsToRecord(stats, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -61,11 +61,10 @@ func (r *Repository) Update(ctx context.Context, stats *model.PlayerStats) (*mod
 }
 
 func (r *Repository) GetByPlayerId(ctx context.Context, playerId, seasonId string) (*model.PlayerStats, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionPlayerStats).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.PlayerProgressSchema.Player: playerId,
 			schema.PlayerStatsSchema.Season:    seasonId,
@@ -83,15 +82,11 @@ func (r *Repository) GetByPlayerId(ctx context.Context, playerId, seasonId strin
 }
 
 func (r *Repository) GetAllBySeasonID(ctx context.Context, seasonId string) ([]*model.PlayerStats, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var records []*core.Record
-	err := pb.RecordQuery(schema.CollectionPlayerStats).
-		WithContext(ctx).
-		Where(dbx.HashExp{
-			schema.PlayerStatsSchema.Season: seasonId,
-		}).
-		All(&records)
+	records, err := pb.FindAllRecords(schema.CollectionPlayerStats, dbx.HashExp{
+		schema.PlayerStatsSchema.Season: seasonId,
+	})
 	if err != nil {
 		return nil, err
 	}

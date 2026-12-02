@@ -24,7 +24,7 @@ func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*itemView.It
 		return nil, nil
 	}
 
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var itemRows []*itemRow
 	err := pb.DB().
@@ -40,7 +40,6 @@ func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*itemView.It
 			schema.ItemSchema.Id,
 			pbhelper.SliceToAny(ids)...,
 		)).
-		WithContext(ctx).
 		All(&itemRows)
 	if err != nil {
 		return nil, err

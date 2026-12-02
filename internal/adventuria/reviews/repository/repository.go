@@ -23,7 +23,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, review *model.Review) (*model.Review, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionReviews)
 	if err != nil {
@@ -33,7 +33,7 @@ func (r *Repository) Create(ctx context.Context, review *model.Review) (*model.R
 	record := core.NewRecord(collection)
 	ReviewToRecord(review, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -42,7 +42,7 @@ func (r *Repository) Create(ctx context.Context, review *model.Review) (*model.R
 }
 
 func (r *Repository) Update(ctx context.Context, review *model.Review) (*model.Review, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionReviews, review.ID())
 	if err != nil {
@@ -53,7 +53,7 @@ func (r *Repository) Update(ctx context.Context, review *model.Review) (*model.R
 	}
 
 	ReviewToRecord(review, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -62,11 +62,10 @@ func (r *Repository) Update(ctx context.Context, review *model.Review) (*model.R
 }
 
 func (r *Repository) GetByActionAndPlayerID(ctx context.Context, actionId, playerId string) (*model.Review, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionReviews).
-		WithContext(ctx).
 		InnerJoin(
 			schema.CollectionActions,
 			dbx.NewExp(pbhelper.Eq(

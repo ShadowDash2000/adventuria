@@ -24,7 +24,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, activity *model.Activity) (*model.Activity, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionActivities)
 	if err != nil {
@@ -34,7 +34,7 @@ func (r *Repository) Create(ctx context.Context, activity *model.Activity) (*mod
 	record := core.NewRecord(collection)
 	ActivityToRecord(activity, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -43,16 +43,9 @@ func (r *Repository) Create(ctx context.Context, activity *model.Activity) (*mod
 }
 
 func (r *Repository) Update(ctx context.Context, activity *model.Activity) (*model.Activity, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionActivities).
-		WithContext(ctx).
-		Where(dbx.HashExp{
-			schema.ActivitySchema.Id: activity.ID(),
-		}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionActivities, activity.ID())
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrActivityNotFound
@@ -60,21 +53,20 @@ func (r *Repository) Update(ctx context.Context, activity *model.Activity) (*mod
 		return nil, err
 	}
 
-	ActivityToRecord(activity, &record)
-	err = pb.SaveWithContext(ctx, &record)
+	ActivityToRecord(activity, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
 
-	return RecordToActivity(&record), nil
+	return RecordToActivity(record), nil
 }
 
 func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Activity, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionActivities).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.ActivitySchema.IdDb: idDb,
 		}).
@@ -91,13 +83,13 @@ func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Activit
 }
 
 func (r *Repository) GetCountByFilter(ctx context.Context, filter model.ActivityFilter) (int, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	countQuery := pb.DB().Select("count(*)")
 	buildQuery(pb, filter, countQuery)
 
 	var totalCount int
-	err := countQuery.WithContext(ctx).Row(&totalCount)
+	err := countQuery.Row(&totalCount)
 	if err != nil {
 		return 0, err
 	}
@@ -106,7 +98,7 @@ func (r *Repository) GetCountByFilter(ctx context.Context, filter model.Activity
 }
 
 func (r *Repository) GetIDsByFilter(ctx context.Context, filter model.ActivityFilter, offset, limit int) ([]string, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	q := pb.DB().
 		Select(fmt.Sprintf("f.%s", schema.ActivitySchema.Id)).
@@ -115,7 +107,7 @@ func (r *Repository) GetIDsByFilter(ctx context.Context, filter model.ActivityFi
 	buildQuery(pb, filter, q, schema.ActivitySchema.Id)
 
 	var ids []string
-	err := q.WithContext(ctx).Column(&ids)
+	err := q.Column(&ids)
 	if err != nil {
 		return nil, err
 	}
@@ -124,7 +116,7 @@ func (r *Repository) GetIDsByFilter(ctx context.Context, filter model.ActivityFi
 }
 
 func (r *Repository) GetAverageCampaignTimeByFilter(ctx context.Context, filter model.ActivityFilter) (float64, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	q := pb.DB().
 		Select(
@@ -140,7 +132,7 @@ func (r *Repository) GetAverageCampaignTimeByFilter(ctx context.Context, filter 
 	)
 
 	var campaignTime sql.NullFloat64
-	err := q.WithContext(ctx).Row(&campaignTime)
+	err := q.Row(&campaignTime)
 	if err != nil {
 		return 0, err
 	}
@@ -334,14 +326,9 @@ func applyActivityRelationFilter(
 }
 
 func (r *Repository) GetByID(ctx context.Context, id string) (*model.Activity, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionActivities).
-		WithContext(ctx).
-		Where(dbx.HashExp{schema.ActivitySchema.Id: id}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionActivities, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrActivityNotFound
@@ -349,20 +336,13 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.Activity, e
 		return nil, err
 	}
 
-	return RecordToActivity(&record), nil
+	return RecordToActivity(record), nil
 }
 
 func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*model.Activity, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var records []*core.Record
-	err := pb.RecordQuery(schema.CollectionActivities).
-		WithContext(ctx).
-		Where(dbx.In(
-			schema.ActivitySchema.Id,
-			pbhelper.SliceToAny(ids)...,
-		)).
-		All(&records)
+	records, err := pb.FindRecordsByIds(schema.CollectionActivities, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -371,11 +351,10 @@ func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*model.Activ
 }
 
 func (r *Repository) GetByName(ctx context.Context, name string) (*model.Activity, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionActivities).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.ActivitySchema.Name: name,
 		}).
@@ -392,11 +371,10 @@ func (r *Repository) GetByName(ctx context.Context, name string) (*model.Activit
 }
 
 func (r *Repository) GetByNameParts(ctx context.Context, nameParts []string) ([]*model.Activity, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var records []*core.Record
 	err := pb.RecordQuery(schema.CollectionActivities).
-		WithContext(ctx).
 		Where(dbx.Like(schema.ActivitySchema.Name, nameParts...)).
 		All(&records)
 	if err != nil {

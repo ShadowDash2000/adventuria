@@ -25,14 +25,9 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetByID(ctx context.Context, id string) (*model.Item, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionItems).
-		WithContext(ctx).
-		Where(dbx.HashExp{schema.ItemSchema.Id: id}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionItems, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrItemNotFound
@@ -40,20 +35,13 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.Item, error
 		return nil, err
 	}
 
-	return RecordToItem(&record), nil
+	return RecordToItem(record), nil
 }
 
 func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*model.Item, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var records []*core.Record
-	err := pb.RecordQuery(schema.CollectionItems).
-		WithContext(ctx).
-		Where(dbx.In(
-			schema.ItemSchema.Id,
-			pbhelper.SliceToAny(ids)...,
-		)).
-		All(&records)
+	records, err := pb.FindRecordsByIds(schema.CollectionItems, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -62,11 +50,10 @@ func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*model.Item,
 }
 
 func (r *Repository) GetByFilter(ctx context.Context, filter items.Filter) ([]*model.Item, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var records []*core.Record
-	q := pb.RecordQuery(schema.CollectionItems).
-		WithContext(ctx)
+	q := pb.RecordQuery(schema.CollectionItems)
 	buildQueryFromFilter(filter, q)
 	err := q.All(&records)
 	if err != nil {
@@ -77,13 +64,12 @@ func (r *Repository) GetByFilter(ctx context.Context, filter items.Filter) ([]*m
 }
 
 func (r *Repository) GetIDsByFilter(ctx context.Context, filter items.Filter) ([]string, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var ids []string
 	q := pb.DB().
 		Select(schema.ItemSchema.Id).
-		From(schema.CollectionItems).
-		WithContext(ctx)
+		From(schema.CollectionItems)
 	buildQueryFromFilter(filter, q)
 	err := q.Column(&ids)
 	if err != nil {
@@ -94,11 +80,10 @@ func (r *Repository) GetIDsByFilter(ctx context.Context, filter items.Filter) ([
 }
 
 func (r *Repository) GetByName(ctx context.Context, name string) (*model.Item, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionItems).
-		WithContext(ctx).
 		Where(dbx.HashExp{schema.ItemSchema.Name: name}).
 		Limit(1).
 		One(&record)
@@ -113,11 +98,10 @@ func (r *Repository) GetByName(ctx context.Context, name string) (*model.Item, e
 }
 
 func (r *Repository) GetBySlug(ctx context.Context, slug string) (*model.Item, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionItems).
-		WithContext(ctx).
 		Where(dbx.HashExp{schema.ItemSchema.Slug: slug}).
 		Limit(1).
 		One(&record)

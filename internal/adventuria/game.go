@@ -51,9 +51,6 @@ type Game struct {
 }
 
 func Start(fn func(game *Game, registry *Registry, se *core.ServeEvent) error) (*Game, error) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
 	g := &Game{
 		pb: pocketbase.New(),
 
@@ -65,7 +62,7 @@ func Start(fn func(game *Game, registry *Registry, se *core.ServeEvent) error) (
 	})
 
 	g.pb.OnServe().BindFunc(func(e *core.ServeEvent) error {
-		registry, err := g.init(ctx, e.App)
+		registry, err := g.init(e.App.Context(), e.App)
 		if err != nil {
 			return err
 		}

@@ -4,12 +4,10 @@ import (
 	"adventuria/internal/adventuria/activities/repository"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/schema"
-	"adventuria/pkg/pbhelper"
 	"adventuria/pkg/pbtransaction"
 	"context"
 	"fmt"
 
-	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
@@ -22,16 +20,9 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetDetailedByIDs(ctx context.Context, ids []string) ([]*model.ActivityDetailed, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var records []*core.Record
-	err := pb.RecordQuery(schema.CollectionActivities).
-		WithContext(ctx).
-		Where(dbx.In(
-			schema.ActivitySchema.Id,
-			pbhelper.SliceToAny(ids)...,
-		)).
-		All(&records)
+	records, err := pb.FindRecordsByIds(schema.CollectionActivities, ids)
 	if err != nil {
 		return nil, err
 	}

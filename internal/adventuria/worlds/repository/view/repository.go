@@ -18,7 +18,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetAllBoard(ctx context.Context) ([]*view.WorldBoard, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var worldRows []*worldBoardRow
 	err := pb.DB().
@@ -27,7 +27,6 @@ func (r *Repository) GetAllBoard(ctx context.Context) ([]*view.WorldBoard, error
 			schema.WorldSchema.Sort,
 		).
 		From(schema.CollectionWorlds).
-		WithContext(ctx).
 		All(&worldRows)
 	if err != nil {
 		return nil, err

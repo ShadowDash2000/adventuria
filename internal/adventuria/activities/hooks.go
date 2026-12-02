@@ -55,7 +55,7 @@ var indexCollections = map[string]indexCollection{
 
 func BindHooks(app core.App, repo relationRepository) {
 	app.OnRecordAfterCreateSuccess(schema.CollectionActivities).BindFunc(func(e *core.RecordEvent) error {
-		return pbtransaction.RunInTransaction(e.Context, e.App, func(ctx context.Context, txApp core.App) error {
+		return pbtransaction.RunInTransaction(e.App.Context(), e.App, func(ctx context.Context, txApp core.App) error {
 			for field, ic := range indexCollections {
 				relationIds := e.Record.GetStringSlice(field)
 				err := repo.SyncRelations(ctx, ic.collection, ic.activityField, ic.relationField, e.Record.Id, relationIds)
@@ -69,7 +69,7 @@ func BindHooks(app core.App, repo relationRepository) {
 
 	app.OnRecordAfterUpdateSuccess(schema.CollectionActivities).BindFunc(func(e *core.RecordEvent) error {
 		original := e.Record.Original()
-		return pbtransaction.RunInTransaction(e.Context, e.App, func(ctx context.Context, txApp core.App) error {
+		return pbtransaction.RunInTransaction(e.App.Context(), e.App, func(ctx context.Context, txApp core.App) error {
 			for field, ic := range indexCollections {
 				currentSlice := e.Record.GetStringSlice(field)
 				originalSlice := original.GetStringSlice(field)
@@ -90,7 +90,7 @@ func BindHooks(app core.App, repo relationRepository) {
 	})
 
 	app.OnRecordAfterDeleteSuccess(schema.CollectionActivities).BindFunc(func(e *core.RecordEvent) error {
-		return pbtransaction.RunInTransaction(e.Context, e.App, func(ctx context.Context, txApp core.App) error {
+		return pbtransaction.RunInTransaction(e.App.Context(), e.App, func(ctx context.Context, txApp core.App) error {
 			for _, ic := range indexCollections {
 				err := repo.DeleteAllRelations(ctx, ic.collection, ic.activityField, e.Record.Id)
 				if err != nil {

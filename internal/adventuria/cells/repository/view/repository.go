@@ -23,7 +23,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetAllBoard(ctx context.Context) ([]*view.CellBoard, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var cellRows []*cellBoardRow
 	err := pb.DB().
@@ -38,7 +38,6 @@ func (r *Repository) GetAllBoard(ctx context.Context) ([]*view.CellBoard, error)
 			schema.CellSchema.Disabled: false,
 		}).
 		OrderBy(schema.CellSchema.Sort).
-		WithContext(ctx).
 		All(&cellRows)
 	if err != nil {
 		return nil, err
@@ -57,7 +56,9 @@ func (r *Repository) GetAllBoard(ctx context.Context) ([]*view.CellBoard, error)
 }
 
 func (r *Repository) GetDetailedByID(ctx context.Context, id string) (*view.CellDetailed, error) {
-	cell, err := r.getCellDetailedByID(ctx, id)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
+
+	cell, err := r.getCellDetailedByID(pb, id)
 	if err != nil {
 		return nil, err
 	}
@@ -66,12 +67,12 @@ func (r *Repository) GetDetailedByID(ctx context.Context, id string) (*view.Cell
 		return cell.toCellDetailed(nil), nil
 	}
 
-	filterRow, err := r.getActivityFilterByID(ctx, cell.Filter)
+	filterRow, err := r.getActivityFilterByID(pb, cell.Filter)
 	if err != nil {
 		return nil, err
 	}
 
-	filter, err := r.getActivityFilterByFilterRow(ctx, filterRow)
+	filter, err := r.getActivityFilterByFilterRow(pb, filterRow)
 	if err != nil {
 		return nil, err
 	}
@@ -79,9 +80,7 @@ func (r *Repository) GetDetailedByID(ctx context.Context, id string) (*view.Cell
 	return cell.toCellDetailed(filter), nil
 }
 
-func (r *Repository) getCellDetailedByID(ctx context.Context, id string) (*cellDetailedRow, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
-
+func (r *Repository) getCellDetailedByID(pb core.App, id string) (*cellDetailedRow, error) {
 	var cell cellDetailedRow
 	err := pb.DB().
 		Select(
@@ -102,7 +101,6 @@ func (r *Repository) getCellDetailedByID(ctx context.Context, id string) (*cellD
 		Where(dbx.HashExp{
 			schema.CellSchema.Id: id,
 		}).
-		WithContext(ctx).
 		One(&cell)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -114,9 +112,7 @@ func (r *Repository) getCellDetailedByID(ctx context.Context, id string) (*cellD
 	return &cell, err
 }
 
-func (r *Repository) getActivityFilterByID(ctx context.Context, id string) (*cellDetailedActivityFilterRow, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
-
+func (r *Repository) getActivityFilterByID(pb core.App, id string) (*cellDetailedActivityFilterRow, error) {
 	var filter *cellDetailedActivityFilterRow
 	err := pb.DB().
 		Select(
@@ -138,7 +134,6 @@ func (r *Repository) getActivityFilterByID(ctx context.Context, id string) (*cel
 		Where(dbx.HashExp{
 			schema.ActivityFilterSchema.Id: id,
 		}).
-		WithContext(ctx).
 		One(&filter)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -160,7 +155,7 @@ type activityFilterEntryColumns struct {
 }
 
 func (r *Repository) getActivityFilterEntriesByIDs[E activityFilterEntry[T], T any](
-	ctx context.Context,
+	pb core.App,
 	ids []string,
 	table string,
 	columns activityFilterEntryColumns,
@@ -168,8 +163,6 @@ func (r *Repository) getActivityFilterEntriesByIDs[E activityFilterEntry[T], T a
 	if len(ids) == 0 {
 		return nil, nil
 	}
-
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
 
 	var entries []E
 	err := pb.DB().
@@ -182,7 +175,6 @@ func (r *Repository) getActivityFilterEntriesByIDs[E activityFilterEntry[T], T a
 			columns.id,
 			pbhelper.SliceToAny(ids)...,
 		)).
-		WithContext(ctx).
 		All(&entries)
 	if err != nil {
 		return nil, err
@@ -200,12 +192,10 @@ func (r *Repository) getActivityFilterEntriesByIDs[E activityFilterEntry[T], T a
 	return res, nil
 }
 
-func (r *Repository) getActivitiesByIDs(ctx context.Context, ids []string) ([]*view.CellDetailedActivity, error) {
+func (r *Repository) getActivitiesByIDs(pb core.App, ids []string) ([]*view.CellDetailedActivity, error) {
 	if len(ids) == 0 {
 		return nil, nil
 	}
-
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
 
 	var activities []*cellDetailedActivityRow
 	err := pb.DB().
@@ -221,7 +211,6 @@ func (r *Repository) getActivitiesByIDs(ctx context.Context, ids []string) ([]*v
 			schema.ActivitySchema.Id,
 			pbhelper.SliceToAny(ids)...,
 		)).
-		WithContext(ctx).
 		All(&activities)
 	if err != nil {
 		return nil, err
@@ -239,11 +228,11 @@ func (r *Repository) getActivitiesByIDs(ctx context.Context, ids []string) ([]*v
 	return res, nil
 }
 
-func (r *Repository) getActivityFilterByFilterRow(ctx context.Context, filterRow *cellDetailedActivityFilterRow) (*view.CellDetailedActivityFilter, error) {
+func (r *Repository) getActivityFilterByFilterRow(pb core.App, filterRow *cellDetailedActivityFilterRow) (*view.CellDetailedActivityFilter, error) {
 	platforms, err := r.getActivityFilterEntriesByIDs[
 		*cellDetailedPlatformRow,
 		*view.CellDetailedPlatform,
-	](ctx, filterRow.Platforms, schema.CollectionPlatforms, activityFilterEntryColumns{
+	](pb, filterRow.Platforms, schema.CollectionPlatforms, activityFilterEntryColumns{
 		id:   schema.PlatformSchema.Id,
 		name: schema.PlatformSchema.Name,
 	})
@@ -254,7 +243,7 @@ func (r *Repository) getActivityFilterByFilterRow(ctx context.Context, filterRow
 	developers, err := r.getActivityFilterEntriesByIDs[
 		*cellDetailedCompanyRow,
 		*view.CellDetailedCompany,
-	](ctx, filterRow.Developers, schema.CollectionCompanies, activityFilterEntryColumns{
+	](pb, filterRow.Developers, schema.CollectionCompanies, activityFilterEntryColumns{
 		id:   schema.CompanySchema.Id,
 		name: schema.CompanySchema.Name,
 	})
@@ -265,7 +254,7 @@ func (r *Repository) getActivityFilterByFilterRow(ctx context.Context, filterRow
 	publishers, err := r.getActivityFilterEntriesByIDs[
 		*cellDetailedCompanyRow,
 		*view.CellDetailedCompany,
-	](ctx, filterRow.Publishers, schema.CollectionCompanies, activityFilterEntryColumns{
+	](pb, filterRow.Publishers, schema.CollectionCompanies, activityFilterEntryColumns{
 		id:   schema.CompanySchema.Id,
 		name: schema.CompanySchema.Name,
 	})
@@ -276,7 +265,7 @@ func (r *Repository) getActivityFilterByFilterRow(ctx context.Context, filterRow
 	genres, err := r.getActivityFilterEntriesByIDs[
 		*cellDetailedGenreRow,
 		*view.CellDetailedGenre,
-	](ctx, filterRow.Genres, schema.CollectionGenres, activityFilterEntryColumns{
+	](pb, filterRow.Genres, schema.CollectionGenres, activityFilterEntryColumns{
 		id:   schema.GenreSchema.Id,
 		name: schema.GenreSchema.Name,
 	})
@@ -287,7 +276,7 @@ func (r *Repository) getActivityFilterByFilterRow(ctx context.Context, filterRow
 	tags, err := r.getActivityFilterEntriesByIDs[
 		*cellDetailedTagRow,
 		*view.CellDetailedTag,
-	](ctx, filterRow.Tags, schema.CollectionTags, activityFilterEntryColumns{
+	](pb, filterRow.Tags, schema.CollectionTags, activityFilterEntryColumns{
 		id:   schema.TagSchema.Id,
 		name: schema.TagSchema.Name,
 	})
@@ -298,7 +287,7 @@ func (r *Repository) getActivityFilterByFilterRow(ctx context.Context, filterRow
 	themes, err := r.getActivityFilterEntriesByIDs[
 		*cellDetailedThemeRow,
 		*view.CellDetailedTheme,
-	](ctx, filterRow.Themes, schema.CollectionThemes, activityFilterEntryColumns{
+	](pb, filterRow.Themes, schema.CollectionThemes, activityFilterEntryColumns{
 		id:   schema.ThemeSchema.Id,
 		name: schema.ThemeSchema.Name,
 	})
@@ -306,7 +295,7 @@ func (r *Repository) getActivityFilterByFilterRow(ctx context.Context, filterRow
 		return nil, err
 	}
 
-	activities, err := r.getActivitiesByIDs(ctx, filterRow.Activities)
+	activities, err := r.getActivitiesByIDs(pb, filterRow.Activities)
 	if err != nil {
 		return nil, err
 	}

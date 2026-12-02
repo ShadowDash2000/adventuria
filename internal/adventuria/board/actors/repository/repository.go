@@ -21,7 +21,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetActiveActorsBySeasonID(ctx context.Context, seasonId string) ([]*actors.ActiveActor, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	playersTable := schema.CollectionPlayers
 	progressTable := schema.CollectionPlayersProgress
@@ -83,7 +83,6 @@ func (r *Repository) GetActiveActorsBySeasonID(ctx context.Context, seasonId str
 		Bind(dbx.Params{
 			"seasonId": seasonId,
 		}).
-		WithContext(ctx).
 		All(&activeActorsRows)
 	if err != nil {
 		return nil, err

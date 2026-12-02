@@ -23,14 +23,9 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetByID(ctx context.Context, id string) (*model.EffectInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionEffects).
-		WithContext(ctx).
-		Where(dbx.HashExp{schema.EffectSchema.Id: id}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionEffects, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrEffectNotFound
@@ -38,20 +33,13 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.EffectInfo,
 		return nil, err
 	}
 
-	return RecordToEffect(&record), nil
+	return RecordToEffect(record), nil
 }
 
 func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*model.EffectInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var records []*core.Record
-	err := pb.RecordQuery(schema.CollectionEffects).
-		WithContext(ctx).
-		Where(dbx.In(
-			schema.EffectSchema.Id,
-			pbhelper.SliceToAny(ids)...,
-		)).
-		All(&records)
+	records, err := pb.FindRecordsByIds(schema.CollectionEffects, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -60,11 +48,10 @@ func (r *Repository) GetByIDs(ctx context.Context, ids []string) ([]*model.Effec
 }
 
 func (r *Repository) GetAllByItemID(ctx context.Context, itemId string) ([]*model.EffectInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var itemRecord core.Record
 	err := pb.RecordQuery(schema.CollectionItems).
-		WithContext(ctx).
 		Where(dbx.HashExp{schema.ItemSchema.Id: itemId}).
 		Limit(1).
 		One(&itemRecord)
@@ -77,7 +64,6 @@ func (r *Repository) GetAllByItemID(ctx context.Context, itemId string) ([]*mode
 
 	var records []*core.Record
 	err = pb.RecordQuery(schema.CollectionEffects).
-		WithContext(ctx).
 		Where(dbx.In(
 			schema.EffectSchema.Id,
 			pbhelper.SliceToAny(

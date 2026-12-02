@@ -22,13 +22,12 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Exists(ctx context.Context, id string) (bool, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record struct {
 		Id string `db:"id"`
 	}
 	err := pb.RecordQuery(schema.CollectionGenres).
-		WithContext(ctx).
 		Select(schema.GenreSchema.Id).
 		Where(dbx.HashExp{schema.GenreSchema.Id: id}).
 		Limit(1).
@@ -44,11 +43,10 @@ func (r *Repository) Exists(ctx context.Context, id string) (bool, error) {
 }
 
 func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Genre, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionGenres).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.GenreSchema.IdDb: idDb,
 		}).
@@ -65,7 +63,7 @@ func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Genre, 
 }
 
 func (r *Repository) Create(ctx context.Context, genre *model.Genre) (*model.Genre, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionGenres)
 	if err != nil {
@@ -75,7 +73,7 @@ func (r *Repository) Create(ctx context.Context, genre *model.Genre) (*model.Gen
 	record := core.NewRecord(collection)
 	GenreToRecord(genre, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +82,7 @@ func (r *Repository) Create(ctx context.Context, genre *model.Genre) (*model.Gen
 }
 
 func (r *Repository) Update(ctx context.Context, genre *model.Genre) (*model.Genre, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionGenres, genre.ID())
 	if err != nil {
@@ -95,7 +93,7 @@ func (r *Repository) Update(ctx context.Context, genre *model.Genre) (*model.Gen
 	}
 
 	GenreToRecord(genre, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}

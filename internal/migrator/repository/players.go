@@ -21,7 +21,7 @@ func NewPlayers(pb core.App) *Players {
 }
 
 func (p *Players) GetIDByName(ctx context.Context, name string) (id string, err error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, p.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, p.pb).WithContext(ctx)
 
 	err = pb.DB().
 		Select(schema.PlayerSchema.Id).

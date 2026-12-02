@@ -15,10 +15,10 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-func (g *Game) bindHooks(ctx context.Context, pb core.App) {
+func (g *Game) bindHooks(ctxGlobal context.Context, pb core.App) {
 	pb.OnRecordUpdate(schema.CollectionSettings).BindFunc(func(e *core.RecordEvent) error {
 		if ok := e.Record.GetBool(schema.SettingsSchema.KillParser); ok {
-			err := g.onKillParser().Trigger(e.Context, &onKillParserEvent{})
+			err := g.onKillParser().Trigger(e.App.Context(), &onKillParserEvent{})
 			if err != nil {
 				e.App.Logger().Error("Failed to trigger kill parser event", "err", err)
 			}
@@ -30,7 +30,6 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 	pb.OnRecordEnrich(schema.CollectionActions).BindFunc(func(e *core.RecordEnrichEvent) error {
 		var records []*core.Record
 		err := e.App.RecordQuery(schema.CollectionPlayerEvents).
-			WithContext(ctx).
 			Where(dbx.HashExp{
 				schema.PlayerEventsSchema.Action: e.Record.Id,
 			}).
@@ -55,7 +54,6 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 
 		var record core.Record
 		err := e.App.RecordQuery(schema.CollectionReviews).
-			WithContext(ctx).
 			Where(dbx.HashExp{
 				schema.ReviewSchema.Id: reviewId,
 			}).
@@ -65,7 +63,7 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 			return err
 		}
 
-		err = e.App.DeleteWithContext(ctx, &record)
+		err = e.App.Delete(&record)
 		if err != nil {
 			return err
 		}
@@ -79,7 +77,6 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 		err := e.App.RunInTransaction(func(txApp core.App) error {
 			var records []*core.Record
 			err := txApp.RecordQuery(schema.CollectionPlayerEvents).
-				WithContext(ctx).
 				Where(dbx.HashExp{
 					schema.PlayerEventsSchema.Action: e.Record.Id,
 				}).
@@ -89,7 +86,7 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 			}
 
 			for _, record := range records {
-				err = txApp.DeleteWithContext(ctx, record)
+				err = txApp.Delete(record)
 				if err != nil {
 					return err
 				}
@@ -112,7 +109,6 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 
 		var records []*core.Record
 		err := e.App.RecordQuery(schema.CollectionReviewsFiles).
-			WithContext(ctx).
 			Where(dbx.In(
 				schema.ReviewsFilesSchema.Id,
 				pbhelper.SliceToAny(filesIds)...,
@@ -123,7 +119,7 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 		}
 
 		for _, record := range records {
-			err = e.App.DeleteWithContext(ctx, record)
+			err = e.App.Delete(record)
 			if err != nil {
 				return err
 			}
@@ -138,7 +134,6 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 
 		var record core.Record
 		err := e.App.RecordQuery(schema.CollectionPlayerStats).
-			WithContext(ctx).
 			Where(dbx.HashExp{
 				schema.PlayerStatsSchema.Player: playerId,
 				schema.PlayerStatsSchema.Season: seasonId,
@@ -152,7 +147,7 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 			return err
 		}
 
-		err = e.App.DeleteWithContext(ctx, &record)
+		err = e.App.Delete(&record)
 		if err != nil {
 			return err
 		}
@@ -160,8 +155,8 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 		return e.Next()
 	})
 
-	g.npc.OnUpdateStart().BindFunc(func(ctx context.Context, e *npcs.UpdateStartEvent) error {
-		err := pbrealtime.Notify(ctx, pb, "cell_events_scheduler_start", nil)
+	g.npc.OnUpdateStart().BindFunc(func(_ context.Context, e *npcs.UpdateStartEvent) error {
+		err := pbrealtime.Notify(ctxGlobal, pb, "cell_events_scheduler_start", nil)
 		if err != nil {
 			pb.Logger().Error("Failed to notify cell events scheduler start", "error", err)
 		}
@@ -169,8 +164,8 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 		return e.Next()
 	})
 
-	g.npc.OnUpdateEnd().BindFunc(func(ctx context.Context, e *npcs.UpdateEndEvent) error {
-		err := pbrealtime.Notify(ctx, pb, "cell_events_scheduler_end", nil)
+	g.npc.OnUpdateEnd().BindFunc(func(_ context.Context, e *npcs.UpdateEndEvent) error {
+		err := pbrealtime.Notify(ctxGlobal, pb, "cell_events_scheduler_end", nil)
 		if err != nil {
 			pb.Logger().Error("Failed to notify cell events scheduler end", "error", err)
 		}
@@ -196,13 +191,13 @@ func (g *Game) bindHooks(ctx context.Context, pb core.App) {
 	})
 
 	pb.OnRecordAfterCreateSuccess(schema.CollectionPlayersProgress).BindFunc(func(e *core.RecordEvent) error {
-		currentSeason, err := g.settings.CurrentSeason(ctx)
+		currentSeason, err := g.settings.CurrentSeason(e.App.Context())
 		if err != nil {
 			return err
 		}
 
 		if e.Record.GetString(schema.PlayerProgressSchema.Season) == currentSeason {
-			err = pbrealtime.Notify(ctx, e.App, "new_player", nil)
+			err = pbrealtime.Notify(ctxGlobal, e.App, "new_player", nil)
 			if err != nil {
 				e.App.Logger().Error("Failed to notify new player", "error", err)
 			}

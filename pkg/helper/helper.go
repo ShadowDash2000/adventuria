@@ -12,14 +12,6 @@ func RandomItemFromSlice[T any](slice []T) T {
 	return slice[n]
 }
 
-func RandomItemFromSliceWithIndex[T any](slice []T) (T, int) {
-	n := 0
-	if len(slice) > 1 {
-		n = rand.Intn(len(slice))
-	}
-	return slice[n], n
-}
-
 func SliceContainsAll[T comparable](slice []T, values []T) bool {
 	items := make(map[T]struct{})
 	for _, item := range slice {

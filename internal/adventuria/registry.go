@@ -770,7 +770,6 @@ func (r *Registry) StreamTracker() *stream_tracker.StreamTracker {
 			r.logger,
 			r.StreamTrackerRepo(),
 			r.PlayerInfo(),
-			r.PlayerInfo(),
 		)
 	}
 	return r.streamTracker

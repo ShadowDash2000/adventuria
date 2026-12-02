@@ -22,14 +22,14 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Company, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionCompanies).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.CompanySchema.IdDb: idDb,
 		}).
+		Limit(1).
 		One(&record)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -43,7 +43,7 @@ func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Company
 }
 
 func (r *Repository) Create(ctx context.Context, company *model.Company) (*model.Company, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionCompanies)
 	if err != nil {
@@ -53,7 +53,7 @@ func (r *Repository) Create(ctx context.Context, company *model.Company) (*model
 	record := core.NewRecord(collection)
 	CompanyToRecord(company, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +62,7 @@ func (r *Repository) Create(ctx context.Context, company *model.Company) (*model
 }
 
 func (r *Repository) Update(ctx context.Context, company *model.Company) (*model.Company, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionCompanies, company.ID())
 	if err != nil {
@@ -73,7 +73,7 @@ func (r *Repository) Update(ctx context.Context, company *model.Company) (*model
 	}
 
 	CompanyToRecord(company, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}

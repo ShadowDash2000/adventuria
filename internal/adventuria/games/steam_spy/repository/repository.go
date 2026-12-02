@@ -22,7 +22,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, steamSpy *model.SteamSpy) (*model.SteamSpy, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionSteamSpy)
 	if err != nil {
@@ -32,7 +32,7 @@ func (r *Repository) Create(ctx context.Context, steamSpy *model.SteamSpy) (*mod
 	record := core.NewRecord(collection)
 	SteamSpyToRecord(steamSpy, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func (r *Repository) Create(ctx context.Context, steamSpy *model.SteamSpy) (*mod
 }
 
 func (r *Repository) Update(ctx context.Context, steamSpy *model.SteamSpy) (*model.SteamSpy, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionSteamSpy, steamSpy.ID())
 	if err != nil {
@@ -52,7 +52,7 @@ func (r *Repository) Update(ctx context.Context, steamSpy *model.SteamSpy) (*mod
 	}
 
 	SteamSpyToRecord(steamSpy, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -61,13 +61,12 @@ func (r *Repository) Update(ctx context.Context, steamSpy *model.SteamSpy) (*mod
 }
 
 func (r *Repository) ExistsByIdDb(ctx context.Context, idDb int) (bool, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record struct {
 		Id string `db:"id"`
 	}
 	err := pb.RecordQuery(schema.CollectionSteamSpy).
-		WithContext(ctx).
 		Select(schema.SteamSpySchema.Id).
 		Where(dbx.HashExp{schema.SteamSpySchema.IdDb: idDb}).
 		Limit(1).
@@ -83,11 +82,10 @@ func (r *Repository) ExistsByIdDb(ctx context.Context, idDb int) (bool, error) {
 }
 
 func (r *Repository) GetByAppID(ctx context.Context, id int) (*model.SteamSpy, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionSteamSpy).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.SteamSpySchema.IdDb: id,
 		}).

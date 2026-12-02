@@ -19,11 +19,10 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) TableReferenceToID(ctx context.Context, reference igdbparser.TableReferenceSingle) (string, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var id string
 	err := pb.RecordQuery(reference.TableName).
-		WithContext(ctx).
 		Select(reference.PrimaryKey).
 		Where(dbx.HashExp{
 			reference.SearchKey: reference.Id,
@@ -37,11 +36,10 @@ func (r *Repository) TableReferenceToID(ctx context.Context, reference igdbparse
 }
 
 func (r *Repository) TableReferenceToIDs(ctx context.Context, reference igdbparser.TableReference) ([]string, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var ids []string
 	err := pb.RecordQuery(reference.TableName).
-		WithContext(ctx).
 		Select(reference.PrimaryKey).
 		Where(dbx.In(
 			reference.SearchKey,

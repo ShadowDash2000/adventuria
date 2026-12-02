@@ -23,7 +23,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, settings *model.Settings) (*model.Settings, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionSettings)
 	if err != nil {
@@ -33,7 +33,7 @@ func (r *Repository) Create(ctx context.Context, settings *model.Settings) (*mod
 	record := core.NewRecord(collection)
 	SettingsToRecord(settings, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -50,11 +50,10 @@ func (r *Repository) Create(ctx context.Context, settings *model.Settings) (*mod
 }
 
 func (r *Repository) GetFirst(ctx context.Context) (*model.Settings, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionSettings).
-		WithContext(ctx).
 		OrderBy("updated DESC").
 		Limit(1).
 		One(&record)
@@ -77,11 +76,10 @@ func (r *Repository) GetFirst(ctx context.Context) (*model.Settings, error) {
 }
 
 func (r *Repository) IsActionsBlocked(ctx context.Context) (bool, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var isBlocked bool
 	err := pb.RecordQuery(schema.CollectionSettings).
-		WithContext(ctx).
 		Select(schema.SettingsSchema.BlockAllActions).
 		OrderBy("updated DESC").
 		Limit(1).
@@ -97,11 +95,10 @@ func (r *Repository) IsActionsBlocked(ctx context.Context) (bool, error) {
 }
 
 func (r *Repository) CurrentSeason(ctx context.Context) (string, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var currentSeason string
 	err := pb.RecordQuery(schema.CollectionSettings).
-		WithContext(ctx).
 		Select(schema.SettingsSchema.CurrentSeason).
 		OrderBy("updated DESC").
 		Limit(1).
@@ -117,11 +114,10 @@ func (r *Repository) CurrentSeason(ctx context.Context) (string, error) {
 }
 
 func (r *Repository) IsEventEnded(ctx context.Context) (bool, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var eventEnded bool
 	err := pb.RecordQuery(schema.CollectionSettings).
-		WithContext(ctx).
 		Select(schema.SettingsSchema.EventEnded).
 		OrderBy("updated DESC").
 		Limit(1).
@@ -137,7 +133,7 @@ func (r *Repository) IsEventEnded(ctx context.Context) (bool, error) {
 }
 
 func (r *Repository) ChangeIGDBGamesParsedByID(ctx context.Context, id string, amount int) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	res, err := pb.DB().
 		Update(
@@ -152,7 +148,6 @@ func (r *Repository) ChangeIGDBGamesParsedByID(ctx context.Context, id string, a
 				schema.SettingsSchema.Id: id,
 			},
 		).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return err
@@ -167,11 +162,10 @@ func (r *Repository) ChangeIGDBGamesParsedByID(ctx context.Context, id string, a
 }
 
 func (r *Repository) EnergyDefault(ctx context.Context) (int, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var energyDefault int
 	err := pb.RecordQuery(schema.CollectionSettings).
-		WithContext(ctx).
 		Select(schema.SettingsSchema.EnergyDefault).
 		OrderBy("updated DESC").
 		Limit(1).
@@ -187,7 +181,7 @@ func (r *Repository) EnergyDefault(ctx context.Context) (int, error) {
 }
 
 func (r *Repository) UpdateCurrentDayByID(ctx context.Context, id string, day int) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	res, err := pb.DB().
 		Update(
@@ -199,7 +193,6 @@ func (r *Repository) UpdateCurrentDayByID(ctx context.Context, id string, day in
 				schema.SettingsSchema.Id: id,
 			},
 		).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return err

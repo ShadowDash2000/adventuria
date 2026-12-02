@@ -22,7 +22,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, hltb *model.HowLongToBeat) (*model.HowLongToBeat, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionHowLongToBeat)
 	if err != nil {
@@ -32,7 +32,7 @@ func (r *Repository) Create(ctx context.Context, hltb *model.HowLongToBeat) (*mo
 	record := core.NewRecord(collection)
 	HowLongToBeatToRecord(hltb, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func (r *Repository) Create(ctx context.Context, hltb *model.HowLongToBeat) (*mo
 }
 
 func (r *Repository) Update(ctx context.Context, hltb *model.HowLongToBeat) (*model.HowLongToBeat, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionHowLongToBeat, hltb.ID())
 	if err != nil {
@@ -52,7 +52,7 @@ func (r *Repository) Update(ctx context.Context, hltb *model.HowLongToBeat) (*mo
 	}
 
 	HowLongToBeatToRecord(hltb, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -61,13 +61,12 @@ func (r *Repository) Update(ctx context.Context, hltb *model.HowLongToBeat) (*mo
 }
 
 func (r *Repository) ExistsByIdDb(ctx context.Context, idDb int) (bool, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record struct {
 		Id string `db:"id"`
 	}
 	err := pb.RecordQuery(schema.CollectionHowLongToBeat).
-		WithContext(ctx).
 		Select(schema.HowLongToBeatSchema.Id).
 		Where(dbx.HashExp{schema.HowLongToBeatSchema.IdDb: idDb}).
 		Limit(1).
@@ -83,11 +82,10 @@ func (r *Repository) ExistsByIdDb(ctx context.Context, idDb int) (bool, error) {
 }
 
 func (r *Repository) GetByNamePartsAndYear(ctx context.Context, nameParts []string, year int) ([]*model.HowLongToBeat, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var records []*core.Record
 	err := pb.RecordQuery(schema.CollectionHowLongToBeat).
-		WithContext(ctx).
 		Where(dbx.Like(schema.HowLongToBeatSchema.Name, nameParts...)).
 		AndWhere(dbx.Or(
 			dbx.HashExp{schema.HowLongToBeatSchema.Year: year},

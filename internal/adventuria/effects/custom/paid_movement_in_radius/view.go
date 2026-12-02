@@ -23,20 +23,14 @@ func (p *PaidMovementInRadius) GetView(ctx context.Context, actor *player.Actor)
 	currentCellOrder := currentCell.LocalOrder()
 	currentWorldId := currentCell.World()
 
-	startOrder := currentCellOrder - p.payload.Radius
-	if startOrder < 0 {
-		startOrder = 0
-	}
+	startOrder := max(currentCellOrder-p.payload.Radius, 0)
 
 	worldCellsCount, err := p.cells.CountLocal(ctx, currentWorldId)
 	if err != nil {
 		return nil, err
 	}
 
-	endOrder := currentCellOrder + p.payload.Radius
-	if endOrder > worldCellsCount-1 {
-		endOrder = worldCellsCount - 1
-	}
+	endOrder := min(currentCellOrder+p.payload.Radius, worldCellsCount-1)
 
 	cells := make([]*model.CellInfo, endOrder-startOrder)
 	j := 0

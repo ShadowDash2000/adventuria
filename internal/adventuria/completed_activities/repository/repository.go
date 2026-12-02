@@ -28,7 +28,7 @@ func (r *Repository) GetActivitiesByCellIDWithStatus(
 	limitActivities int,
 	limitActions int,
 ) ([]*completed_activities.CompletedActivity, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	actionsTable := schema.CollectionActions
 	playersTable := schema.CollectionPlayers
@@ -122,7 +122,6 @@ func (r *Repository) GetActivitiesByCellIDWithStatus(
 		).
 		Limit(int64(limitActions)).
 		Bind(selectedActivitiesQuery.Params()).
-		WithContext(ctx).
 		All(&playerActivityRows)
 	if err != nil {
 		return nil, err

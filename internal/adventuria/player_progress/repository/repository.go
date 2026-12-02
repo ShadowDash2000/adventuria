@@ -25,7 +25,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, progress *model.PlayerProgress) (*model.PlayerProgress, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionPlayersProgress)
 	if err != nil {
@@ -35,7 +35,7 @@ func (r *Repository) Create(ctx context.Context, progress *model.PlayerProgress)
 	record := core.NewRecord(collection)
 	PlayerProgressToRecord(progress, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -44,7 +44,7 @@ func (r *Repository) Create(ctx context.Context, progress *model.PlayerProgress)
 }
 
 func (r *Repository) Update(ctx context.Context, progress *model.PlayerProgress) (*model.PlayerProgress, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionPlayersProgress, progress.ID())
 	if err != nil {
@@ -56,7 +56,7 @@ func (r *Repository) Update(ctx context.Context, progress *model.PlayerProgress)
 
 	PlayerProgressToRecord(progress, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -65,16 +65,9 @@ func (r *Repository) Update(ctx context.Context, progress *model.PlayerProgress)
 }
 
 func (r *Repository) GetByID(ctx context.Context, id string) (*model.PlayerProgress, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionPlayersProgress).
-		WithContext(ctx).
-		Where(dbx.HashExp{
-			schema.PlayerProgressSchema.Id: id,
-		}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionPlayersProgress, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrProgressNotFound
@@ -82,15 +75,14 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.PlayerProgr
 		return nil, err
 	}
 
-	return RecordToPlayerProgress(&record), nil
+	return RecordToPlayerProgress(record), nil
 }
 
 func (r *Repository) GetByPlayerId(ctx context.Context, playerId, seasonId string) (*model.PlayerProgress, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionPlayersProgress).
-		WithContext(ctx).
 		Where(dbx.And(
 			dbx.HashExp{schema.PlayerProgressSchema.Player: playerId},
 			dbx.HashExp{schema.PlayerProgressSchema.Season: seasonId},
@@ -108,15 +100,11 @@ func (r *Repository) GetByPlayerId(ctx context.Context, playerId, seasonId strin
 }
 
 func (r *Repository) GetAllBySeasonID(ctx context.Context, seasonId string) ([]*model.PlayerProgress, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var records []*core.Record
-	err := pb.RecordQuery(schema.CollectionPlayersProgress).
-		WithContext(ctx).
-		Where(dbx.And(
-			dbx.HashExp{schema.PlayerProgressSchema.Season: seasonId},
-		)).
-		All(&records)
+	records, err := pb.FindAllRecords(schema.CollectionPlayersProgress, dbx.HashExp{
+		schema.PlayerProgressSchema.Season: seasonId,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +113,7 @@ func (r *Repository) GetAllBySeasonID(ctx context.Context, seasonId string) ([]*
 }
 
 func (r *Repository) ChangeBalance(ctx context.Context, id string, amount int) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	_, err := pb.DB().
 		NewQuery(fmt.Sprintf(
@@ -139,7 +127,6 @@ func (r *Repository) ChangeBalance(ctx context.Context, id string, amount int) e
 			"amount": amount,
 			"id":     id,
 		}).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return err
@@ -149,7 +136,7 @@ func (r *Repository) ChangeBalance(ctx context.Context, id string, amount int) e
 }
 
 func (r *Repository) ChangeEnergy(ctx context.Context, id string, amount int) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	_, err := pb.DB().
 		NewQuery(fmt.Sprintf(
@@ -163,7 +150,6 @@ func (r *Repository) ChangeEnergy(ctx context.Context, id string, amount int) er
 			"amount": amount,
 			"id":     id,
 		}).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return err
@@ -173,7 +159,7 @@ func (r *Repository) ChangeEnergy(ctx context.Context, id string, amount int) er
 }
 
 func (r *Repository) GetActivePlayersBySeasonID(ctx context.Context, seasonId string) ([]*player_progress.ActivePlayer, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	playersTable := schema.CollectionPlayers
 	progressTable := schema.CollectionPlayersProgress
@@ -210,7 +196,6 @@ func (r *Repository) GetActivePlayersBySeasonID(ctx context.Context, seasonId st
 		Where(dbx.HashExp{
 			progressSeason: seasonId,
 		}).
-		WithContext(ctx).
 		All(&activePlayersRows)
 	if err != nil {
 		return nil, err

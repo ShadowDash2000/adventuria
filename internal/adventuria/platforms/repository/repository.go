@@ -22,11 +22,10 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Platform, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionPlatforms).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.PlatformSchema.IdDb: idDb,
 		}).
@@ -43,7 +42,7 @@ func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Platfor
 }
 
 func (r *Repository) Create(ctx context.Context, platform *model.Platform) (*model.Platform, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionPlatforms)
 	if err != nil {
@@ -53,7 +52,7 @@ func (r *Repository) Create(ctx context.Context, platform *model.Platform) (*mod
 	record := core.NewRecord(collection)
 	PlatformToRecord(platform, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +61,7 @@ func (r *Repository) Create(ctx context.Context, platform *model.Platform) (*mod
 }
 
 func (r *Repository) Update(ctx context.Context, platform *model.Platform) (*model.Platform, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionPlatforms, platform.ID())
 	if err != nil {
@@ -73,7 +72,7 @@ func (r *Repository) Update(ctx context.Context, platform *model.Platform) (*mod
 	}
 
 	PlatformToRecord(platform, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}

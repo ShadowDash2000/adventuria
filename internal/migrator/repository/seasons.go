@@ -23,11 +23,10 @@ func NewSeasons(pb core.App) *Seasons {
 }
 
 func (s *Seasons) GetBySlug(ctx context.Context, slug string) (*model.Season, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, s.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, s.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionSeasons).
-		WithContext(ctx).
 		Where(dbx.HashExp{schema.SeasonSchema.Slug: slug}).
 		Limit(1).
 		One(&record)

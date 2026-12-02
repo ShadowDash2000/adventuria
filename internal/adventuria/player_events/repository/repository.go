@@ -9,7 +9,6 @@ import (
 	"database/sql"
 	"errors"
 
-	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
@@ -22,7 +21,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, playerEvent *model.PlayerEventInfo) (*model.PlayerEventInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionPlayerEvents)
 	if err != nil {
@@ -32,7 +31,7 @@ func (r *Repository) Create(ctx context.Context, playerEvent *model.PlayerEventI
 	record := core.NewRecord(collection)
 	PlayerEventToRecord(playerEvent, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -41,16 +40,9 @@ func (r *Repository) Create(ctx context.Context, playerEvent *model.PlayerEventI
 }
 
 func (r *Repository) Update(ctx context.Context, playerEvent *model.PlayerEventInfo) (*model.PlayerEventInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionPlayerEvents).
-		WithContext(ctx).
-		Where(dbx.HashExp{
-			schema.PlayerEventsSchema.Id: playerEvent.ID(),
-		}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionPlayerEvents, playerEvent.ID())
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrPlayerEventNotFound
@@ -58,11 +50,11 @@ func (r *Repository) Update(ctx context.Context, playerEvent *model.PlayerEventI
 		return nil, err
 	}
 
-	PlayerEventToRecord(playerEvent, &record)
-	err = pb.SaveWithContext(ctx, &record)
+	PlayerEventToRecord(playerEvent, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
 
-	return RecordToPlayerEvent(&record), nil
+	return RecordToPlayerEvent(record), nil
 }

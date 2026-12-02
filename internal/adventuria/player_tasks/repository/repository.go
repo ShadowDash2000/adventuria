@@ -21,7 +21,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, task *model.PlayerTaskInfo) (*model.PlayerTaskInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionPlayerTasks)
 	if err != nil {
@@ -31,7 +31,7 @@ func (r *Repository) Create(ctx context.Context, task *model.PlayerTaskInfo) (*m
 	record := core.NewRecord(collection)
 	PlayerTaskToRecord(task, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -40,7 +40,7 @@ func (r *Repository) Create(ctx context.Context, task *model.PlayerTaskInfo) (*m
 }
 
 func (r *Repository) Update(ctx context.Context, task *model.PlayerTaskInfo) (*model.PlayerTaskInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionPlayerTasks, task.ID())
 	if err != nil {
@@ -51,7 +51,7 @@ func (r *Repository) Update(ctx context.Context, task *model.PlayerTaskInfo) (*m
 	}
 
 	PlayerTaskToRecord(task, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}

@@ -22,11 +22,10 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Theme, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionThemes).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.ThemeSchema.IdDb: idDb,
 		}).
@@ -43,7 +42,7 @@ func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Theme, 
 }
 
 func (r *Repository) Create(ctx context.Context, theme *model.Theme) (*model.Theme, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionThemes)
 	if err != nil {
@@ -53,7 +52,7 @@ func (r *Repository) Create(ctx context.Context, theme *model.Theme) (*model.The
 	record := core.NewRecord(collection)
 	ThemeToRecord(theme, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +61,7 @@ func (r *Repository) Create(ctx context.Context, theme *model.Theme) (*model.The
 }
 
 func (r *Repository) Update(ctx context.Context, theme *model.Theme) (*model.Theme, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionThemes, theme.ID())
 	if err != nil {
@@ -73,7 +72,7 @@ func (r *Repository) Update(ctx context.Context, theme *model.Theme) (*model.The
 	}
 
 	ThemeToRecord(theme, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}

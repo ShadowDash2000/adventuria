@@ -9,7 +9,6 @@ import (
 	"errors"
 	"strings"
 
-	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
 )
@@ -23,7 +22,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) IsValidFileURL(ctx context.Context, rawURL string) (bool, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionReviewsFiles)
 	if err != nil {
@@ -34,16 +33,9 @@ func (r *Repository) IsValidFileURL(ctx context.Context, rawURL string) (bool, e
 }
 
 func (r *Repository) GetSize(ctx context.Context, id string) (int64, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionReviewsFiles).
-		WithContext(ctx).
-		Where(dbx.HashExp{
-			schema.ReviewsFilesSchema.Id: id,
-		}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionReviewsFiles, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return 0, errs.ErrReviewFileNotFound
@@ -68,7 +60,7 @@ func (r *Repository) GetSize(ctx context.Context, id string) (int64, error) {
 }
 
 func (r *Repository) SaveFromBytes(ctx context.Context, bytes []byte, name string) (string, string, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	f, err := filesystem.NewFileFromBytes(bytes, name)
 	if err != nil {
@@ -83,7 +75,7 @@ func (r *Repository) SaveFromBytes(ctx context.Context, bytes []byte, name strin
 	record := core.NewRecord(collection)
 	record.Set(schema.ReviewsFilesSchema.File, f)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return "", "", err
 	}
@@ -94,16 +86,9 @@ func (r *Repository) SaveFromBytes(ctx context.Context, bytes []byte, name strin
 }
 
 func (r *Repository) Delete(ctx context.Context, id string) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionReviewsFiles).
-		WithContext(ctx).
-		Where(dbx.HashExp{
-			schema.ReviewsFilesSchema.Id: id,
-		}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionReviewsFiles, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return errs.ErrReviewFileNotFound
@@ -112,5 +97,5 @@ func (r *Repository) Delete(ctx context.Context, id string) error {
 		return err
 	}
 
-	return pb.DeleteWithContext(ctx, &record)
+	return pb.Delete(record)
 }

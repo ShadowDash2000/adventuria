@@ -22,11 +22,10 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Tag, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionTags).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.TagSchema.IdDb: idDb,
 		}).
@@ -43,7 +42,7 @@ func (r *Repository) GetByIdDb(ctx context.Context, idDb string) (*model.Tag, er
 }
 
 func (r *Repository) Create(ctx context.Context, tag *model.Tag) (*model.Tag, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionTags)
 	if err != nil {
@@ -53,7 +52,7 @@ func (r *Repository) Create(ctx context.Context, tag *model.Tag) (*model.Tag, er
 	record := core.NewRecord(collection)
 	TagToRecord(tag, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +61,7 @@ func (r *Repository) Create(ctx context.Context, tag *model.Tag) (*model.Tag, er
 }
 
 func (r *Repository) Update(ctx context.Context, tag *model.Tag) (*model.Tag, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionTags, tag.ID())
 	if err != nil {
@@ -73,7 +72,7 @@ func (r *Repository) Update(ctx context.Context, tag *model.Tag) (*model.Tag, er
 	}
 
 	TagToRecord(tag, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}

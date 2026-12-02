@@ -39,7 +39,7 @@ func NewRepository(pb core.App, effectsRepo effectsRepo, actionEventsRepo action
 }
 
 func (r *Repository) GetActiveNPCs(ctx context.Context) ([]*npcs.ActiveNPC, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var activeNPCs []*activeNPCRow
 	err := pb.DB().
@@ -50,7 +50,6 @@ func (r *Repository) GetActiveNPCs(ctx context.Context) ([]*npcs.ActiveNPC, erro
 			schema.NPCsSchema.Color,
 		).
 		From(schema.CollectionNPCs).
-		WithContext(ctx).
 		All(&activeNPCs)
 	if err != nil {
 		return nil, err
@@ -69,7 +68,7 @@ func (r *Repository) GetActiveNPCs(ctx context.Context) ([]*npcs.ActiveNPC, erro
 }
 
 func (r *Repository) UpdateShiftAndPositionByID(ctx context.Context, id string, nextShiftChangeAt time.Time, position model.ActorPosition) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	nextShiftChangeDate, _ := types.ParseDateTime(nextShiftChangeAt)
 
@@ -86,7 +85,6 @@ func (r *Repository) UpdateShiftAndPositionByID(ctx context.Context, id string, 
 				schema.NPCsSchema.Id: id,
 			},
 		).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return err
@@ -101,7 +99,7 @@ func (r *Repository) UpdateShiftAndPositionByID(ctx context.Context, id string, 
 }
 
 func (r *Repository) GetAllDetailedByFilter(ctx context.Context, filter npcs.Filter) ([]*npcs.NPCDetailed, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	npcsTable := schema.CollectionNPCs
 	behaviorsTable := schema.CollectionNPCBehaviors
@@ -148,7 +146,7 @@ func (r *Repository) GetAllDetailedByFilter(ctx context.Context, filter npcs.Fil
 		CurrentCell: npcCurrentCell,
 	})
 
-	err := q.WithContext(ctx).All(&npcsWithBehavior)
+	err := q.All(&npcsWithBehavior)
 	if err != nil {
 		return nil, err
 	}

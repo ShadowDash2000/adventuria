@@ -38,7 +38,7 @@ func NewRepository(pb core.App, seasons seasons, playerStats playerStats) *Repos
 }
 
 func (r *Repository) ComputeStats(ctx context.Context, seasonId string) (*event_stats.EventStatsEntries, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	season, err := r.seasons.GetByID(ctx, seasonId)
 	if err != nil {
@@ -57,7 +57,6 @@ func (r *Repository) ComputeStats(ctx context.Context, seasonId string) (*event_
 
 	var playerRecords []*core.Record
 	err = pb.RecordQuery(schema.CollectionPlayers).
-		WithContext(ctx).
 		Where(dbx.In(schema.PlayerSchema.Id, playerIds...)).
 		All(&playerRecords)
 	if err != nil {
@@ -190,7 +189,7 @@ func getReversedStatsTail(stats []event_stats.EventStatEntry, limit int) []event
 }
 
 func (r *Repository) getUsedItemsStats(ctx context.Context, timeFrom, timeTo time.Time) ([]event_stats.EventStatEntry, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	dateFrom, err := types.ParseDateTime(timeFrom)
 	if err != nil {
@@ -220,7 +219,6 @@ func (r *Repository) getUsedItemsStats(ctx context.Context, timeFrom, timeTo tim
 			dbx.Between("created", dateFrom, dateTo),
 		).
 		GroupBy("item_id").
-		WithContext(ctx).
 		All(&itemsStats)
 	if err != nil {
 		return nil, err
@@ -238,7 +236,6 @@ func (r *Repository) getUsedItemsStats(ctx context.Context, timeFrom, timeTo tim
 		Where(dbx.Not(dbx.HashExp{
 			schema.ItemSchema.Type: model.ItemTypeDev,
 		})).
-		WithContext(ctx).
 		All(&records)
 	if err != nil {
 		return nil, err
@@ -256,7 +253,7 @@ func (r *Repository) getUsedItemsStats(ctx context.Context, timeFrom, timeTo tim
 }
 
 func (r *Repository) getCellsVisitsStats(ctx context.Context, timeFrom, timeTo time.Time) ([]event_stats.EventStatEntry, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	dateFrom, err := types.ParseDateTime(timeFrom)
 	if err != nil {
@@ -292,7 +289,6 @@ func (r *Repository) getCellsVisitsStats(ctx context.Context, timeFrom, timeTo t
 			}...),
 		)).
 		GroupBy(schema.ActionSchema.Cell).
-		WithContext(ctx).
 		All(&cellVisitsStats)
 	if err != nil {
 		return nil, err
@@ -307,7 +303,6 @@ func (r *Repository) getCellsVisitsStats(ctx context.Context, timeFrom, timeTo t
 
 	var records []*core.Record
 	err = pb.RecordQuery(schema.CollectionCells).
-		WithContext(ctx).
 		All(&records)
 	if err != nil {
 		return nil, err

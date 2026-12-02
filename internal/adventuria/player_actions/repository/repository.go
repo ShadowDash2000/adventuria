@@ -25,7 +25,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, action *model.PlayerActionInfo) (*model.PlayerActionInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionPlayerActions)
 	if err != nil {
@@ -35,7 +35,7 @@ func (r *Repository) Create(ctx context.Context, action *model.PlayerActionInfo)
 	record := core.NewRecord(collection)
 	PlayerActionToRecord(action, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -44,7 +44,7 @@ func (r *Repository) Create(ctx context.Context, action *model.PlayerActionInfo)
 }
 
 func (r *Repository) Update(ctx context.Context, action *model.PlayerActionInfo) (*model.PlayerActionInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionPlayerActions, action.ID())
 	if err != nil {
@@ -55,7 +55,7 @@ func (r *Repository) Update(ctx context.Context, action *model.PlayerActionInfo)
 	}
 
 	PlayerActionToRecord(action, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ func (r *Repository) Update(ctx context.Context, action *model.PlayerActionInfo)
 }
 
 func (r *Repository) UpdatePayloadByID(ctx context.Context, id string, payload []byte) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	res, err := pb.DB().
 		Update(
@@ -76,7 +76,6 @@ func (r *Repository) UpdatePayloadByID(ctx context.Context, id string, payload [
 				schema.PlayerActionsSchema.Id: id,
 			},
 		).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return err
@@ -91,7 +90,7 @@ func (r *Repository) UpdatePayloadByID(ctx context.Context, id string, payload [
 }
 
 func (r *Repository) DeleteByID(ctx context.Context, id string) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	res, err := pb.DB().
 		Delete(
@@ -100,7 +99,6 @@ func (r *Repository) DeleteByID(ctx context.Context, id string) error {
 				schema.PlayerActionsSchema.Id: id,
 			},
 		).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return err
@@ -115,7 +113,7 @@ func (r *Repository) DeleteByID(ctx context.Context, id string) error {
 }
 
 func (r *Repository) DeleteByNPC(ctx context.Context, playerId, actionId, npcId, actionEventId string) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	_, err := pb.DB().
 		Delete(
@@ -127,7 +125,6 @@ func (r *Repository) DeleteByNPC(ctx context.Context, playerId, actionId, npcId,
 				schema.PlayerActionsSchema.ActionEvent: actionEventId,
 			},
 		).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return err
@@ -141,7 +138,7 @@ func (r *Repository) DeleteOlderThanExceptActionIDs(ctx context.Context, created
 		return nil
 	}
 
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	createdBeforeDate, _ := types.ParseDateTime(createdBefore)
 
@@ -161,7 +158,6 @@ func (r *Repository) DeleteOlderThanExceptActionIDs(ctx context.Context, created
 				),
 			),
 		).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return err
@@ -171,11 +167,10 @@ func (r *Repository) DeleteOlderThanExceptActionIDs(ctx context.Context, created
 }
 
 func (r *Repository) GetAllByPlayerAndActionID(ctx context.Context, playerId, actionId string) ([]*model.PlayerActionInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var records []*core.Record
 	err := pb.RecordQuery(schema.CollectionPlayerActions).
-		WithContext(ctx).
 		Where(dbx.HashExp{
 			schema.PlayerActionsSchema.Player: playerId,
 			schema.PlayerActionsSchema.Action: actionId,

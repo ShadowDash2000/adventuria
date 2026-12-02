@@ -23,7 +23,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, outbox *model.OutboxInfo) (*model.OutboxInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionsOutbox)
 	if err != nil {
@@ -33,7 +33,7 @@ func (r *Repository) Create(ctx context.Context, outbox *model.OutboxInfo) (*mod
 	record := core.NewRecord(collection)
 	OutboxToRecord(outbox, record)
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -42,7 +42,7 @@ func (r *Repository) Create(ctx context.Context, outbox *model.OutboxInfo) (*mod
 }
 
 func (r *Repository) Update(ctx context.Context, outbox *model.OutboxInfo) (*model.OutboxInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	record, err := pb.FindRecordById(schema.CollectionsOutbox, outbox.ID())
 	if err != nil {
@@ -53,7 +53,7 @@ func (r *Repository) Update(ctx context.Context, outbox *model.OutboxInfo) (*mod
 	}
 
 	OutboxToRecord(outbox, record)
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +62,7 @@ func (r *Repository) Update(ctx context.Context, outbox *model.OutboxInfo) (*mod
 }
 
 func (r *Repository) GetAndLockNextPending(ctx context.Context) (*model.OutboxInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pbtransaction.RunInTransaction(ctx, pb, func(ctx context.Context, txApp core.App) error {
@@ -85,7 +85,6 @@ func (r *Repository) GetAndLockNextPending(ctx context.Context) (*model.OutboxIn
 					},
 				),
 			).
-			WithContext(ctx).
 			Execute()
 		if err != nil {
 			return err
@@ -97,7 +96,6 @@ func (r *Repository) GetAndLockNextPending(ctx context.Context) (*model.OutboxIn
 		}
 
 		return txApp.RecordQuery(schema.CollectionsOutbox).
-			WithContext(ctx).
 			Where(dbx.HashExp{
 				schema.OutboxSchema.Status: model.OutboxStatusProcessing,
 			}).
@@ -112,7 +110,7 @@ func (r *Repository) GetAndLockNextPending(ctx context.Context) (*model.OutboxIn
 }
 
 func (r *Repository) UpdateStatus(ctx context.Context, id string, status model.OutboxStatus) error {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	res, err := pb.DB().
 		Update(
@@ -124,7 +122,6 @@ func (r *Repository) UpdateStatus(ctx context.Context, id string, status model.O
 				schema.OutboxSchema.Id: id,
 			},
 		).
-		WithContext(ctx).
 		Execute()
 	if err != nil {
 		return err

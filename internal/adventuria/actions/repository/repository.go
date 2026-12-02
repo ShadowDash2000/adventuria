@@ -23,7 +23,7 @@ func NewRepository(pb core.App) *Repository {
 }
 
 func (r *Repository) Create(ctx context.Context, action *model.ActionInfo) (*model.ActionInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	collection, err := pb.FindCollectionByNameOrId(schema.CollectionActions)
 	if err != nil {
@@ -36,7 +36,7 @@ func (r *Repository) Create(ctx context.Context, action *model.ActionInfo) (*mod
 		return nil, err
 	}
 
-	err = pb.SaveWithContext(ctx, record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
@@ -45,16 +45,9 @@ func (r *Repository) Create(ctx context.Context, action *model.ActionInfo) (*mod
 }
 
 func (r *Repository) Update(ctx context.Context, action *model.ActionInfo) (*model.ActionInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionActions).
-		WithContext(ctx).
-		Where(dbx.HashExp{
-			schema.ActionSchema.Id: action.ID(),
-		}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionActions, action.ID())
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrActionNotFound
@@ -62,25 +55,24 @@ func (r *Repository) Update(ctx context.Context, action *model.ActionInfo) (*mod
 		return nil, err
 	}
 
-	err = ActionToRecord(action, &record)
+	err = ActionToRecord(action, record)
 	if err != nil {
 		return nil, err
 	}
 
-	err = pb.SaveWithContext(ctx, &record)
+	err = pb.Save(record)
 	if err != nil {
 		return nil, err
 	}
 
-	return RecordToAction(&record)
+	return RecordToAction(record)
 }
 
 func (r *Repository) GetLastPlayerActionBySeasonID(ctx context.Context, playerId, seasonId string) (*model.ActionInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var record core.Record
 	err := pb.RecordQuery(schema.CollectionActions).
-		WithContext(ctx).
 		Select(pbhelper.DotExpand(schema.CollectionActions, "*")).
 		InnerJoin(
 			schema.CollectionPlayersProgress,
@@ -111,11 +103,10 @@ func (r *Repository) GetLastPlayerActionBySeasonID(ctx context.Context, playerId
 }
 
 func (r *Repository) GetLastPlayerActionsBySeasonID(ctx context.Context, seasonId string) ([]*model.ActionInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	var records []*core.Record
 	err := pb.RecordQuery(schema.CollectionActions).
-		WithContext(ctx).
 		Select(pbhelper.DotExpand(schema.CollectionActions, "*")).
 		InnerJoin(
 			schema.CollectionPlayersProgress,
@@ -140,16 +131,9 @@ func (r *Repository) GetLastPlayerActionsBySeasonID(ctx context.Context, seasonI
 }
 
 func (r *Repository) GetByID(ctx context.Context, id string) (*model.ActionInfo, error) {
-	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb)
+	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
-	var record core.Record
-	err := pb.RecordQuery(schema.CollectionActions).
-		WithContext(ctx).
-		Where(dbx.HashExp{
-			schema.ActionSchema.Id: id,
-		}).
-		Limit(1).
-		One(&record)
+	record, err := pb.FindRecordById(schema.CollectionActions, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errs.ErrActionNotFound
@@ -157,5 +141,5 @@ func (r *Repository) GetByID(ctx context.Context, id string) (*model.ActionInfo,
 		return nil, err
 	}
 
-	return RecordToAction(&record)
+	return RecordToAction(record)
 }

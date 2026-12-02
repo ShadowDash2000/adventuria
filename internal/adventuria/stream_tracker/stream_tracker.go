@@ -18,26 +18,20 @@ type playerInfo interface {
 	GetAll(ctx context.Context) ([]*model.PlayerInfo, error)
 }
 
-type playerInfoNotify interface {
-	NotifyChange(ctx context.Context, id string) error
-}
-
 type StreamTracker struct {
-	logger           *slog.Logger
-	repository       repository
-	playerInfo       playerInfo
-	playerInfoNotify playerInfoNotify
-	client           *streamlive.StreamLive
-	started          bool
-	twitchPlayers    map[string]string // twitch_login -> player_id
-	youtubePlayers   map[string]string // youtube_channel_id -> player_id
+	logger         *slog.Logger
+	repository     repository
+	playerInfo     playerInfo
+	client         *streamlive.StreamLive
+	started        bool
+	twitchPlayers  map[string]string // twitch_login -> player_id
+	youtubePlayers map[string]string // youtube_channel_id -> player_id
 }
 
 func NewStreamTracker(
 	logger *slog.Logger,
 	repository repository,
 	playersRepository playerInfo,
-	notifyPlayers playerInfoNotify,
 ) *StreamTracker {
 	var clients []streamlive.Client
 
@@ -53,11 +47,10 @@ func NewStreamTracker(
 	}
 
 	return &StreamTracker{
-		logger:           logger,
-		repository:       repository,
-		playerInfo:       playersRepository,
-		playerInfoNotify: notifyPlayers,
-		client:           streamlive.New(clients...),
+		logger:     logger,
+		repository: repository,
+		playerInfo: playersRepository,
+		client:     streamlive.New(clients...),
 	}
 }
 
@@ -121,12 +114,12 @@ func (s *StreamTracker) onStreamChange(e *streamlive.StreamChangeEvent) error {
 		return err
 	}
 
-	if ok {
+	/*if ok {
 		err = s.playerInfoNotify.NotifyChange(context.Background(), playerId)
 		if err != nil {
 			return err
 		}
-	}
+	}*/
 
 	return nil
 }

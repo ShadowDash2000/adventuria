@@ -13,7 +13,7 @@ import (
 
 func BindHooks(pb core.App) {
 	pb.OnRecordValidate(schema.CollectionCells).BindFunc(func(e *core.RecordEvent) error {
-		err := verify(e.Context, RecordToCell(e.Record))
+		err := verify(e.App.Context(), RecordToCell(e.Record))
 		if err != nil {
 			return err
 		}
