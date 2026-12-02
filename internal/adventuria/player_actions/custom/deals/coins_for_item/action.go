@@ -3,7 +3,6 @@ package coins_for_item
 import (
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_actions"
-	"bytes"
 )
 
 const PlayerActionType model.PlayerActionType = "coins_for_item"
@@ -48,7 +47,7 @@ func NewFromJSON(data []byte) (*CoinsForItem, error) {
 	}
 
 	return &CoinsForItem{
-		PlayerActionBase: player_actions.NewPlayerActionBase(PlayerActionType, bytes.Clone(data)),
+		PlayerActionBase: player_actions.NewPlayerActionBase(PlayerActionType, data),
 		payload:          payload,
 	}, nil
 }

@@ -3,7 +3,6 @@ package change_balance
 import (
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/outboxes"
-	"bytes"
 )
 
 var _ model.OutboxTask = (*ChangeBalance)(nil)
@@ -39,7 +38,7 @@ func NewFromJSON(data []byte) (*ChangeBalance, error) {
 	}
 
 	return &ChangeBalance{
-		OutboxTaskBase: outboxes.NewOutboxTaskBase(Type, bytes.Clone(data)),
+		OutboxTaskBase: outboxes.NewOutboxTaskBase(Type, data),
 		payload:        payload,
 	}, nil
 }

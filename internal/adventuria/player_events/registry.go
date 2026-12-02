@@ -7,15 +7,15 @@ type PlayerEventDef struct {
 	newFromJSON PlayerEventCreator
 }
 
-func (p *PlayerEventDef) NewFromJSON(payload string) (model.PlayerEvent, error) {
-	return p.newFromJSON(payload)
+func (p *PlayerEventDef) NewFromJSON(data []byte) (model.PlayerEvent, error) {
+	return p.newFromJSON(data)
 }
 
 func (p *PlayerEventDef) Type() model.PlayerEventType {
 	return p.t
 }
 
-type PlayerEventCreator func(string) (model.PlayerEvent, error)
+type PlayerEventCreator func(data []byte) (model.PlayerEvent, error)
 
 var registry = &Registry{playerEvents: map[model.PlayerEventType]PlayerEventDef{}}
 

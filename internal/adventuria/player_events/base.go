@@ -1,16 +1,19 @@
 package player_events
 
-import "adventuria/internal/adventuria/model"
+import (
+	"adventuria/internal/adventuria/model"
+	"bytes"
+)
 
 type PlayerEventBase struct {
 	t           model.PlayerEventType
-	payloadJSON string
+	payloadJSON []byte
 }
 
-func NewPlayerEventBase(t model.PlayerEventType, payload string) PlayerEventBase {
+func NewPlayerEventBase(t model.PlayerEventType, data []byte) PlayerEventBase {
 	return PlayerEventBase{
 		t:           t,
-		payloadJSON: payload,
+		payloadJSON: bytes.Clone(data),
 	}
 }
 
@@ -18,6 +21,6 @@ func (p PlayerEventBase) Type() model.PlayerEventType {
 	return p.t
 }
 
-func (p PlayerEventBase) Payload() string {
-	return p.payloadJSON
+func (p PlayerEventBase) Payload() []byte {
+	return bytes.Clone(p.payloadJSON)
 }

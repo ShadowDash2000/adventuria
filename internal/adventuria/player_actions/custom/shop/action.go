@@ -3,7 +3,6 @@ package shop
 import (
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_actions"
-	"bytes"
 	"errors"
 	"fmt"
 	"math/rand/v2"
@@ -60,7 +59,7 @@ func NewFromJSON(data []byte) (*Shop, error) {
 	}
 
 	return &Shop{
-		PlayerActionBase: player_actions.NewPlayerActionBase(PlayerActionType, bytes.Clone(data)),
+		PlayerActionBase: player_actions.NewPlayerActionBase(PlayerActionType, data),
 		payload:          payload,
 	}, nil
 }

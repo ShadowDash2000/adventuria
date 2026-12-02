@@ -1,6 +1,8 @@
 package model
 
-import "slices"
+import (
+	"bytes"
+)
 
 type EffectType string
 
@@ -28,7 +30,7 @@ func (e *EffectInfo) Clone() *EffectInfo {
 		Id:      e.data.Id,
 		Name:    e.data.Name,
 		Type:    e.data.Type,
-		Payload: slices.Clone(e.data.Payload),
+		Payload: bytes.Clone(e.data.Payload),
 	}}
 }
 

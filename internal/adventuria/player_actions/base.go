@@ -13,7 +13,7 @@ type PlayerActionBase struct {
 func NewPlayerActionBase(t model.PlayerActionType, data []byte) *PlayerActionBase {
 	return &PlayerActionBase{
 		t:           t,
-		payloadJSON: data,
+		payloadJSON: bytes.Clone(data),
 	}
 }
 

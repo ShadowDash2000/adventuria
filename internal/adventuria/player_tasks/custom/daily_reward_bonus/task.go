@@ -3,7 +3,6 @@ package daily_reward_bonus
 import (
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_tasks"
-	"bytes"
 )
 
 var _ model.PlayerTask = (*DailyRewardBonus)(nil)
@@ -55,7 +54,7 @@ func NewFromJSON(data []byte) (*DailyRewardBonus, error) {
 	}
 
 	return &DailyRewardBonus{
-		PlayerTaskBase: player_tasks.NewPlayerTaskBase(Type, "daily_reward", bytes.Clone(data)),
+		PlayerTaskBase: player_tasks.NewPlayerTaskBase(Type, "daily_reward", data),
 		payload:        payload,
 	}, nil
 }

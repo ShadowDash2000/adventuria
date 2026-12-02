@@ -45,6 +45,7 @@ import (
 	"adventuria/internal/adventuria/inventories"
 	itemsService "adventuria/internal/adventuria/items/service"
 	"adventuria/internal/adventuria/outboxes"
+	"adventuria/internal/adventuria/player_events"
 	"adventuria/internal/adventuria/player_progress"
 )
 
@@ -59,15 +60,16 @@ func RegisterEffects(
 	progressNotify *player_progress.PlayerProgressNotify,
 	outboxes *outboxes.Outboxes,
 	board *board.Board,
+	playerEvents *player_events.PlayerEvents,
 ) {
 	effects.Register(
 		add_game_genre.NewDef(actions, genres, activities),
 		add_items_to_inventory.NewDef(inventories, items),
 		cell_points_divide.NewDef(),
 		change_dices.NewDef(),
-		change_activity_by_id.NewDef(actions, activities),
+		change_activity_by_id.NewDef(actions, activities, playerEvents),
 		change_game_price_filter.NewDef(actions, activities),
-		choose_activity.NewDef(actions, activities),
+		choose_activity.NewDef(actions, activities, playerEvents),
 		coins_for_all.NewDef(progress, progressNotify, outboxes),
 		balance_change.NewDef(),
 		debuff_block.NewDef(),

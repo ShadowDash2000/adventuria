@@ -5,6 +5,7 @@ import (
 	"adventuria/internal/adventuria/schema"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
 func PlayerEventToRecord(playerEvent *model.PlayerEventInfo, record *core.Record) {
@@ -23,6 +24,6 @@ func RecordToPlayerEvent(record *core.Record) *model.PlayerEventInfo {
 		Season:  record.GetString(schema.PlayerEventsSchema.Season),
 		Type:    model.PlayerEventType(record.GetString(schema.PlayerEventsSchema.Type)),
 		Action:  record.GetString(schema.PlayerEventsSchema.Action),
-		Payload: record.GetString(schema.PlayerEventsSchema.Payload),
+		Payload: record.Get(schema.PlayerEventsSchema.Payload).(types.JSONRaw),
 	})
 }

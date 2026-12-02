@@ -11,8 +11,8 @@ type BehaviorBase struct {
 
 func NewBehaviorBase(payloadJSON, dataJSON []byte) BehaviorBase {
 	return BehaviorBase{
-		payloadJSON: payloadJSON,
-		dataJSON:    dataJSON,
+		payloadJSON: bytes.Clone(payloadJSON),
+		dataJSON:    bytes.Clone(dataJSON),
 	}
 }
 

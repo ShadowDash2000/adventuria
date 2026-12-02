@@ -15,7 +15,7 @@ func NewPlayerTaskBase(t model.PlayerTaskType, trigger model.PlayerTaskTrigger, 
 	return PlayerTaskBase{
 		t:           t,
 		trigger:     trigger,
-		payloadJSON: data,
+		payloadJSON: bytes.Clone(data),
 	}
 }
 

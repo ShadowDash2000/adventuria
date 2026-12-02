@@ -3,8 +3,6 @@ package item_received
 import (
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_events"
-	"encoding/json"
-	"fmt"
 )
 
 var _ model.PlayerEvent = (*ItemReceived)(nil)
@@ -19,44 +17,40 @@ type ItemReceived struct {
 func NewDef() player_events.PlayerEventDef {
 	return player_events.NewPlayerEvent(
 		Type,
-		func(payload string) (model.PlayerEvent, error) {
-			return NewFromJSON(payload)
+		func(data []byte) (model.PlayerEvent, error) {
+			return NewFromJSON(data)
 		},
 	)
 }
 
 func New(payload Payload) (*ItemReceived, error) {
+	payload = payload.clone()
+
 	err := payload.validate()
 	if err != nil {
 		return nil, err
 	}
 
-	encoded, err := json.Marshal(payload)
-	if err != nil {
-		return nil, fmt.Errorf("failed to marshal player_event payload: %w", err)
-	}
-
-	return &ItemReceived{
-		PlayerEventBase: player_events.NewPlayerEventBase(Type, string(encoded)),
-		payload:         payload,
-	}, nil
-}
-
-func NewFromJSON(payload string) (*ItemReceived, error) {
-	var decoded Payload
-	err := json.Unmarshal([]byte(payload), &decoded)
-	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal player_event payload: %w", err)
-	}
-
-	err = decoded.validate()
+	encoded, err := payload.Marshal()
 	if err != nil {
 		return nil, err
 	}
 
 	return &ItemReceived{
-		PlayerEventBase: player_events.NewPlayerEventBase(Type, payload),
-		payload:         decoded,
+		PlayerEventBase: player_events.NewPlayerEventBase(Type, encoded),
+		payload:         payload,
+	}, nil
+}
+
+func NewFromJSON(data []byte) (*ItemReceived, error) {
+	payload, err := NewPayloadFromJSON(data)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ItemReceived{
+		PlayerEventBase: player_events.NewPlayerEventBase(Type, data),
+		payload:         payload,
 	}, nil
 }
 

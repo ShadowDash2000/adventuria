@@ -13,7 +13,7 @@ type OutboxTaskBase struct {
 func NewOutboxTaskBase(t model.OutboxType, data []byte) OutboxTaskBase {
 	return OutboxTaskBase{
 		t:           t,
-		payloadJSON: data,
+		payloadJSON: bytes.Clone(data),
 	}
 }
 

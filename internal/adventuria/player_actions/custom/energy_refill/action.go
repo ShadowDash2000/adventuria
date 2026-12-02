@@ -3,7 +3,6 @@ package energy_refill
 import (
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_actions"
-	"bytes"
 )
 
 const PlayerActionType model.PlayerActionType = "energy_refill"
@@ -48,7 +47,7 @@ func NewFromJSON(data []byte) (*EnergyRefill, error) {
 	}
 
 	return &EnergyRefill{
-		PlayerActionBase: player_actions.NewPlayerActionBase(PlayerActionType, bytes.Clone(data)),
+		PlayerActionBase: player_actions.NewPlayerActionBase(PlayerActionType, data),
 		payload:          payload,
 	}, nil
 }

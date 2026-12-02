@@ -69,6 +69,7 @@ func (g *Game) init(ctx context.Context, pb core.App) (*Registry, error) {
 		registry.PlayerProgressNotify(),
 		registry.Outboxes(),
 		registry.Board(),
+		registry.PlayerEvents(),
 	)
 
 	customEffects.RegisterPersistentEffects(

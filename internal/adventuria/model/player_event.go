@@ -6,7 +6,7 @@ type PlayerEventType string
 
 type PlayerEvent interface {
 	Type() PlayerEventType
-	Payload() string
+	Payload() []byte
 }
 
 type PlayerEventData struct {
@@ -15,7 +15,7 @@ type PlayerEventData struct {
 	Season  string
 	Type    PlayerEventType
 	Action  string
-	Payload string
+	Payload []byte
 }
 
 type PlayerEventInfo struct {
@@ -43,10 +43,6 @@ func NewPlayerEvent(data PlayerEventCreate, event PlayerEvent) (*PlayerEventInfo
 	if eventType == "" {
 		return nil, errors.New("player_event: type is empty")
 	}
-	payload := event.Payload()
-	if payload == "" {
-		return nil, errors.New("player_event: payload is empty")
-	}
 
 	return &PlayerEventInfo{
 		data: PlayerEventData{
@@ -54,7 +50,7 @@ func NewPlayerEvent(data PlayerEventCreate, event PlayerEvent) (*PlayerEventInfo
 			Season:  data.Season,
 			Type:    eventType,
 			Action:  data.Action,
-			Payload: payload,
+			Payload: event.Payload(),
 		},
 		isNew: true,
 	}, nil
@@ -91,6 +87,6 @@ func (p *PlayerEventInfo) Action() string {
 	return p.data.Action
 }
 
-func (p *PlayerEventInfo) Payload() string {
+func (p *PlayerEventInfo) Payload() []byte {
 	return p.data.Payload
 }

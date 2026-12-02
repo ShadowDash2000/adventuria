@@ -5,7 +5,6 @@ import (
 	"adventuria/internal/adventuria/board/actors/npc"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/npcs/behaviors"
-	"bytes"
 	"context"
 	"math/rand/v2"
 )
@@ -41,7 +40,7 @@ func NewFromJSON(board board, data []byte) (*Walk, error) {
 
 	return &Walk{
 		BehaviorBase: behaviors.NewBehaviorBase(
-			bytes.Clone(data),
+			data,
 			nil,
 		),
 		board:   board,
