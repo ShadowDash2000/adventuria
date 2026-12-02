@@ -2,11 +2,12 @@ package model
 
 type ItemType string
 
-var (
+const (
 	ItemTypeBuff    ItemType = "buff"
 	ItemTypeDebuff  ItemType = "debuff"
 	ItemTypeNeutral ItemType = "neutral"
 	ItemTypeDev     ItemType = "dev"
+	ItemTypeSecret  ItemType = "secret"
 )
 
 var itemTypes = map[ItemType]struct{}{

@@ -30,21 +30,22 @@ import (
 )
 
 type Game struct {
-	pb               *pocketbase.PocketBase
-	eventsSubscriber *scope.EventsSubscriber
-	settings         *settings.Settings
-	players          *players.Players
-	playerProgress   *player_progress.PlayerProgress
-	cells            *cellsService.Cells
-	npc              *npcs.NPCs
-	actions          *actions.Actions
-	inventories      *inventories.Inventories
-	effects          *effects.Effects
-	worlds           *worldsService.Worlds
-	board            *board.Board
-	playersLocker    *locker.Locker[string]
-	playerFactory    *player.Factory
-	playerActions    *player_actions.PlayerActions
+	pb                *pocketbase.PocketBase
+	eventsSubscriber  *scope.EventsSubscriber
+	settings          *settings.Settings
+	players           *players.Players
+	playerProgress    *player_progress.PlayerProgress
+	cells             *cellsService.Cells
+	npc               *npcs.NPCs
+	actions           *actions.Actions
+	inventories       *inventories.Inventories
+	inventoriesNotify *inventories.Notify
+	effects           *effects.Effects
+	worlds            *worldsService.Worlds
+	board             *board.Board
+	playersLocker     *locker.Locker[string]
+	playerFactory     *player.Factory
+	playerActions     *player_actions.PlayerActions
 
 	onKillParserEvent *event.Hook[*onKillParserEvent]
 }
@@ -172,12 +173,17 @@ func (g *Game) AddItemByID(ctx context.Context, pb core.App, playerId, itemId st
 	}
 
 	return pbtransaction.RunInTransaction(ctx, pb, func(ctx context.Context, txApp core.App) error {
-		_, err = g.inventories.AddItemByID(ctx, actor, itemId, source)
+		inventoryItem, err := g.inventories.AddItemByID(ctx, actor, itemId, source)
 		if err != nil {
 			return err
 		}
 
 		err = g.players.Save(ctx, player)
+		if err != nil {
+			return err
+		}
+
+		err = g.inventoriesNotify.ItemReceivedNotify(ctx, inventoryItem.Item(), playerId)
 		if err != nil {
 			return err
 		}

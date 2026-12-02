@@ -111,6 +111,7 @@ type Registry struct {
 	playersRepo             *playersRepo.Repository
 	playerStatsRepo         *playerStatsRepo.Repository
 	inventoriesRepo         *inventoriesRepo.Repository
+	inventoriesNotifyRepo   *inventoriesRepo.Notify
 	effectsRepo             *effectsRepo.Repository
 	activitiesRepo          *activitiesRepo.Repository
 	activityFiltersRepo     *activityFiltersRepo.Repository
@@ -163,6 +164,7 @@ type Registry struct {
 	playerStats          *player_stats.PlayerStats
 	effects              *effects.Effects
 	inventories          *inventories.Inventories
+	inventoriesNotify    *inventories.Notify
 	activities           *activities.Activities
 	activityFilters      *activity_filters.ActivityFilters
 	items                *itemsService.Items
@@ -295,6 +297,13 @@ func (r *Registry) InventoriesRepo() *inventoriesRepo.Repository {
 		r.inventoriesRepo = inventoriesRepo.NewRepository(r.pb)
 	}
 	return r.inventoriesRepo
+}
+
+func (r *Registry) InventoriesNotifyRepo() *inventoriesRepo.Notify {
+	if r.inventoriesNotifyRepo == nil {
+		r.inventoriesNotifyRepo = inventoriesRepo.NewRepositoryNotify(r.pb)
+	}
+	return r.inventoriesNotifyRepo
 }
 
 func (r *Registry) EffectsRepo() *effectsRepo.Repository {
@@ -669,6 +678,13 @@ func (r *Registry) Inventories() *inventories.Inventories {
 		)
 	}
 	return r.inventories
+}
+
+func (r *Registry) InventoriesNotify() *inventories.Notify {
+	if r.inventoriesNotify == nil {
+		r.inventoriesNotify = inventories.NewInventoriesNotify(r.InventoriesNotifyRepo())
+	}
+	return r.inventoriesNotify
 }
 
 func (r *Registry) Activities() *activities.Activities {

@@ -36,6 +36,7 @@ func (g *Game) init(ctx context.Context, pb core.App) (*Registry, error) {
 	g.npc = registry.NPCs()
 	g.actions = registry.Actions()
 	g.inventories = registry.Inventories()
+	g.inventoriesNotify = registry.InventoriesNotify()
 	g.effects = registry.Effects()
 	g.worlds = registry.Worlds()
 	g.board = registry.Board()
