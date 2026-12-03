@@ -287,7 +287,6 @@ type OnBeforeNextStepEvent struct {
 }
 type OnAfterActionEvent struct {
 	event.Event
-	ActionType model.ActionType
 }
 type OnAfterApplyMovementEvent struct {
 	event.Event

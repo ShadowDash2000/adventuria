@@ -99,6 +99,22 @@ func (g *Game) initScope(ctx context.Context, player *model.Player) (*player.Act
 	return actor, nil
 }
 
+func (g *Game) runPlayerAction(ctx context.Context, pb core.App, actor *player.Actor, fn func(context.Context) error) error {
+	return pbtransaction.RunInTransaction(ctx, pb, func(ctx context.Context, _ core.App) error {
+		err := fn(ctx)
+		if err != nil {
+			return err
+		}
+
+		err = actor.Events().OnAfterAction().Trigger(ctx, &events.OnAfterActionEvent{})
+		if err != nil {
+			return err
+		}
+
+		return g.players.Save(ctx, actor.Player())
+	})
+}
+
 func (g *Game) DoAction(
 	ctx context.Context,
 	pb core.App,
@@ -131,13 +147,8 @@ func (g *Game) DoAction(
 	}
 
 	var res any
-	err = pbtransaction.RunInTransaction(ctx, pb, func(ctx context.Context, txApp core.App) error {
+	err = g.runPlayerAction(ctx, pb, actor, func(ctx context.Context) error {
 		res, err = g.actions.Do(ctx, actor, req, actionType)
-		if err != nil {
-			return err
-		}
-
-		err = g.players.Save(ctx, player)
 		if err != nil {
 			return err
 		}
@@ -169,13 +180,8 @@ func (g *Game) AddItemByID(ctx context.Context, pb core.App, playerId, itemId st
 		return err
 	}
 
-	return pbtransaction.RunInTransaction(ctx, pb, func(ctx context.Context, txApp core.App) error {
+	return g.runPlayerAction(ctx, pb, actor, func(ctx context.Context) error {
 		inventoryItem, err := g.inventories.AddItemByID(ctx, actor, itemId, source)
-		if err != nil {
-			return err
-		}
-
-		err = g.players.Save(ctx, player)
 		if err != nil {
 			return err
 		}
@@ -224,21 +230,8 @@ func (g *Game) UseItem(
 		return errors.New("can't use item")
 	}
 
-	return pbtransaction.RunInTransaction(ctx, pb, func(ctx context.Context, txApp core.App) error {
-		err = g.inventories.UseItem(ctx, actor, itemId)
-		if err != nil {
-			return err
-		}
-
-		err = actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
-			InvItemId: itemId,
-			Data:      data,
-		})
-		if err != nil {
-			return err
-		}
-
-		err = g.players.Save(ctx, player)
+	return g.runPlayerAction(ctx, pb, actor, func(ctx context.Context) error {
+		err = g.inventories.UseItem(ctx, actor, itemId, data)
 		if err != nil {
 			return err
 		}
@@ -277,13 +270,8 @@ func (g *Game) DropItem(ctx context.Context, pb core.App, playerId, itemId strin
 		return errors.New("can't drop item")
 	}
 
-	return pbtransaction.RunInTransaction(ctx, pb, func(ctx context.Context, txApp core.App) error {
+	return g.runPlayerAction(ctx, pb, actor, func(ctx context.Context) error {
 		err = g.inventories.DropItem(ctx, actor.Events(), actor.Player(), item)
-		if err != nil {
-			return err
-		}
-
-		err = g.players.Save(ctx, player)
 		if err != nil {
 			return err
 		}
@@ -313,13 +301,8 @@ func (g *Game) MoveToCellID(ctx context.Context, pb core.App, playerId, cellId s
 		return err
 	}
 
-	return pbtransaction.RunInTransaction(ctx, pb, func(ctx context.Context, txApp core.App) error {
+	return g.runPlayerAction(ctx, pb, actor, func(ctx context.Context) error {
 		_, err = g.board.MoveToCellId(ctx, actor, cellId)
-		if err != nil {
-			return err
-		}
-
-		err = g.players.Save(ctx, player)
 		if err != nil {
 			return err
 		}

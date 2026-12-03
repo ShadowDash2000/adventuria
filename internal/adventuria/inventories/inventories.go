@@ -323,7 +323,7 @@ func (i *Inventories) CanUseItem(ctx context.Context, actor *player.Actor, itemI
 	return true, nil
 }
 
-func (i *Inventories) UseItem(ctx context.Context, actor *player.Actor, itemId string) error {
+func (i *Inventories) UseItem(ctx context.Context, actor *player.Actor, itemId string, data map[string]any) error {
 	item, err := i.GetPlayerInventoryItemWithEffectsByID(ctx, actor.Player().ID(), itemId)
 	if err != nil {
 		return err
@@ -334,17 +334,20 @@ func (i *Inventories) UseItem(ctx context.Context, actor *player.Actor, itemId s
 		return err
 	}
 
-	err = i.effects.SubscribeInventoryEffects(ctx, actor, []*effects.InventoryItemWithEffects{item})
-	if err != nil {
-		return err
-	}
-
 	_, err = i.Save(ctx, item.Inventory())
 	if err != nil {
 		return err
 	}
 
-	return nil
+	err = i.effects.SubscribeInventoryEffects(ctx, actor, []*effects.InventoryItemWithEffects{item})
+	if err != nil {
+		return err
+	}
+
+	return actor.Events().OnAfterItemUse(itemId).Trigger(ctx, &events.OnAfterItemUseEvent{
+		InvItemId: itemId,
+		Data:      data,
+	})
 }
 
 func (i *Inventories) CanDropItem(ctx context.Context, playerId string, itemId string) (bool, error) {

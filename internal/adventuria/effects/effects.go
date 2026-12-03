@@ -3,8 +3,10 @@ package effects
 import (
 	"adventuria/internal/adventuria/board/actors/player"
 	"adventuria/internal/adventuria/board/actors/player/events"
+	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
 	"context"
+	"errors"
 	"log/slog"
 )
 
@@ -15,6 +17,7 @@ type repository interface {
 }
 
 type inventories interface {
+	Update(ctx context.Context, inventory *model.Inventory) (*model.Inventory, error)
 	DeleteByID(ctx context.Context, id string) error
 }
 
@@ -83,7 +86,7 @@ func (e *Effects) SubscribeInventoryEffects(ctx context.Context, actor *player.A
 				},
 				func(ctx context.Context) {
 					actor.Events().Unsubscribe(unsubKey)
-					e.effectCallback(ctx, actor, item, effect)
+					e.effectCallback(actor, item, effect)
 				},
 			)
 			if err != nil {
@@ -94,28 +97,44 @@ func (e *Effects) SubscribeInventoryEffects(ctx context.Context, actor *player.A
 		}
 	}
 
+	actor.Events().OnAfterAction().BindFuncOnce(func(ctx context.Context, event *events.OnAfterActionEvent) error {
+		for _, item := range items {
+			if !item.effectsChanged {
+				continue
+			}
+
+			if item.AllEffectsApplied() {
+				err := e.inventories.DeleteByID(ctx, item.Inventory().ID())
+				if err != nil && !errors.Is(err, errs.ErrInventoryNotFound) {
+					return err
+				}
+			} else {
+				_, err := e.inventories.Update(ctx, item.Inventory())
+				if err != nil && !errors.Is(err, errs.ErrInventoryNotFound) {
+					return err
+				}
+			}
+		}
+
+		return event.Next()
+	})
+
 	return nil
 }
 
-func (e *Effects) effectCallback(ctx context.Context, actor *player.Actor, item *InventoryItemWithEffects, effect Effect) {
-	item.Inventory().AddAppliedEffects(effect.Data().ID())
+func (e *Effects) effectCallback(actor *player.Actor, item *InventoryItemWithEffects, effect Effect) {
+	item.ApplyEffect(effect)
 
-	if item.Inventory().AppliedEffectsCount() < item.Item().EffectsCount() {
+	if !item.AllEffectsApplied() {
 		return
 	}
 
-	actionState := actor.Player().LastAction().State()
-	actionState.UsedItems = append(actionState.UsedItems, model.ActionUsedItemState{
+	actor.Player().LastAction().State().UsedItems.Add(model.ActionUsedItemState{
 		Id: item.Item().ID(),
 	})
 
 	for _, effectId := range item.Item().Effects() {
 		actor.Events().Unsubscribe(item.Inventory().ID() + ":" + effectId)
-	}
-
-	err := e.inventories.DeleteByID(ctx, item.Inventory().ID())
-	if err != nil {
-		e.logger.Error("Failed to delete inventory item", "error", err, "item", item)
 	}
 }
 
