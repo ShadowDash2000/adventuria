@@ -71,7 +71,7 @@ func TestPointsMultiplier_Subscribe(t *testing.T) {
 				}),
 			),
 			payload: Payload{
-				MultiplierPercent: 2,
+				MultiplierPercent: 200,
 			},
 		}
 
