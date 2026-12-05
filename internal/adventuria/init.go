@@ -116,6 +116,11 @@ func (g *Game) init(ctx context.Context, pb core.App) (*Registry, error) {
 
 	// background tasks
 	registry.Outboxes().Start(ctx)
+	pb.OnBootstrapClear().BindFunc(func(e *core.BootstrapEvent) error {
+		registry.Outboxes().Stop()
+		return e.Next()
+	})
+
 	err = registry.StreamTracker().Start(ctx)
 	if err != nil {
 		return nil, err

@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"sync"
 	"time"
 )
 
@@ -19,17 +20,22 @@ type repository interface {
 type Outboxes struct {
 	logger     *slog.Logger
 	repository repository
+
+	stop     chan struct{}
+	stopOnce sync.Once
+	wg       sync.WaitGroup
 }
 
 func NewOutboxes(logger *slog.Logger, repository repository) *Outboxes {
 	return &Outboxes{
 		logger:     logger,
 		repository: repository,
+		stop:       make(chan struct{}),
 	}
 }
 
 func (o *Outboxes) Start(ctx context.Context) {
-	go func() {
+	o.wg.Go(func() {
 		ticker := time.NewTicker(5 * time.Second)
 		defer ticker.Stop()
 
@@ -37,11 +43,21 @@ func (o *Outboxes) Start(ctx context.Context) {
 			select {
 			case <-ctx.Done():
 				return
+			case <-o.stop:
+				return
 			case <-ticker.C:
 				o.processAllPending(ctx)
 			}
 		}
-	}()
+	})
+}
+
+func (o *Outboxes) Stop() {
+	o.stopOnce.Do(func() {
+		close(o.stop)
+	})
+
+	o.wg.Wait()
 }
 
 func (o *Outboxes) processAllPending(ctx context.Context) {
