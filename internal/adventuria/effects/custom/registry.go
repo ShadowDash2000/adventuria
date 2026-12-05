@@ -15,6 +15,7 @@ import (
 	"adventuria/internal/adventuria/effects/custom/change_game_price_filter"
 	"adventuria/internal/adventuria/effects/custom/choose_activity"
 	"adventuria/internal/adventuria/effects/custom/coins_for_all"
+	"adventuria/internal/adventuria/effects/custom/create_default_shop"
 	"adventuria/internal/adventuria/effects/custom/debuff_block"
 	"adventuria/internal/adventuria/effects/custom/drop_block"
 	"adventuria/internal/adventuria/effects/custom/drop_inventory"
@@ -44,6 +45,7 @@ import (
 	"adventuria/internal/adventuria/inventories"
 	itemsService "adventuria/internal/adventuria/items/service"
 	"adventuria/internal/adventuria/outboxes"
+	"adventuria/internal/adventuria/player_actions"
 	"adventuria/internal/adventuria/player_events"
 	"adventuria/internal/adventuria/player_progress"
 )
@@ -60,6 +62,7 @@ func RegisterEffects(
 	outboxes *outboxes.Outboxes,
 	board *board.Board,
 	playerEvents *player_events.PlayerEvents,
+	playerActions *player_actions.PlayerActions,
 ) {
 	effects.Register(
 		add_game_genre.NewDef(actions, genres, activities),
@@ -91,6 +94,7 @@ func RegisterEffects(
 		teleport_to_random_cell.NewDef(actions, cells, board),
 		teleport_to_closest_cell_by_type.NewDef(actions, board),
 		reset_drops_counter.NewDef(),
+		create_default_shop.NewDef(items, playerActions),
 	)
 }
 

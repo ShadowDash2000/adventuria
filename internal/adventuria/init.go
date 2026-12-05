@@ -71,6 +71,7 @@ func (g *Game) init(ctx context.Context, pb core.App) (*Registry, error) {
 		registry.Outboxes(),
 		registry.Board(),
 		registry.PlayerEvents(),
+		registry.PlayerActions(),
 	)
 
 	customEffects.RegisterPersistentEffects(
