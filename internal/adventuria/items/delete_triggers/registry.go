@@ -14,6 +14,7 @@ var registry = &Registry{triggers: map[model.ItemDeleteTrigger]DeleteTrigger{
 	"game_done":     &GameDone{},
 	"item_use":      &ItemUse{},
 	"item_add":      &ItemAdd{},
+	"movement":      &Movement{},
 }}
 
 type Registry struct {
