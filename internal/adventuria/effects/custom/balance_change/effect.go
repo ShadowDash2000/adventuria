@@ -50,15 +50,8 @@ func (b *BalanceChange) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
-			if e.Item.Inventory().ID() != effectCtx.InvItemID {
-				return e.Next()
-			}
-
-			err := actor.Player().Progress().BalanceChange(*b.payload.Amount)
-			if err != nil {
-				return err
-			}
+		actor.Events().OnAfterItemAdd(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
+			actor.Player().Progress().BalanceChange(*b.payload.Amount)
 
 			callback(ctx)
 

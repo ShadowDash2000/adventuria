@@ -64,10 +64,7 @@ func (r *RefillEnergyPartial) Do(ctx context.Context, actor *player.Actor, _ act
 		return nil, errs.ErrNotEnoughMoney
 	}
 
-	err = actor.Player().Progress().BalanceChange(-refillResult.Price())
-	if err != nil {
-		return nil, err
-	}
+	actor.Player().Progress().BalanceChange(-refillResult.Price())
 
 	changedAmount, err := actor.Player().Progress().EnergyChange(refillResult.Amount())
 	if err != nil {

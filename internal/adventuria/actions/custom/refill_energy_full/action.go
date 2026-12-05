@@ -65,10 +65,7 @@ func (r *RefillEnergyFull) Do(ctx context.Context, actor *player.Actor, _ action
 		return nil, errs.ErrNotEnoughMoney
 	}
 
-	err = progress.BalanceChange(-refillResult.Price())
-	if err != nil {
-		return nil, err
-	}
+	progress.BalanceChange(-refillResult.Price())
 
 	changedAmount, err := progress.EnergyChange(progress.MaxEnergyLimit())
 	if err != nil {

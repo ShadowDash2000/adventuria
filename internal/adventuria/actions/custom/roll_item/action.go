@@ -90,10 +90,7 @@ func (r *RollItem) Do(ctx context.Context, actor *player.Actor, _ actions.Reques
 		return nil, err
 	}
 
-	err = actor.Player().Progress().ItemWheelsCountChange(-1)
-	if err != nil {
-		return nil, err
-	}
+	actor.Player().Progress().ItemWheelsCountChange(-1)
 
 	err = actor.Events().OnAfterItemRoll().Trigger(ctx, &events.OnAfterItemRollEvent{
 		ItemId: res.WinnerId,

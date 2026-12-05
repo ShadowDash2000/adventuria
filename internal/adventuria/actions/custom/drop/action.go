@@ -6,6 +6,7 @@ import (
 	"adventuria/internal/adventuria/board/actors/player"
 	"adventuria/internal/adventuria/board/actors/player/events"
 	"adventuria/internal/adventuria/cells"
+	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_events/custom/energy_changed"
 	"adventuria/internal/adventuria/reviews"
@@ -19,6 +20,7 @@ type dropResultCalculator interface {
 
 type actionsService interface {
 	CanDo(ctx context.Context, actor *player.Actor, t model.ActionType) bool
+	Save(ctx context.Context, action *model.ActionInfo) (*model.ActionInfo, error)
 }
 
 type reviewsService interface {
@@ -132,20 +134,50 @@ func (d *Drop) Do(ctx context.Context, actor *player.Actor, actionReq actions.Re
 	}
 
 	progress := actor.Player().Progress()
-	progress.SetCanMove(true)
 
-	if !dropResult.IsSafe() {
-		err = progress.DropsInARowChange(1)
+	if progress.IsInJail() {
+		progress.DropsInARowChange(1)
+
+		activityFilter := actor.Player().LastAction().State().ActivityFilter
+		if activityFilter == nil {
+			return nil, errs.ErrNoActiveActivityFilter
+		}
+
+		newAction, err := model.NewAction(model.ActionCreate{
+			Player: actor.Player().ID(),
+			Cell:   lastAction.Cell(),
+			Status: model.ActionStatusNeedToGenerateWheel,
+		})
 		if err != nil {
 			return nil, err
 		}
 
-		if progress.DropsInARow() >= settings.DropsToJail() {
-			progress.SetIsInJail(true)
+		newActionState := lastAction.State().Clone()
+		newActionState.UsedItems = nil
+		newActionState.Activities = nil
 
-			_, err = d.board.MoveToClosestCellType(ctx, actor, cells.CellTypeJail)
-			if err != nil {
-				return nil, err
+		newAction.SetState(newActionState)
+		newAction.SetRootAction(lastAction.ActionChainID())
+
+		newAction, err = d.actions.Save(ctx, newAction)
+		if err != nil {
+			return nil, err
+		}
+
+		actor.Player().SetLastAction(newAction)
+	} else {
+		progress.SetCanMove(true)
+
+		if !dropResult.IsSafe() {
+			progress.DropsInARowChange(1)
+
+			if progress.DropsInARow() >= settings.DropsToJail() {
+				progress.SetIsInJail(true)
+
+				_, err = d.board.MoveToClosestCellType(ctx, actor, cells.CellTypeJail)
+				if err != nil {
+					return nil, err
+				}
 			}
 		}
 	}

@@ -20,22 +20,17 @@ type actionsService interface {
 	Save(ctx context.Context, action *model.ActionInfo) (*model.ActionInfo, error)
 }
 
-type activities interface {
-	GetRandomIDsByFilter(ctx context.Context, filter model.ActivityFilter) ([]string, error)
-}
-
 var _ actions.Action = (*Reroll)(nil)
 
 const Type model.ActionType = "reroll"
 
 type Reroll struct {
 	actions.ActionBase
-	reviews    reviewsService
-	actions    actionsService
-	activities activities
+	reviews reviewsService
+	actions actionsService
 }
 
-func NewDef(reviews reviewsService, actionsService actionsService, activities activities) actions.ActionDef {
+func NewDef(reviews reviewsService, actionsService actionsService) actions.ActionDef {
 	return actions.NewAction(
 		Type,
 		func() actions.Action {
@@ -43,7 +38,6 @@ func NewDef(reviews reviewsService, actionsService actionsService, activities ac
 				ActionBase: actions.NewActionBase(Type),
 				reviews:    reviews,
 				actions:    actionsService,
-				activities: activities,
 			}
 		},
 	)
@@ -109,7 +103,7 @@ func (r *Reroll) Do(ctx context.Context, actor *player.Actor, actionReq actions.
 	newAction, err := model.NewAction(model.ActionCreate{
 		Player: actor.Player().ID(),
 		Cell:   lastAction.Cell(),
-		Status: model.ActionStatusNeedToRollWheel,
+		Status: model.ActionStatusNeedToGenerateWheel,
 	})
 	if err != nil {
 		return nil, err
@@ -122,18 +116,11 @@ func (r *Reroll) Do(ctx context.Context, actor *player.Actor, actionReq actions.
 
 	actor.Player().SetLastAction(newAction)
 
-	ids, err := r.activities.GetRandomIDsByFilter(ctx, activityFilter.Clone())
-	if err != nil {
-		return nil, err
-	}
-
 	newActionState := lastAction.State().Clone()
 	newActionState.UsedItems = nil
-	newActionState.Activities = &model.ActionActivitiesState{
-		Ids: ids,
-	}
-	newAction.SetState(newActionState)
+	newActionState.Activities = nil
 
+	newAction.SetState(newActionState)
 	newAction.SetRootAction(lastAction.ActionChainID())
 
 	return nil, actor.Events().OnAfterReroll().Trigger(ctx, &events.OnAfterRerollEvent{})

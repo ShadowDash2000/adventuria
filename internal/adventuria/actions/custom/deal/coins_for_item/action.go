@@ -65,10 +65,7 @@ func (c *CoinsForItem) Do(ctx context.Context, actor *player.Actor, _ actions.Re
 		return nil, err
 	}
 
-	err = actor.Player().Progress().BalanceChange(dealAction.Coins())
-	if err != nil {
-		return nil, err
-	}
+	actor.Player().Progress().BalanceChange(dealAction.Coins())
 
 	return nil, c.playerActions.DeleteByID(ctx, dealEntry.Data().ID())
 }

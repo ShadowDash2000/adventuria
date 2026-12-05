@@ -223,14 +223,8 @@ func (p *progressMigrator) createProgress(ctx context.Context, player player, se
 		return err
 	}
 
-	err = progress.PointsChange(player.Points)
-	if err != nil {
-		return err
-	}
-	err = progress.BalanceChange(player.Balance)
-	if err != nil {
-		return err
-	}
+	progress.PointsChange(player.Points)
+	progress.BalanceChange(player.Balance)
 
 	stats, err := model.NewPlayerStats(model.PlayerStatsCreate{
 		Player: playerId,

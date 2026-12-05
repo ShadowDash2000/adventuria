@@ -56,7 +56,7 @@ func RegisterActions(
 		complete_activity.NewDef(doneResultCalculator, dropResultCalculator),
 		done.NewDef(actionsService, cells, doneResultCalculator, reviews, progressNotify, playerEvents),
 		drop.NewDef(dropResultCalculator, actionsService, reviews, players, settings, board, playerEvents),
-		reroll.NewDef(reviews, actionsService, activities),
+		reroll.NewDef(reviews, actionsService),
 		buy.NewDef(items, itemsView, inventories, playerActions),
 		refresh_shop.NewActionRefreshShopDef(items, playerActions),
 		roll_dice.NewDef(actionsService, board),

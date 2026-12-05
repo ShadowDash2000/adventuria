@@ -359,10 +359,7 @@ func (i *Inventories) DropItem(ctx context.Context, events *events.Events, playe
 
 	i.effects.UnsubscribeActiveEffects(events, []*model.InventoryItem{item})
 
-	err = player.Progress().BalanceChange(item.DropPrice())
-	if err != nil {
-		return err
-	}
+	player.Progress().BalanceChange(item.DropPrice())
 
 	return nil
 }

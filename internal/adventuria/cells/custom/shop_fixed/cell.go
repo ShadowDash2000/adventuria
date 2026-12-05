@@ -58,11 +58,7 @@ func New(itemsService itemsService, playerActions playerActions, cell *model.Cel
 }
 
 func (c *CellShopFixed) OnPlayerReached(ctx context.Context, actor *player.Actor, _ *cells.ReachedContext) error {
-	err := actor.Player().Progress().ItemWheelsCountChange(1)
-	if err != nil {
-		return err
-	}
-
+	actor.Player().Progress().ItemWheelsCountChange(1)
 	actor.Player().Progress().SetCanMove(true)
 
 	shopAction, err := shop.New(shop.Payload{

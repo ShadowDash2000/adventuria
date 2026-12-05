@@ -45,11 +45,7 @@ func (d *DropInventory) Subscribe(
 	callback effects.Callback,
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
-		actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
-			if e.Item.Inventory().ID() != effectCtx.InvItemID {
-				return e.Next()
-			}
-
+		actor.Events().OnAfterItemAdd(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
 			err := d.inventories.DropAllItemsByPlayerID(ctx, actor.Events(), actor.Player().ID())
 			if err != nil {
 				return err

@@ -70,10 +70,7 @@ func (c *CoinsForAll) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnAfterItemUse(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemUseEvent) error {
-			err := actor.Player().Progress().BalanceChange(c.payload.CoinsForPlayer)
-			if err != nil {
-				return err
-			}
+			actor.Player().Progress().BalanceChange(c.payload.CoinsForPlayer)
 
 			c.notify.BalanceChangeNotify(ctx, actor.Player().Progress().ID(), c.payload.CoinsForPlayer)
 

@@ -118,28 +118,16 @@ func (p *PlayerProgress) Points() int {
 	return p.data.Points
 }
 
-func (p *PlayerProgress) PointsChange(amount int) error {
-	if amount == 0 {
-		return nil
-	}
-
+func (p *PlayerProgress) PointsChange(amount int) {
 	p.data.Points += amount
-
-	return nil
 }
 
 func (p *PlayerProgress) Balance() int {
 	return p.data.Balance
 }
 
-func (p *PlayerProgress) BalanceChange(amount int) error {
-	if amount == 0 {
-		return nil
-	}
-
+func (p *PlayerProgress) BalanceChange(amount int) {
 	p.data.Balance += amount
-
-	return nil
 }
 
 func (p *PlayerProgress) Energy() int {
@@ -180,16 +168,6 @@ func (p *PlayerProgress) CellsPassed() int {
 	return p.data.CellsPassed
 }
 
-func (p *PlayerProgress) CellsPassedChange(amount int) error {
-	if amount == 0 {
-		return nil
-	}
-
-	p.data.CellsPassed += amount
-
-	return nil
-}
-
 func (p *PlayerProgress) SetCellsPassed(count int) {
 	p.data.CellsPassed = count
 }
@@ -206,14 +184,8 @@ func (p *PlayerProgress) DropsInARow() int {
 	return p.data.DropsInARow
 }
 
-func (p *PlayerProgress) DropsInARowChange(amount int) error {
-	if amount == 0 {
-		return nil
-	}
-
+func (p *PlayerProgress) DropsInARowChange(amount int) {
 	p.data.DropsInARow += amount
-
-	return nil
 }
 
 func (p *PlayerProgress) SetDropsInARow(count int) {
@@ -224,14 +196,8 @@ func (p *PlayerProgress) ItemWheelsCount() int {
 	return p.data.ItemWheelsCount
 }
 
-func (p *PlayerProgress) ItemWheelsCountChange(amount int) error {
-	if amount == 0 {
-		return nil
-	}
-
+func (p *PlayerProgress) ItemWheelsCountChange(amount int) {
 	p.data.ItemWheelsCount += amount
-
-	return nil
 }
 
 func (p *PlayerProgress) MaxInventorySlots() int {

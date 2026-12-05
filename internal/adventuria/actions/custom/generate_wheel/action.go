@@ -39,6 +39,10 @@ func (g *GenerateWheel) CanDo(_ context.Context, actor *player.Actor) bool {
 		return false
 	}
 
+	if actor.Player().LastAction().Status() == model.ActionStatusNeedToGenerateWheel {
+		return true
+	}
+
 	return !actor.Player().Progress().CanMove() &&
 		!slices.Contains([]model.ActionStatus{
 			model.ActionStatusNeedToRollWheel,

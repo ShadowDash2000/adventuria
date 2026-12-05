@@ -132,10 +132,7 @@ func (p *PaidMovementInRadius) Subscribe(
 				return err
 			}
 
-			err = actor.Player().Progress().BalanceChange(-p.payload.Price)
-			if err != nil {
-				return err
-			}
+			actor.Player().Progress().BalanceChange(-p.payload.Price)
 
 			callback(ctx)
 

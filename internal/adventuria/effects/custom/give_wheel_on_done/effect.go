@@ -43,10 +43,7 @@ func (g *GiveWheelOnDone) Subscribe(_ context.Context, actor *player.Actor) ([]e
 				return e.Next()
 			}
 
-			err := actor.Player().Progress().ItemWheelsCountChange(1)
-			if err != nil {
-				return err
-			}
+			actor.Player().Progress().ItemWheelsCountChange(1)
 
 			g.notify.ItemWheelsChangeNotify(ctx, actor.Player().Progress().ID(), 1)
 

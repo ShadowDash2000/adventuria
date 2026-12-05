@@ -118,11 +118,7 @@ func (d *Done) Do(ctx context.Context, actor *player.Actor, actionReq actions.Re
 	progress.SetCanMove(true)
 	progress.SetDropsInARow(0)
 	progress.SetIsInJail(false)
-
-	err = progress.PointsChange(activityResult.Points())
-	if err != nil {
-		return nil, err
-	}
+	progress.PointsChange(activityResult.Points())
 
 	err = d.recordEnergyChange(ctx, actor.Player().ID(), progress, lastAction, -activityResult.EnergyConsume())
 	if err != nil {
@@ -181,10 +177,7 @@ func (d *Done) recordBalanceChange(
 	action *model.ActionInfo,
 	amount int,
 ) error {
-	err := progress.BalanceChange(amount)
-	if err != nil {
-		return err
-	}
+	progress.BalanceChange(amount)
 
 	d.notify.BalanceChangeNotify(ctx, progress.ID(), amount)
 

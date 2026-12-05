@@ -72,10 +72,7 @@ func (r *RefreshShop) Do(ctx context.Context, actor *player.Actor, _ actions.Req
 		return nil, errors.New("unknown shop type")
 	}
 
-	err := actor.Player().Progress().BalanceChange(-shopAction.RefreshPrice())
-	if err != nil {
-		return nil, err
-	}
+	actor.Player().Progress().BalanceChange(-shopAction.RefreshPrice())
 
 	return nil, r.playerActions.UpdatePayloadByID(ctx, shopEntry.Data().ID(), shopAction.Payload())
 }

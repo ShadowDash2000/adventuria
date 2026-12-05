@@ -101,10 +101,7 @@ func (b *Buy) Do(ctx context.Context, actor *player.Actor, actionReq actions.Req
 		return nil, err
 	}
 
-	err = actor.Player().Progress().BalanceChange(-buyResult.Price())
-	if err != nil {
-		return nil, err
-	}
+	actor.Player().Progress().BalanceChange(-buyResult.Price())
 
 	err = shopAction.RemoveItem(req.ItemId)
 	if err != nil {

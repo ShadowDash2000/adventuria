@@ -114,11 +114,7 @@ func (c *ChangeGamePriceFilter) Subscribe(
 
 				return e.Next()
 			}, effectCtx.Priority),
-			actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
-				if e.Item.Inventory().ID() != effectCtx.InvItemID {
-					return e.Next()
-				}
-
+			actor.Events().OnAfterItemAdd(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
 				if !c.CanUse(ctx, actor) {
 					return e.Next()
 				}

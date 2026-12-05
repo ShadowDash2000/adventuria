@@ -79,11 +79,7 @@ func (g *GoToJail) Subscribe(
 	switch g.payload.UseType {
 	case UseTypeAfterItemAdd:
 		return []event.Unsubscribe{
-			actor.Events().OnAfterItemAdd().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
-				if e.Item.Inventory().ID() != effectCtx.InvItemID {
-					return e.Next()
-				}
-
+			actor.Events().OnAfterItemAdd(effectCtx.InvItemID).BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterItemAddEvent) error {
 				err := g.tryToApplyEffect(ctx, actor)
 				if err != nil {
 					return err

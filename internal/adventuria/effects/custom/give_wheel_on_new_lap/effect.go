@@ -33,10 +33,7 @@ func NewDef(notify notify) effects.EffectPersistentDef {
 func (g *GiveWheelOnNewLap) Subscribe(_ context.Context, actor *player.Actor) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnNewLap().BindFunc(func(ctx context.Context, e *events.OnNewLapEvent) error {
-			err := actor.Player().Progress().ItemWheelsCountChange(e.Laps)
-			if err != nil {
-				return err
-			}
+			actor.Player().Progress().ItemWheelsCountChange(e.Laps)
 
 			g.notify.ItemWheelsChangeNotify(ctx, actor.Player().Progress().ID(), e.Laps)
 
