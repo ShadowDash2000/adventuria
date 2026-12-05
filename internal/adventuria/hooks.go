@@ -75,17 +75,34 @@ func (g *Game) bindHooks(ctxGlobal context.Context, pb core.App) {
 		initialApp := e.App
 
 		err := e.App.RunInTransaction(func(txApp core.App) error {
-			var records []*core.Record
+			var playerEventRecords []*core.Record
 			err := txApp.RecordQuery(schema.CollectionPlayerEvents).
 				Where(dbx.HashExp{
 					schema.PlayerEventsSchema.Action: e.Record.Id,
 				}).
-				All(&records)
+				All(&playerEventRecords)
 			if err != nil {
 				return err
 			}
 
-			for _, record := range records {
+			for _, record := range playerEventRecords {
+				err = txApp.Delete(record)
+				if err != nil {
+					return err
+				}
+			}
+
+			var playerActionRecords []*core.Record
+			err = txApp.RecordQuery(schema.CollectionPlayerActions).
+				Where(dbx.HashExp{
+					schema.PlayerActionsSchema.Action: e.Record.Id,
+				}).
+				All(&playerActionRecords)
+			if err != nil {
+				return err
+			}
+
+			for _, record := range playerActionRecords {
 				err = txApp.Delete(record)
 				if err != nil {
 					return err
