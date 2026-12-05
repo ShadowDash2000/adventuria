@@ -21,7 +21,7 @@ type repository interface {
 }
 
 type npcNotify interface {
-	NextShiftChangeNotify(ctx context.Context, id string, nextShiftChangeAt time.Time) error
+	NextShiftChangeNotify(ctx context.Context, id string, nextShiftChangeAt time.Time)
 }
 
 type behaviorsService interface {
@@ -207,7 +207,9 @@ func (n *NPCs) moveNPC(ctx context.Context, npc *NPC) error {
 		return err
 	}
 
-	return n.notify.NextShiftChangeNotify(ctx, npc.NPC().ID(), npc.NPC().NextShiftChangeAt())
+	n.notify.NextShiftChangeNotify(ctx, npc.NPC().ID(), npc.NPC().NextShiftChangeAt())
+
+	return nil
 }
 
 func (n *NPCs) waitForPlayersUnlock(ctx context.Context) error {

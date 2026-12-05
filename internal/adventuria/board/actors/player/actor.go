@@ -13,7 +13,7 @@ type actionsService interface {
 }
 
 type notifyService interface {
-	ActorMovedNotify(ctx context.Context, actorRef actors.ActorRef, moves []*model.MoveResult) error
+	ActorMovedNotify(ctx context.Context, actorRef actors.ActorRef, moves []*model.MoveResult)
 }
 
 var _ actors.Actor = (*Actor)(nil)
@@ -140,5 +140,7 @@ func (a *Actor) MovementFinished(ctx context.Context, moves []*model.MoveResult)
 		return err
 	}
 
-	return a.notify.ActorMovedNotify(ctx, a.Ref(), moves)
+	a.notify.ActorMovedNotify(ctx, a.Ref(), moves)
+
+	return nil
 }

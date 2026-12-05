@@ -15,7 +15,7 @@ var _ effects.EffectPersistent = (*GiveWheelOnDone)(nil)
 const Type model.EffectType = "give_wheel_on_done"
 
 type notify interface {
-	ItemWheelsChangeNotify(ctx context.Context, id string, amount int) error
+	ItemWheelsChangeNotify(ctx context.Context, id string, amount int)
 }
 
 type GiveWheelOnDone struct {
@@ -48,10 +48,7 @@ func (g *GiveWheelOnDone) Subscribe(_ context.Context, actor *player.Actor) ([]e
 				return err
 			}
 
-			err = g.notify.ItemWheelsChangeNotify(ctx, actor.Player().Progress().ID(), 1)
-			if err != nil {
-				return err
-			}
+			g.notify.ItemWheelsChangeNotify(ctx, actor.Player().Progress().ID(), 1)
 
 			return e.Next()
 		}),

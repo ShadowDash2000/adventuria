@@ -14,7 +14,7 @@ var _ effects.EffectPersistent = (*GiveWheelOnNewLap)(nil)
 const Type model.EffectType = "give_wheel_on_new_lap"
 
 type notify interface {
-	ItemWheelsChangeNotify(ctx context.Context, id string, amount int) error
+	ItemWheelsChangeNotify(ctx context.Context, id string, amount int)
 }
 
 type GiveWheelOnNewLap struct {
@@ -38,10 +38,7 @@ func (g *GiveWheelOnNewLap) Subscribe(_ context.Context, actor *player.Actor) ([
 				return err
 			}
 
-			err = g.notify.ItemWheelsChangeNotify(ctx, actor.Player().Progress().ID(), e.Laps)
-			if err != nil {
-				return err
-			}
+			g.notify.ItemWheelsChangeNotify(ctx, actor.Player().Progress().ID(), e.Laps)
 
 			return e.Next()
 		}),

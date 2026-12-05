@@ -13,6 +13,7 @@ import (
 	customOutboxes "adventuria/internal/adventuria/outboxes/custom"
 	customPlayerActions "adventuria/internal/adventuria/player_actions/custom"
 	customPlayerEvents "adventuria/internal/adventuria/player_events/custom"
+	progressRepo "adventuria/internal/adventuria/player_progress/repository"
 	customPlayerTasks "adventuria/internal/adventuria/player_tasks/custom"
 	"adventuria/internal/adventuria/stream_tracker"
 	"context"
@@ -31,12 +32,12 @@ func (g *Game) init(ctx context.Context, pb core.App) (*Registry, error) {
 	g.eventsSubscriber = registry.EventsSubscriber()
 	g.settings = registry.Settings()
 	g.players = registry.Players()
+	g.playerInfo = registry.PlayerInfo()
 	g.playerProgress = registry.PlayerProgress()
 	g.cells = registry.Cells()
 	g.npc = registry.NPCs()
 	g.actions = registry.Actions()
 	g.inventories = registry.Inventories()
-	g.inventoriesNotify = registry.InventoriesNotify()
 	g.effects = registry.Effects()
 	g.worlds = registry.Worlds()
 	g.board = registry.Board()
@@ -133,6 +134,12 @@ func (g *Game) init(ctx context.Context, pb core.App) (*Registry, error) {
 	action_events.BindHooks(pb)
 	activities.BindHooks(pb, registry.RelationRepo())
 	stream_tracker.BindHooks(pb, registry.StreamTracker())
+	progressRepo.BindHooks(
+		pb,
+		registry.SettingsRepo(),
+		registry.PlayerInfoRepo(),
+		registry.PlayerProgressNotifyRepo(),
+	)
 
 	// crons
 	g.registerCrons(ctx, pb, registry)

@@ -17,7 +17,7 @@ func NewRepositoryNotify(pb core.App) *Notify {
 	return &Notify{pb: pb}
 }
 
-func (n *Notify) NextShiftChangeNotify(ctx context.Context, id string, nextShiftChangeAt time.Time) error {
+func (n *Notify) NextShiftChangeNotify(ctx context.Context, id string, nextShiftChangeAt time.Time) {
 	pbtransaction.AfterCommit(ctx, n.pb, func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Minute)
 		defer cancel()
@@ -30,6 +30,4 @@ func (n *Notify) NextShiftChangeNotify(ctx context.Context, id string, nextShift
 			NextShiftChangeAt: nextShiftChangeAt,
 		})
 	})
-
-	return nil
 }

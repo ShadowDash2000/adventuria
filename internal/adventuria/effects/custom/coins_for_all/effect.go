@@ -15,7 +15,7 @@ type progress interface {
 }
 
 type notify interface {
-	BalanceChangeNotify(ctx context.Context, id string, amount int) error
+	BalanceChangeNotify(ctx context.Context, id string, amount int)
 }
 
 type outboxes interface {
@@ -75,10 +75,7 @@ func (c *CoinsForAll) Subscribe(
 				return err
 			}
 
-			err = c.notify.BalanceChangeNotify(ctx, actor.Player().Progress().ID(), c.payload.CoinsForPlayer)
-			if err != nil {
-				return err
-			}
+			c.notify.BalanceChangeNotify(ctx, actor.Player().Progress().ID(), c.payload.CoinsForPlayer)
 
 			progresses, err := c.progress.GetAllBySeasonID(ctx, actor.Player().Progress().Season())
 			if err != nil {

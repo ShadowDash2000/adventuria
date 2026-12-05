@@ -28,7 +28,7 @@ type reviewsService interface {
 }
 
 type notify interface {
-	BalanceChangeNotify(ctx context.Context, id string, amount int) error
+	BalanceChangeNotify(ctx context.Context, id string, amount int)
 }
 
 type playerEvents interface {
@@ -186,10 +186,7 @@ func (d *Done) recordBalanceChange(
 		return err
 	}
 
-	err = d.notify.BalanceChangeNotify(ctx, progress.ID(), amount)
-	if err != nil {
-		return err
-	}
+	d.notify.BalanceChangeNotify(ctx, progress.ID(), amount)
 
 	return nil
 }

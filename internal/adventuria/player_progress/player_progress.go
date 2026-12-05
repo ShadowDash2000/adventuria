@@ -21,8 +21,8 @@ type repository interface {
 }
 
 type notify interface {
-	BalanceChangeNotify(ctx context.Context, id string, amount int) error
-	EnergyChangeNotify(ctx context.Context, id string, amount int) error
+	BalanceChangeNotify(ctx context.Context, id string, amount int)
+	EnergyChangeNotify(ctx context.Context, id string, amount int)
 }
 
 type worlds interface {
@@ -118,7 +118,9 @@ func (p *PlayerProgress) ChangeBalance(ctx context.Context, id string, amount in
 		return err
 	}
 
-	return p.notify.BalanceChangeNotify(ctx, id, amount)
+	p.notify.BalanceChangeNotify(ctx, id, amount)
+
+	return nil
 }
 
 func (p *PlayerProgress) ChangeEnergy(ctx context.Context, id string, amount int) error {
@@ -127,7 +129,9 @@ func (p *PlayerProgress) ChangeEnergy(ctx context.Context, id string, amount int
 		return err
 	}
 
-	return p.notify.EnergyChangeNotify(ctx, id, amount)
+	p.notify.EnergyChangeNotify(ctx, id, amount)
+
+	return nil
 }
 
 func (p *PlayerProgress) ChangeEnergyOutbox(ctx context.Context, playerId, progressId string, amount int, source energy_changed.Source) (*model.OutboxInfo, error) {

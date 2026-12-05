@@ -21,7 +21,7 @@ func NewRepositoryNotify(pb core.App) *Notify {
 	return &Notify{pb: pb}
 }
 
-func (n *Notify) BalanceChangeNotify(ctx context.Context, id string, amount int) error {
+func (n *Notify) BalanceChangeNotify(ctx context.Context, id string, amount int) {
 	pbtransaction.AfterCommit(ctx, n.pb, func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Minute)
 		defer cancel()
@@ -32,11 +32,9 @@ func (n *Notify) BalanceChangeNotify(ctx context.Context, id string, amount int)
 			Amount: amount,
 		})
 	})
-
-	return nil
 }
 
-func (n *Notify) EnergyChangeNotify(ctx context.Context, id string, amount int) error {
+func (n *Notify) EnergyChangeNotify(ctx context.Context, id string, amount int) {
 	pbtransaction.AfterCommit(ctx, n.pb, func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Minute)
 		defer cancel()
@@ -47,11 +45,9 @@ func (n *Notify) EnergyChangeNotify(ctx context.Context, id string, amount int) 
 			Amount: amount,
 		})
 	})
-
-	return nil
 }
 
-func (n *Notify) ItemWheelsChangeNotify(ctx context.Context, id string, amount int) error {
+func (n *Notify) ItemWheelsChangeNotify(ctx context.Context, id string, amount int) {
 	pbtransaction.AfterCommit(ctx, n.pb, func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Minute)
 		defer cancel()
@@ -62,37 +58,27 @@ func (n *Notify) ItemWheelsChangeNotify(ctx context.Context, id string, amount i
 			Amount: amount,
 		})
 	})
-
-	return nil
 }
 
-type newActivePlayerNotification struct {
-	Id       string                  `json:"id"`
-	Name     string                  `json:"name"`
-	Avatar   string                  `json:"avatar"`
-	Progress newActivePlayerProgress `json:"progress"`
-}
-
-type newActivePlayerProgress struct {
-	Id string `json:"id"`
-}
-
-func (n *Notify) NewActivePlayerNotify(ctx context.Context, playerInfo *model.PlayerInfo, progress *model.PlayerProgress) error {
-	data := newActivePlayerNotification{
-		Id:     playerInfo.ID(),
-		Name:   playerInfo.Name(),
-		Avatar: pbhelper.BuildFilePath(schema.CollectionPlayers, playerInfo.ID(), playerInfo.Avatar()),
-		Progress: newActivePlayerProgress{
-			Id: progress.ID(),
-		},
-	}
-
+func (n *Notify) NewPlayerNotify(ctx context.Context, playerInfo *model.PlayerInfo, progress *model.PlayerProgress) {
 	pbtransaction.AfterCommit(ctx, n.pb, func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Minute)
 		defer cancel()
 
-		_ = pbrealtime.Notify(ctx, n.pb, "new_active_player", data)
+		_ = pbrealtime.Notify(ctx, n.pb, "new_player", struct {
+			Id           string `json:"id"`
+			Name         string `json:"name"`
+			Avatar       string `json:"avatar"`
+			Color        string `json:"color"`
+			CurrentWorld string `json:"current_world"`
+			CellsPassed  int    `json:"cells_passed"`
+		}{
+			Id:           playerInfo.ID(),
+			Name:         playerInfo.Name(),
+			Avatar:       pbhelper.BuildFilePath(schema.CollectionPlayers, playerInfo.ID(), playerInfo.Avatar()),
+			Color:        playerInfo.Color(),
+			CurrentWorld: progress.CurrentWorld(),
+			CellsPassed:  progress.CellsPassed(),
+		})
 	})
-
-	return nil
 }

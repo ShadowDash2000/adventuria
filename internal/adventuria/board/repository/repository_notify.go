@@ -27,7 +27,7 @@ type moveNotification struct {
 	PrevTotalSteps int            `json:"prev_total_steps"`
 }
 
-func (n *Notify) ActorMovedNotify(ctx context.Context, actorRef actors.ActorRef, moves []*model.MoveResult) error {
+func (n *Notify) ActorMovedNotify(ctx context.Context, actorRef actors.ActorRef, moves []*model.MoveResult) {
 	var data []moveNotification
 	for _, move := range moves {
 		data = append(data, moveNotification{
@@ -53,6 +53,4 @@ func (n *Notify) ActorMovedNotify(ctx context.Context, actorRef actors.ActorRef,
 			Moves:     data,
 		})
 	})
-
-	return nil
 }

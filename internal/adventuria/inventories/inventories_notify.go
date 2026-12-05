@@ -6,7 +6,7 @@ import (
 )
 
 type repositoryNotify interface {
-	ItemReceivedNotify(ctx context.Context, item *model.Item, playerId string) error
+	ItemReceivedNotify(ctx context.Context, item *model.Item, playerId string)
 }
 
 type Notify struct {
@@ -19,6 +19,6 @@ func NewInventoriesNotify(repository repositoryNotify) *Notify {
 	}
 }
 
-func (n *Notify) ItemReceivedNotify(ctx context.Context, item *model.Item, playerId string) error {
-	return n.repository.ItemReceivedNotify(ctx, item, playerId)
+func (n *Notify) ItemReceivedNotify(ctx context.Context, item *model.Item, playerId string) {
+	n.repository.ItemReceivedNotify(ctx, item, playerId)
 }

@@ -27,6 +27,10 @@ type repository interface {
 	GetAllDroppableUsingSlotByPlayerID(ctx context.Context, playerId string) ([]*model.InventoryItem, error)
 }
 
+type notifyService interface {
+	ItemReceivedNotify(ctx context.Context, item *model.Item, playerId string)
+}
+
 type effectsService interface {
 	CreateFromEffectInfos(infos []*model.EffectInfo) ([]effects.Effect, error)
 	GetAllByItemID(ctx context.Context, itemId string) ([]effects.Effect, error)
@@ -61,6 +65,7 @@ type eventsSubscriber interface {
 
 type Inventories struct {
 	repository       repository
+	notify           notifyService
 	effects          effectsService
 	items            items
 	players          players
@@ -72,6 +77,7 @@ type Inventories struct {
 
 func NewInventories(
 	repository repository,
+	notify notifyService,
 	effects effectsService,
 	items items,
 	players players,
@@ -82,6 +88,7 @@ func NewInventories(
 ) *Inventories {
 	return &Inventories{
 		repository:       repository,
+		notify:           notify,
 		effects:          effects,
 		items:            items,
 		players:          players,
@@ -199,24 +206,7 @@ func (i *Inventories) AddItem(
 		return nil, err
 	}
 
-	itemReceivedEvent, err := item_received.NewPlayerEvent(
-		model.PlayerEventCreate{
-			Player: actor.Player().ID(),
-			Season: actor.Player().Progress().Season(),
-			Action: actor.Player().LastAction().ID(),
-		},
-		item_received.Payload{
-			ItemId:   item.ID(),
-			ItemName: item.Name(),
-			ItemType: item.Type(),
-			Source:   source,
-		},
-	)
-	if err != nil {
-		return nil, err
-	}
-
-	_, err = i.playerEvents.Save(ctx, itemReceivedEvent)
+	_, err = item_received.RecordItemReceived(ctx, i.playerEvents, actor.Player(), item, source)
 	if err != nil {
 		return nil, err
 	}
@@ -235,6 +225,8 @@ func (i *Inventories) AddItem(
 	if err != nil {
 		return nil, err
 	}
+
+	i.notify.ItemReceivedNotify(ctx, inventoryItem.Item(), actor.Player().ID())
 
 	return inventoryItemWithEffects, nil
 }

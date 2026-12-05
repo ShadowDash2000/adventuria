@@ -13,6 +13,7 @@ import (
 	"adventuria/internal/adventuria/npcs"
 	"adventuria/internal/adventuria/player_actions"
 	"adventuria/internal/adventuria/player_events/custom/item_received"
+	"adventuria/internal/adventuria/player_info"
 	"adventuria/internal/adventuria/player_progress"
 	"adventuria/internal/adventuria/players"
 	"adventuria/internal/adventuria/scope"
@@ -30,22 +31,22 @@ import (
 )
 
 type Game struct {
-	pb                *pocketbase.PocketBase
-	eventsSubscriber  *scope.EventsSubscriber
-	settings          *settings.Settings
-	players           *players.Players
-	playerProgress    *player_progress.PlayerProgress
-	cells             *cellsService.Cells
-	npc               *npcs.NPCs
-	actions           *actions.Actions
-	inventories       *inventories.Inventories
-	inventoriesNotify *inventories.Notify
-	effects           *effects.Effects
-	worlds            *worldsService.Worlds
-	board             *board.Board
-	playersLocker     *locker.Locker[string]
-	playerFactory     *player.Factory
-	playerActions     *player_actions.PlayerActions
+	pb               *pocketbase.PocketBase
+	eventsSubscriber *scope.EventsSubscriber
+	settings         *settings.Settings
+	players          *players.Players
+	playerInfo       *player_info.PlayerInfo
+	playerProgress   *player_progress.PlayerProgress
+	cells            *cellsService.Cells
+	npc              *npcs.NPCs
+	actions          *actions.Actions
+	inventories      *inventories.Inventories
+	effects          *effects.Effects
+	worlds           *worldsService.Worlds
+	board            *board.Board
+	playersLocker    *locker.Locker[string]
+	playerFactory    *player.Factory
+	playerActions    *player_actions.PlayerActions
 
 	onKillParserEvent *event.Hook[*onKillParserEvent]
 }
@@ -181,12 +182,7 @@ func (g *Game) AddItemByID(ctx context.Context, pb core.App, playerId, itemId st
 	}
 
 	return g.runPlayerAction(ctx, pb, actor, func(ctx context.Context) error {
-		inventoryItem, err := g.inventories.AddItemByID(ctx, actor, itemId, source)
-		if err != nil {
-			return err
-		}
-
-		err = g.inventoriesNotify.ItemReceivedNotify(ctx, inventoryItem.Item(), playerId)
+		_, err := g.inventories.AddItemByID(ctx, actor, itemId, source)
 		if err != nil {
 			return err
 		}

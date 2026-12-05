@@ -19,7 +19,7 @@ func NewRepositoryNotify(pb core.App) *Notify {
 	return &Notify{pb: pb}
 }
 
-func (n *Notify) ItemReceivedNotify(ctx context.Context, item *model.Item, playerId string) error {
+func (n *Notify) ItemReceivedNotify(ctx context.Context, item *model.Item, playerId string) {
 	pbtransaction.AfterCommit(ctx, n.pb, func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Minute)
 		defer cancel()
@@ -32,6 +32,4 @@ func (n *Notify) ItemReceivedNotify(ctx context.Context, item *model.Item, playe
 			Type: item.Type(),
 		})
 	})
-
-	return nil
 }

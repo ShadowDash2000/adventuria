@@ -7,7 +7,7 @@ import (
 )
 
 type repositoryNotify interface {
-	ActorMovedNotify(ctx context.Context, actorRef actors.ActorRef, moves []*model.MoveResult) error
+	ActorMovedNotify(ctx context.Context, actorRef actors.ActorRef, moves []*model.MoveResult)
 }
 
 type Notify struct {
@@ -20,6 +20,6 @@ func NewBoardNotify(repository repositoryNotify) *Notify {
 	}
 }
 
-func (n *Notify) ActorMovedNotify(ctx context.Context, actorRef actors.ActorRef, moves []*model.MoveResult) error {
-	return n.repository.ActorMovedNotify(ctx, actorRef, moves)
+func (n *Notify) ActorMovedNotify(ctx context.Context, actorRef actors.ActorRef, moves []*model.MoveResult) {
+	n.repository.ActorMovedNotify(ctx, actorRef, moves)
 }

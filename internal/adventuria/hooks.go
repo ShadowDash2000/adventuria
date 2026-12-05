@@ -189,20 +189,4 @@ func (g *Game) bindHooks(ctxGlobal context.Context, pb core.App) {
 
 		return e.Next()
 	})
-
-	pb.OnRecordAfterCreateSuccess(schema.CollectionPlayersProgress).BindFunc(func(e *core.RecordEvent) error {
-		currentSeason, err := g.settings.CurrentSeason(e.App.Context())
-		if err != nil {
-			return err
-		}
-
-		if e.Record.GetString(schema.PlayerProgressSchema.Season) == currentSeason {
-			err = pbrealtime.Notify(ctxGlobal, e.App, "new_player", nil)
-			if err != nil {
-				e.App.Logger().Error("Failed to notify new player", "error", err)
-			}
-		}
-
-		return e.Next()
-	})
 }

@@ -6,7 +6,7 @@ import (
 )
 
 type notifyRepo interface {
-	NextShiftChangeNotify(ctx context.Context, id string, nextShiftChangeAt time.Time) error
+	NextShiftChangeNotify(ctx context.Context, id string, nextShiftChangeAt time.Time)
 }
 
 type Notify struct {
@@ -19,6 +19,6 @@ func NewNPCsNotify(n notifyRepo) *Notify {
 	}
 }
 
-func (n *Notify) NextShiftChangeNotify(ctx context.Context, id string, nextShiftChangeAt time.Time) error {
-	return n.notify.NextShiftChangeNotify(ctx, id, nextShiftChangeAt)
+func (n *Notify) NextShiftChangeNotify(ctx context.Context, id string, nextShiftChangeAt time.Time) {
+	n.notify.NextShiftChangeNotify(ctx, id, nextShiftChangeAt)
 }

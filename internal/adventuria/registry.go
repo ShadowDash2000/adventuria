@@ -668,6 +668,7 @@ func (r *Registry) Inventories() *inventories.Inventories {
 	if r.inventories == nil {
 		r.inventories = inventories.NewInventories(
 			r.InventoriesRepo(),
+			r.InventoriesNotify(),
 			r.Effects(),
 			r.ItemsRepo(),
 			r.Players(),
