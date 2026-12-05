@@ -15,6 +15,7 @@ func RecordToItem(record *core.Record) *model.Item {
 		Slug:              record.GetString(schema.ItemSchema.Slug),
 		Icon:              record.GetString(schema.ItemSchema.Icon),
 		Effects:           record.GetStringSlice(schema.ItemSchema.Effects),
+		DeleteTriggers:    sliceToDeleteTriggers(record.GetStringSlice(schema.ItemSchema.DeleteTriggers)),
 		IsUsingSlot:       record.GetBool(schema.ItemSchema.IsUsingSlot),
 		IsActiveByDefault: record.GetBool(schema.ItemSchema.IsActiveByDefault),
 		CanDrop:           record.GetBool(schema.ItemSchema.CanDrop),
@@ -23,6 +24,18 @@ func RecordToItem(record *core.Record) *model.Item {
 		Type:              model.ItemType(record.GetString(schema.ItemSchema.Type)),
 		Price:             record.GetInt(schema.ItemSchema.Price),
 	})
+}
+
+func sliceToDeleteTriggers(s []string) []model.ItemDeleteTrigger {
+	if len(s) == 0 {
+		return nil
+	}
+
+	res := make([]model.ItemDeleteTrigger, len(s))
+	for i, trigger := range s {
+		res[i] = model.ItemDeleteTrigger(trigger)
+	}
+	return res
 }
 
 func RecordsToItems(records []*core.Record) []*model.Item {

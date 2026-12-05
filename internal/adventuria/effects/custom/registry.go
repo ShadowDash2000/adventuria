@@ -27,7 +27,6 @@ import (
 	"adventuria/internal/adventuria/effects/custom/jail_escape"
 	"adventuria/internal/adventuria/effects/custom/no_coins_for_done"
 	"adventuria/internal/adventuria/effects/custom/no_time_limit"
-	"adventuria/internal/adventuria/effects/custom/nothing"
 	"adventuria/internal/adventuria/effects/custom/paid_movement_in_radius"
 	"adventuria/internal/adventuria/effects/custom/points_change"
 	"adventuria/internal/adventuria/effects/custom/replace_dice_roll"
@@ -80,7 +79,6 @@ func RegisterEffects(
 		jail_escape.NewDef(),
 		no_coins_for_done.NewDef(),
 		no_time_limit.NewDef(actions, activities),
-		nothing.NewDef(cells),
 		paid_movement_in_radius.NewDef(actions, cells, board),
 		points_change.NewDef(),
 		replace_dice_roll.NewDef(),

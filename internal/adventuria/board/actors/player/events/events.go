@@ -178,8 +178,8 @@ func (e *Events) OnBeforeItemAdd() *event.Hook[*OnBeforeItemAddEvent] {
 	return e.onBeforeItemAdd
 }
 
-func (e *Events) OnAfterItemAdd() *event.Hook[*OnAfterItemAddEvent] {
-	return e.onAfterItemAdd
+func (e *Events) OnAfterItemAdd(tags ...string) *event.TaggedHook[*OnAfterItemAddEvent] {
+	return event.NewTaggedHook(e.onAfterItemAdd, tags...)
 }
 
 func (e *Events) OnItemBuy() *event.Hook[*OnItemBuyEvent] {
@@ -276,6 +276,15 @@ type OnAfterItemAddEvent struct {
 	event.Event
 	Item *model.InventoryItem
 }
+
+func (e *OnAfterItemAddEvent) Tags() []string {
+	if e == nil {
+		return nil
+	}
+
+	return []string{e.Item.Inventory().ID()}
+}
+
 type OnNewLapEvent struct {
 	event.Event
 	Laps int

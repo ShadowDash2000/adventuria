@@ -344,7 +344,7 @@ func (i *Inventories) UseItem(ctx context.Context, actor *player.Actor, itemId s
 		return err
 	}
 
-	return actor.Events().OnAfterItemUse(itemId).Trigger(ctx, &events.OnAfterItemUseEvent{
+	return actor.Events().OnAfterItemUse().Trigger(ctx, &events.OnAfterItemUseEvent{
 		InvItemId: itemId,
 		Data:      data,
 	})

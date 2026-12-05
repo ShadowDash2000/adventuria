@@ -213,6 +213,10 @@ var (
 		Code:    "unknown_npc_behavior_type",
 		Message: "Unknown NPC behavior type",
 	}
+	ErrUnknownDeleteTriggerType = &AppError{
+		Code:    "unknown_delete_trigger_type",
+		Message: "Unknown delete trigger type",
+	}
 
 	ErrNoPendingOutbox = &AppError{
 		Code:    "no_pending_outbox",

@@ -62,53 +62,20 @@ func (e *Effects) SubscribeInventoryEffects(ctx context.Context, actor *player.A
 			continue
 		}
 
-		unappliedEffects := item.UnappliedEffects()
-		unappliedEffectsMap := make(map[string]struct{}, len(unappliedEffects))
-		for _, effectId := range unappliedEffects {
-			unappliedEffectsMap[effectId] = struct{}{}
-		}
-
-		for _, effect := range item.Effects() {
-			effectId := effect.Data().ID()
-			_, ok := unappliedEffectsMap[effectId]
-			if !ok {
-				continue
-			}
-
-			unsubKey := item.Inventory().ID() + ":" + effectId
-
-			unsubs, err := effect.Subscribe(
-				ctx,
-				actor,
-				Context{
-					InvItemID: item.Inventory().ID(),
-					Priority:  0,
-				},
-				func(ctx context.Context) {
-					actor.Events().Unsubscribe(unsubKey)
-					e.effectCallback(actor, item, effect)
-				},
-			)
-			if err != nil {
-				return err
-			}
-
-			actor.Events().AddUnsubs(unsubKey, unsubs...)
+		err := item.Subscribe(ctx, actor)
+		if err != nil {
+			return err
 		}
 	}
 
 	actor.Events().OnAfterAction().BindFuncOnce(func(ctx context.Context, event *events.OnAfterActionEvent) error {
 		for _, item := range items {
-			if !item.effectsChanged {
-				continue
-			}
-
-			if item.AllEffectsApplied() {
+			if item.shouldDelete {
 				err := e.inventories.DeleteByID(ctx, item.Inventory().ID())
 				if err != nil && !errors.Is(err, errs.ErrInventoryNotFound) {
 					return err
 				}
-			} else {
+			} else if item.effectsChanged {
 				_, err := e.inventories.Update(ctx, item.Inventory())
 				if err != nil && !errors.Is(err, errs.ErrInventoryNotFound) {
 					return err
@@ -120,22 +87,6 @@ func (e *Effects) SubscribeInventoryEffects(ctx context.Context, actor *player.A
 	})
 
 	return nil
-}
-
-func (e *Effects) effectCallback(actor *player.Actor, item *InventoryItemWithEffects, effect Effect) {
-	item.ApplyEffect(effect)
-
-	if !item.AllEffectsApplied() {
-		return
-	}
-
-	actor.Player().LastAction().State().UsedItems.Add(model.ActionUsedItemState{
-		Id: item.Item().ID(),
-	})
-
-	for _, effectId := range item.Item().Effects() {
-		actor.Events().Unsubscribe(item.Inventory().ID() + ":" + effectId)
-	}
 }
 
 func (e *Effects) SubscribePersistentEffects(ctx context.Context, actor *player.Actor) error {

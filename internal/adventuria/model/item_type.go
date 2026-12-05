@@ -1,7 +1,5 @@
 package model
 
-type ItemType string
-
 const (
 	ItemTypeBuff    ItemType = "buff"
 	ItemTypeDebuff  ItemType = "debuff"

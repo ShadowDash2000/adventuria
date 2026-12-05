@@ -221,6 +221,7 @@ var ItemSchema = struct {
 	Slug              string
 	Icon              string
 	Effects           string
+	DeleteTriggers    string
 	Order             string
 	IsUsingSlot       string
 	IsActiveByDefault string
@@ -236,6 +237,7 @@ var ItemSchema = struct {
 	Slug:              "slug",
 	Icon:              "icon",
 	Effects:           "effects",
+	DeleteTriggers:    "delete_triggers",
 	Order:             "order",
 	IsUsingSlot:       "is_using_slot",
 	IsActiveByDefault: "is_active_by_default",

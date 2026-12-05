@@ -1,5 +1,10 @@
 package model
 
+type (
+	ItemType          string
+	ItemDeleteTrigger string
+)
+
 type ItemData struct {
 	Id                string
 	Disabled          bool
@@ -7,6 +12,7 @@ type ItemData struct {
 	Slug              string
 	Icon              string
 	Effects           []string
+	DeleteTriggers    []ItemDeleteTrigger
 	IsUsingSlot       bool
 	IsActiveByDefault bool
 	CanDrop           bool
@@ -46,6 +52,10 @@ func (i *Item) Icon() string {
 
 func (i *Item) Effects() []string {
 	return i.data.Effects
+}
+
+func (i *Item) DeleteTriggers() []ItemDeleteTrigger {
+	return i.data.DeleteTriggers
 }
 
 func (i *Item) IsUsingSlot() bool {
