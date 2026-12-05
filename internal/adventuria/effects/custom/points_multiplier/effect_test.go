@@ -1,4 +1,4 @@
-package cell_points_divide
+package points_multiplier
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
@@ -9,10 +9,10 @@ import (
 	"testing"
 )
 
-func TestCellPointsDivide_CanUse(t *testing.T) {
+func TestPointsMultiplier_CanUse(t *testing.T) {
 	ctx := t.Context()
 	factory := player.NewFactory(nil, nil)
-	eff := &CellPointsDivide{
+	eff := &PointsMultiplier{
 		EffectBase: effects.NewEffectBase(
 			model.RestoreEffectInfo(model.EffectData{
 				Id:   "eff1",
@@ -36,7 +36,7 @@ func TestCellPointsDivide_CanUse(t *testing.T) {
 	})
 }
 
-func TestCellPointsDivide_Subscribe(t *testing.T) {
+func TestPointsMultiplier_Subscribe(t *testing.T) {
 	ctx := t.Context()
 	factory := player.NewFactory(nil, nil)
 
@@ -60,10 +60,10 @@ func TestCellPointsDivide_Subscribe(t *testing.T) {
 		Priority: 10,
 	}
 
-	t.Run("on done - divide points", func(t *testing.T) {
+	t.Run("on done - multiply points", func(t *testing.T) {
 		actor, called, callback := setup()
 
-		eff := &CellPointsDivide{
+		eff := &PointsMultiplier{
 			EffectBase: effects.NewEffectBase(
 				model.RestoreEffectInfo(model.EffectData{
 					Id:   "eff1",
@@ -71,7 +71,7 @@ func TestCellPointsDivide_Subscribe(t *testing.T) {
 				}),
 			),
 			payload: Payload{
-				Divider: 2,
+				MultiplierPercent: 2,
 			},
 		}
 
@@ -95,38 +95,8 @@ func TestCellPointsDivide_Subscribe(t *testing.T) {
 			t.Error("Callback was not called")
 		}
 
-		if e.Result.Points() != 50 {
-			t.Errorf("Expected CellPoints 50, got %d", e.Result.Points())
-		}
-	})
-
-	t.Run("on after move - call callback", func(t *testing.T) {
-		actor, called, callback := setup()
-
-		eff := &CellPointsDivide{
-			EffectBase: effects.NewEffectBase(
-				model.RestoreEffectInfo(model.EffectData{
-					Id:   "eff1",
-					Type: Type,
-				}),
-			),
-			payload: Payload{
-				Divider: 2,
-			},
-		}
-
-		_, err := eff.Subscribe(ctx, actor, effectCtx, callback)
-		if err != nil {
-			t.Fatalf("Subscribe failed: %v", err)
-		}
-
-		err = actor.Events().OnAfterApplyMovement().Trigger(ctx, &events.OnAfterApplyMovementEvent{})
-		if err != nil {
-			t.Errorf("Trigger failed: %v", err)
-		}
-
-		if !*called {
-			t.Error("Callback was not called")
+		if e.Result.Points() != 200 {
+			t.Errorf("Expected CellPoints 200, got %d", e.Result.Points())
 		}
 	})
 }

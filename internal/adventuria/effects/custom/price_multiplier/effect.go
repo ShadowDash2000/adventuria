@@ -1,4 +1,4 @@
-package discount_price_divide
+package price_multiplier
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
@@ -11,7 +11,7 @@ import (
 
 var _ effects.Effect = (*DiscountPriceDivide)(nil)
 
-const Type model.EffectType = "discount_price_divide"
+const Type model.EffectType = "price_multiplier"
 
 type DiscountPriceDivide struct {
 	effects.EffectBase
@@ -51,7 +51,7 @@ func (d *DiscountPriceDivide) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnItemBuy().BindFuncWithPriority(func(ctx context.Context, e *events.OnItemBuyEvent) error {
-			e.Result.SetPrice(e.Result.Price() / d.payload.Divider)
+			e.Result.SetPrice(e.Result.Price() * d.payload.MultiplierPercent / 100)
 
 			if e.Mode == model.EffectRunModeApply {
 				callback(ctx)

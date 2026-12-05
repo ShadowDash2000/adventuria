@@ -1,4 +1,4 @@
-package cell_points_divide
+package points_multiplier
 
 import (
 	"adventuria/internal/adventuria/board/actors/player"
@@ -9,11 +9,11 @@ import (
 	"context"
 )
 
-var _ effects.Effect = (*CellPointsDivide)(nil)
+var _ effects.Effect = (*PointsMultiplier)(nil)
 
-const Type model.EffectType = "cell_points_divide"
+const Type model.EffectType = "points_multiplier"
 
-type CellPointsDivide struct {
+type PointsMultiplier struct {
 	effects.EffectBase
 	payload Payload
 }
@@ -27,23 +27,23 @@ func NewDef() effects.EffectDef {
 	)
 }
 
-func New(info *model.EffectInfo) (*CellPointsDivide, error) {
+func New(info *model.EffectInfo) (*PointsMultiplier, error) {
 	payload, err := NewPayloadFromJSON(info.Payload())
 	if err != nil {
 		return nil, err
 	}
 
-	return &CellPointsDivide{
+	return &PointsMultiplier{
 		EffectBase: effects.NewEffectBase(info),
 		payload:    payload,
 	}, nil
 }
 
-func (c *CellPointsDivide) CanUse(_ context.Context, _ *player.Actor) bool {
+func (c *PointsMultiplier) CanUse(_ context.Context, _ *player.Actor) bool {
 	return true
 }
 
-func (c *CellPointsDivide) Subscribe(
+func (c *PointsMultiplier) Subscribe(
 	_ context.Context,
 	actor *player.Actor,
 	effectCtx effects.Context,
@@ -51,16 +51,12 @@ func (c *CellPointsDivide) Subscribe(
 ) ([]event.Unsubscribe, error) {
 	return []event.Unsubscribe{
 		actor.Events().OnActivityDone().BindFuncWithPriority(func(ctx context.Context, e *events.OnActivityDoneEvent) error {
-			e.Result.SetPoints(e.Result.Points() / c.payload.Divider)
+			e.Result.SetPoints(e.Result.Points() * c.payload.MultiplierPercent / 100)
 
 			if e.Mode == model.EffectRunModeApply {
 				callback(ctx)
 			}
 
-			return e.Next()
-		}, effectCtx.Priority),
-		actor.Events().OnAfterApplyMovement().BindFuncWithPriority(func(ctx context.Context, e *events.OnAfterApplyMovementEvent) error {
-			callback(ctx)
 			return e.Next()
 		}, effectCtx.Priority),
 	}, nil

@@ -1,4 +1,4 @@
-package discount_price_divide
+package price_multiplier
 
 import (
 	"encoding/json"
@@ -7,14 +7,14 @@ import (
 )
 
 type Payload struct {
-	Divider int `json:"divider"`
+	MultiplierPercent int `json:"multiplier_percent"`
 }
 
 func NewPayloadFromJSON(data []byte) (Payload, error) {
 	var payload Payload
 	err := json.Unmarshal(data, &payload)
 	if err != nil {
-		return Payload{}, fmt.Errorf("discount_price_divide: failed to unmarshal payload: %w", err)
+		return Payload{}, fmt.Errorf("price_multiplier: failed to unmarshal payload: %w", err)
 	}
 
 	err = payload.validate()
@@ -28,7 +28,7 @@ func NewPayloadFromJSON(data []byte) (Payload, error) {
 func (p *Payload) Marshal() ([]byte, error) {
 	b, err := json.Marshal(p)
 	if err != nil {
-		return nil, fmt.Errorf("discount_price_divide: failed to marshal payload: %w", err)
+		return nil, fmt.Errorf("price_multiplier: failed to marshal payload: %w", err)
 	}
 
 	return b, nil
@@ -36,13 +36,13 @@ func (p *Payload) Marshal() ([]byte, error) {
 
 func (p *Payload) clone() Payload {
 	return Payload{
-		Divider: p.Divider,
+		MultiplierPercent: p.MultiplierPercent,
 	}
 }
 
 func (p *Payload) validate() error {
-	if p.Divider <= 0 {
-		return errors.New("discount_price_divide: divider must be greater than 0")
+	if p.MultiplierPercent < 0 {
+		return errors.New("price_multiplier: divider must be positive")
 	}
 	return nil
 }

@@ -10,14 +10,12 @@ import (
 	"adventuria/internal/adventuria/effects/custom/add_game_genre"
 	"adventuria/internal/adventuria/effects/custom/add_items_to_inventory"
 	"adventuria/internal/adventuria/effects/custom/balance_change"
-	"adventuria/internal/adventuria/effects/custom/cell_points_divide"
 	"adventuria/internal/adventuria/effects/custom/change_activity_by_id"
 	"adventuria/internal/adventuria/effects/custom/change_dices"
 	"adventuria/internal/adventuria/effects/custom/change_game_price_filter"
 	"adventuria/internal/adventuria/effects/custom/choose_activity"
 	"adventuria/internal/adventuria/effects/custom/coins_for_all"
 	"adventuria/internal/adventuria/effects/custom/debuff_block"
-	"adventuria/internal/adventuria/effects/custom/discount_price_divide"
 	"adventuria/internal/adventuria/effects/custom/drop_block"
 	"adventuria/internal/adventuria/effects/custom/drop_inventory"
 	"adventuria/internal/adventuria/effects/custom/give_soap_on_jail_completion"
@@ -29,6 +27,8 @@ import (
 	"adventuria/internal/adventuria/effects/custom/no_time_limit"
 	"adventuria/internal/adventuria/effects/custom/paid_movement_in_radius"
 	"adventuria/internal/adventuria/effects/custom/points_change"
+	"adventuria/internal/adventuria/effects/custom/points_multiplier"
+	"adventuria/internal/adventuria/effects/custom/price_multiplier"
 	"adventuria/internal/adventuria/effects/custom/replace_dice_roll"
 	"adventuria/internal/adventuria/effects/custom/reroll_block"
 	"adventuria/internal/adventuria/effects/custom/reset_drops_counter"
@@ -64,7 +64,7 @@ func RegisterEffects(
 	effects.Register(
 		add_game_genre.NewDef(actions, genres, activities),
 		add_items_to_inventory.NewDef(inventories, items),
-		cell_points_divide.NewDef(),
+		points_multiplier.NewDef(),
 		change_dices.NewDef(),
 		change_activity_by_id.NewDef(actions, activities, playerEvents),
 		change_game_price_filter.NewDef(actions, activities),
@@ -72,7 +72,7 @@ func RegisterEffects(
 		coins_for_all.NewDef(progress, progressNotify, outboxes),
 		balance_change.NewDef(),
 		debuff_block.NewDef(),
-		discount_price_divide.NewDef(),
+		price_multiplier.NewDef(),
 		drop_block.NewDef(),
 		drop_inventory.NewDef(inventories),
 		go_to_jail.NewDef(actions, board),
