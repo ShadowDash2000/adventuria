@@ -27,7 +27,7 @@ import (
 	itemsView "adventuria/internal/adventuria/items/service/view"
 	"adventuria/internal/adventuria/player_actions"
 	"adventuria/internal/adventuria/player_events"
-	"adventuria/internal/adventuria/player_progress"
+	playerProgressService "adventuria/internal/adventuria/player_progress/service"
 	"adventuria/internal/adventuria/players"
 	"adventuria/internal/adventuria/reviews"
 	"adventuria/internal/adventuria/settings"
@@ -47,7 +47,7 @@ func RegisterActions(
 	activities *activities.Activities,
 	doneResultCalculator *activities.DoneResultCalculator,
 	dropResultCalculator *activities.DropResultCalculator,
-	progressNotify *player_progress.PlayerProgressNotify,
+	progressNotify *playerProgressService.PlayerProgressNotify,
 	playerEvents *player_events.PlayerEvents,
 	playerActions *player_actions.PlayerActions,
 ) {

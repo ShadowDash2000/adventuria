@@ -61,8 +61,10 @@ import (
 	playerEventsRepo "adventuria/internal/adventuria/player_events/repository"
 	"adventuria/internal/adventuria/player_info"
 	playerInfoRepo "adventuria/internal/adventuria/player_info/repository"
-	"adventuria/internal/adventuria/player_progress"
 	progressRepo "adventuria/internal/adventuria/player_progress/repository"
+	progressViewRepo "adventuria/internal/adventuria/player_progress/repository/view"
+	progressService "adventuria/internal/adventuria/player_progress/service"
+	progressView "adventuria/internal/adventuria/player_progress/service/view"
 	"adventuria/internal/adventuria/player_stats"
 	playerStatsRepo "adventuria/internal/adventuria/player_stats/repository"
 	"adventuria/internal/adventuria/players"
@@ -108,6 +110,7 @@ type Registry struct {
 	actionsRepo             *actionsRepo.Repository
 	progressRepo            *progressRepo.Repository
 	progressNotifyRepo      *progressRepo.Notify
+	progressViewRepo        *progressViewRepo.Repository
 	playersRepo             *playersRepo.Repository
 	playerStatsRepo         *playerStatsRepo.Repository
 	inventoriesRepo         *inventoriesRepo.Repository
@@ -158,8 +161,9 @@ type Registry struct {
 	cells                *cellsService.Cells
 	cellsView            *cellsView.Cells
 	actions              *actions.Actions
-	progress             *player_progress.PlayerProgress
-	progressNotify       *player_progress.PlayerProgressNotify
+	progress             *progressService.PlayerProgress
+	progressNotify       *progressService.PlayerProgressNotify
+	progressView         *progressView.PlayerProgress
 	players              *players.Players
 	playerStats          *player_stats.PlayerStats
 	effects              *effects.Effects
@@ -276,6 +280,13 @@ func (r *Registry) PlayerProgressNotifyRepo() *progressRepo.Notify {
 		r.progressNotifyRepo = progressRepo.NewRepositoryNotify(r.pb)
 	}
 	return r.progressNotifyRepo
+}
+
+func (r *Registry) PlayerProgressViewRepo() *progressViewRepo.Repository {
+	if r.progressViewRepo == nil {
+		r.progressViewRepo = progressViewRepo.NewRepository(r.pb)
+	}
+	return r.progressViewRepo
 }
 
 func (r *Registry) PlayersRepo() *playersRepo.Repository {
@@ -617,9 +628,9 @@ func (r *Registry) Actions() *actions.Actions {
 	return r.actions
 }
 
-func (r *Registry) PlayerProgress() *player_progress.PlayerProgress {
+func (r *Registry) PlayerProgress() *progressService.PlayerProgress {
 	if r.progress == nil {
-		r.progress = player_progress.NewPlayerProgress(
+		r.progress = progressService.NewPlayerProgress(
 			r.PlayerProgressRepo(),
 			r.PlayerProgressNotify(),
 			r.Worlds(),
@@ -630,11 +641,18 @@ func (r *Registry) PlayerProgress() *player_progress.PlayerProgress {
 	return r.progress
 }
 
-func (r *Registry) PlayerProgressNotify() *player_progress.PlayerProgressNotify {
+func (r *Registry) PlayerProgressNotify() *progressService.PlayerProgressNotify {
 	if r.progressNotify == nil {
-		r.progressNotify = player_progress.NewPlayerProgressNotify(r.PlayerProgressNotifyRepo())
+		r.progressNotify = progressService.NewPlayerProgressNotify(r.PlayerProgressNotifyRepo())
 	}
 	return r.progressNotify
+}
+
+func (r *Registry) PlayerProgressView() *progressView.PlayerProgress {
+	if r.progressView == nil {
+		r.progressView = progressView.NewPlayerProgress(r.PlayerProgressViewRepo())
+	}
+	return r.progressView
 }
 
 func (r *Registry) Players() *players.Players {

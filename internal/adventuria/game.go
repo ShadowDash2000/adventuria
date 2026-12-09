@@ -14,7 +14,7 @@ import (
 	"adventuria/internal/adventuria/player_actions"
 	"adventuria/internal/adventuria/player_events/custom/item_received"
 	"adventuria/internal/adventuria/player_info"
-	"adventuria/internal/adventuria/player_progress"
+	playerProgressService "adventuria/internal/adventuria/player_progress/service"
 	"adventuria/internal/adventuria/players"
 	"adventuria/internal/adventuria/scope"
 	"adventuria/internal/adventuria/settings"
@@ -36,7 +36,7 @@ type Game struct {
 	settings         *settings.Settings
 	players          *players.Players
 	playerInfo       *player_info.PlayerInfo
-	playerProgress   *player_progress.PlayerProgress
+	playerProgress   *playerProgressService.PlayerProgress
 	cells            *cellsService.Cells
 	npc              *npcs.NPCs
 	actions          *actions.Actions

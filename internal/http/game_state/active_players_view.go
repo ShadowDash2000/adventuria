@@ -1,7 +1,7 @@
 package game_state
 
 import (
-	"adventuria/internal/adventuria/player_progress"
+	playerProgressService "adventuria/internal/adventuria/player_progress/service"
 	"time"
 )
 
@@ -21,7 +21,7 @@ type activePlayerProgressView struct {
 	CellsPassed  int       `json:"cells_passed"`
 }
 
-func activePlayerToView(player *player_progress.ActivePlayer) *activePlayerView {
+func activePlayerToView(player *playerProgressService.ActivePlayer) *activePlayerView {
 	return &activePlayerView{
 		Id:           player.Id,
 		Name:         player.Name,
@@ -37,7 +37,7 @@ func activePlayerToView(player *player_progress.ActivePlayer) *activePlayerView 
 	}
 }
 
-func activePlayersToView(players []*player_progress.ActivePlayer) []*activePlayerView {
+func activePlayersToView(players []*playerProgressService.ActivePlayer) []*activePlayerView {
 	res := make([]*activePlayerView, len(players))
 	for i, player := range players {
 		res[i] = activePlayerToView(player)

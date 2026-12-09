@@ -3,7 +3,7 @@ package repository
 import (
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
-	"adventuria/internal/adventuria/player_progress"
+	"adventuria/internal/adventuria/player_progress/service"
 	"adventuria/internal/adventuria/schema"
 	"adventuria/pkg/pbhelper"
 	"adventuria/pkg/pbtransaction"
@@ -158,7 +158,7 @@ func (r *Repository) ChangeEnergy(ctx context.Context, id string, amount int) er
 	return nil
 }
 
-func (r *Repository) GetActivePlayersBySeasonID(ctx context.Context, seasonId string) ([]*player_progress.ActivePlayer, error) {
+func (r *Repository) GetActivePlayersBySeasonID(ctx context.Context, seasonId string) ([]*service.ActivePlayer, error) {
 	pb := pbtransaction.GetCtxTransactionOrApp(ctx, r.pb).WithContext(ctx)
 
 	playersTable := schema.CollectionPlayers
@@ -201,7 +201,7 @@ func (r *Repository) GetActivePlayersBySeasonID(ctx context.Context, seasonId st
 		return nil, err
 	}
 
-	res := make([]*player_progress.ActivePlayer, len(activePlayersRows))
+	res := make([]*service.ActivePlayer, len(activePlayersRows))
 	for i, row := range activePlayersRows {
 		res[i] = row.toActivePlayer()
 	}

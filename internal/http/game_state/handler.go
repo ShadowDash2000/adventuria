@@ -5,7 +5,7 @@ import (
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/npcs"
-	"adventuria/internal/adventuria/player_progress"
+	playerProgressService "adventuria/internal/adventuria/player_progress/service"
 	"adventuria/internal/http/response"
 	"context"
 	"errors"
@@ -25,7 +25,7 @@ type playerInfo interface {
 
 type playerProgress interface {
 	GetFirstOrDefault(ctx context.Context, playerId, seasonId string) (*model.PlayerProgress, error)
-	GetActivePlayersBySeasonID(ctx context.Context, seasonId string) ([]*player_progress.ActivePlayer, error)
+	GetActivePlayersBySeasonID(ctx context.Context, seasonId string) ([]*playerProgressService.ActivePlayer, error)
 }
 
 type actorsService interface {

@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"adventuria/internal/adventuria/player_progress"
+	"adventuria/internal/adventuria/player_progress/service"
 	"adventuria/internal/adventuria/schema"
 	"adventuria/pkg/pbhelper"
 
@@ -20,18 +20,18 @@ type activePlayerRow struct {
 	CellsPassed     int            `db:"cells_passed"`
 }
 
-func (a *activePlayerRow) toActivePlayer() *player_progress.ActivePlayer {
+func (a *activePlayerRow) toActivePlayer() *service.ActivePlayer {
 	if a == nil {
 		return nil
 	}
 
-	return &player_progress.ActivePlayer{
+	return &service.ActivePlayer{
 		Id:           a.PlayerId,
 		Name:         a.Name,
 		Avatar:       pbhelper.BuildFilePath(schema.CollectionPlayers, a.PlayerId, a.Avatar),
 		Color:        a.Color,
 		IsStreamLive: a.IsStreamLive,
-		Progress: player_progress.ActivePlayerProgress{
+		Progress: service.ActivePlayerProgress{
 			Id:           a.ProgressId,
 			Updated:      a.ProgressUpdated.Time(),
 			CurrentWorld: a.CurrentWorld,

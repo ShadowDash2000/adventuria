@@ -47,7 +47,7 @@ import (
 	"adventuria/internal/adventuria/outboxes"
 	"adventuria/internal/adventuria/player_actions"
 	"adventuria/internal/adventuria/player_events"
-	"adventuria/internal/adventuria/player_progress"
+	playerProgressService "adventuria/internal/adventuria/player_progress/service"
 )
 
 func RegisterEffects(
@@ -57,8 +57,8 @@ func RegisterEffects(
 	inventories *inventories.Inventories,
 	items *itemsService.Items,
 	activities *activities.Activities,
-	progress *player_progress.PlayerProgress,
-	progressNotify *player_progress.PlayerProgressNotify,
+	progress *playerProgressService.PlayerProgress,
+	progressNotify *playerProgressService.PlayerProgressNotify,
 	outboxes *outboxes.Outboxes,
 	board *board.Board,
 	playerEvents *player_events.PlayerEvents,
@@ -100,7 +100,7 @@ func RegisterEffects(
 
 func RegisterPersistentEffects(
 	activityFilters *activity_filters.ActivityFilters,
-	progressNotify *player_progress.PlayerProgressNotify,
+	progressNotify *playerProgressService.PlayerProgressNotify,
 	inventories *inventories.Inventories,
 ) {
 	effects.RegisterPersistent(

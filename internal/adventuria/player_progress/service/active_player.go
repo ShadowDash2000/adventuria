@@ -1,4 +1,4 @@
-package player_progress
+package service
 
 import "time"
 
