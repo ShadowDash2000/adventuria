@@ -34,7 +34,13 @@ type Reviews struct {
 	reviewsStorage reviewsStorage
 }
 
-const MaxTotalFilesSize = 10 * 1024 * 1024 // 10 mb
+const (
+	MaxFileSizeMb   = 3
+	MaxFileSizeByte = MaxFileSizeMb * 1024 * 1024
+
+	MaxTotalFilesSizeMb   = 8
+	MaxTotalFilesSizeByte = MaxTotalFilesSizeMb * 1024 * 1024
+)
 
 func NewReviews(domain string, repository repository, reviewsStorage reviewsStorage) *Reviews {
 	return &Reviews{
@@ -141,7 +147,12 @@ func (r *Reviews) processComment(ctx context.Context, comment string, oldIds []s
 				}
 
 				if strings.HasPrefix(attr.Val, "data:image/") {
-					totalBytes += int64(base64Len(attr.Val))
+					imgSize := int64(base64Len(attr.Val))
+					if imgSize > MaxFileSizeByte {
+						return errs.ErrReviewFileSizeTooBig.WithArgs(MaxFileSizeMb)
+					}
+
+					totalBytes += imgSize
 					imgNodes = append(imgNodes, struct {
 						node      *html.Node
 						attrIndex int
@@ -193,8 +204,8 @@ func (r *Reviews) processComment(ctx context.Context, comment string, oldIds []s
 		}
 	}
 
-	if totalBytes > MaxTotalFilesSize {
-		return "", nil, errs.ErrReviewTotalFilesSizeTooBig
+	if totalBytes > MaxTotalFilesSizeByte {
+		return "", nil, errs.ErrReviewTotalFilesSizeTooBig.WithArgs(MaxTotalFilesSizeMb)
 	}
 
 	resIds := helper.SlicesIntersection(existingIds, oldIds)

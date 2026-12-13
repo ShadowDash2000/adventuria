@@ -1,23 +1,40 @@
 package errs
 
-import "net/http"
+import (
+	"fmt"
+	"net/http"
+)
 
 type AppError struct {
 	Code       string
 	Message    string
 	Status     int
 	Translates map[string]string
+
+	cause *AppError
 }
 
 func (e *AppError) Error() string {
 	return e.Message
 }
 
-func (e *AppError) GetMessage(lang string) string {
-	if msg, ok := e.Translates[lang]; ok {
-		return msg
+func (e *AppError) Unwrap() error {
+	return e.cause
+}
+
+func (e *AppError) WithArgs(args ...any) *AppError {
+	appErr := *e
+
+	appErr.Message = fmt.Sprintf(e.Message, args...)
+
+	appErr.Translates = make(map[string]string, len(e.Translates))
+	for lang, message := range e.Translates {
+		appErr.Translates[lang] = fmt.Sprintf(message, args...)
 	}
-	return e.Message
+
+	appErr.cause = e
+
+	return &appErr
 }
 
 var (
@@ -149,12 +166,20 @@ var (
 			"ru": "Комментарий к обзору слишком длинный",
 		},
 	}
-	ErrReviewTotalFilesSizeTooBig = &AppError{
-		Code:    "review_total_files_size_too_big",
-		Message: "Total files size in review is too big",
+	ErrReviewFileSizeTooBig = &AppError{
+		Code:    "review_file_size_too_big",
+		Message: "One of review files size is too big (> %d mb)",
 		Status:  http.StatusBadRequest,
 		Translates: map[string]string{
-			"ru": "Общий размер файлов в обзоре слишком большой",
+			"ru": "Размер одного из файлов в обзоре слишком большой (> %d мб)",
+		},
+	}
+	ErrReviewTotalFilesSizeTooBig = &AppError{
+		Code:    "review_total_files_size_too_big",
+		Message: "Total files size in review is too big (> %d mb)",
+		Status:  http.StatusBadRequest,
+		Translates: map[string]string{
+			"ru": "Общий размер файлов в обзоре слишком большой (> %d мб)",
 		},
 	}
 	ErrReviewScoreInvalid = &AppError{
