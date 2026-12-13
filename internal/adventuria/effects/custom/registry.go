@@ -1,7 +1,7 @@
 package custom
 
 import (
-	"adventuria/internal/adventuria/actions"
+	actionsService "adventuria/internal/adventuria/actions/service"
 	"adventuria/internal/adventuria/activities"
 	"adventuria/internal/adventuria/activity_filters"
 	"adventuria/internal/adventuria/board"
@@ -51,7 +51,7 @@ import (
 )
 
 func RegisterEffects(
-	actions *actions.Actions,
+	actions *actionsService.Actions,
 	cells *cellsService.Cells,
 	genres *genres.Genres,
 	inventories *inventories.Inventories,

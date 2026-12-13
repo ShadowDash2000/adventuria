@@ -1,7 +1,7 @@
 package custom
 
 import (
-	"adventuria/internal/adventuria/actions"
+	actionsService "adventuria/internal/adventuria/actions/service"
 	"adventuria/internal/adventuria/outboxes"
 	"adventuria/internal/adventuria/outboxes/custom/change_balance"
 	"adventuria/internal/adventuria/outboxes/custom/change_energy"
@@ -12,7 +12,7 @@ import (
 
 func RegisterOutboxes(
 	progress *playerProgressService.PlayerProgress,
-	actions *actions.Actions,
+	actions *actionsService.Actions,
 	playerEvents *player_events.PlayerEvents,
 	playersLocker *locker.Locker[string],
 ) {

@@ -1,7 +1,7 @@
 package custom
 
 import (
-	"adventuria/internal/adventuria/actions"
+	actionsService "adventuria/internal/adventuria/actions/service"
 	"adventuria/internal/adventuria/activity_filters"
 	"adventuria/internal/adventuria/board"
 	"adventuria/internal/adventuria/cells"
@@ -23,7 +23,7 @@ func RegisterCells(
 	activityFilters *activity_filters.ActivityFilters,
 	items *itemsService.Items,
 	cellsService *cellsService.Cells,
-	actions *actions.Actions,
+	actions *actionsService.Actions,
 	board *board.Board,
 	playerActions *player_actions.PlayerActions,
 ) {

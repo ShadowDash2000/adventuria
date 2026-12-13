@@ -3,6 +3,7 @@ package http
 import (
 	"adventuria/internal/adventuria"
 	"adventuria/internal/adventuria/errs"
+	"adventuria/internal/http/actions"
 	"adventuria/internal/http/cells"
 	"adventuria/internal/http/completed_activities"
 	"adventuria/internal/http/debug"
@@ -35,6 +36,7 @@ func Route(game *adventuria.Game, registry *adventuria.Registry, router *router.
 	inventory := inventory.NewHandler(registry.Settings(), registry.Inventories())
 	cells := cells.NewHandler(registry.CellsView(), registry.WorldsView())
 	leaderboard := leaderboard.NewHandler(registry.PlayerProgressView())
+	actions := actions.NewHandler(registry.ActionsView())
 
 	g := router.Group("/api")
 	g.BindFunc(func(e *core.RequestEvent) error {
@@ -59,6 +61,7 @@ func Route(game *adventuria.Game, registry *adventuria.Registry, router *router.
 	g.GET("/cell", cells.GetDetailedByID)
 	g.GET("/cells-board", cells.GetAllBoard)
 	g.GET("/leaderboard", leaderboard.GetLeaderboard)
+	g.GET("/actions", actions.GetActions)
 
 	ga := g.Group("")
 	ga.Bind(apis.RequireAuth())

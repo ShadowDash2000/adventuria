@@ -1,6 +1,7 @@
-package actions
+package service
 
 import (
+	"adventuria/internal/adventuria/actions"
 	"adventuria/internal/adventuria/board/actors/player"
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/model"
@@ -81,14 +82,14 @@ func (a *Actions) GetAllLast(ctx context.Context, seasonId string) ([]*model.Act
 	return a.repository.GetLastPlayerActionsBySeasonID(ctx, seasonId)
 }
 
-func (a *Actions) canDoAction(ctx context.Context, actor *player.Actor, actionDef ActionDef) bool {
+func (a *Actions) canDoAction(ctx context.Context, actor *player.Actor, actionDef actions.ActionDef) bool {
 	action := actionDef.New()
 
 	return action.CanDo(ctx, actor)
 }
 
 func (a *Actions) CanDo(ctx context.Context, actor *player.Actor, t model.ActionType) bool {
-	actionDef, ok := Get(t)
+	actionDef, ok := actions.Get(t)
 	if !ok {
 		return false
 	}
@@ -96,8 +97,8 @@ func (a *Actions) CanDo(ctx context.Context, actor *player.Actor, t model.Action
 	return a.canDoAction(ctx, actor, actionDef)
 }
 
-func (a *Actions) Do(ctx context.Context, actor *player.Actor, req Request, t model.ActionType) (any, error) {
-	if actionDef, ok := Get(t); ok {
+func (a *Actions) Do(ctx context.Context, actor *player.Actor, req actions.Request, t model.ActionType) (any, error) {
+	if actionDef, ok := actions.Get(t); ok {
 		return actionDef.New().Do(ctx, actor, req)
 	}
 	return nil, errs.ErrUnknownAction
@@ -105,7 +106,7 @@ func (a *Actions) Do(ctx context.Context, actor *player.Actor, req Request, t mo
 
 func (a *Actions) AvailableActions(ctx context.Context, actor *player.Actor) []model.ActionType {
 	var res []model.ActionType
-	for _, actionDef := range GetAll() {
+	for _, actionDef := range actions.GetAll() {
 		if a.canDoAction(ctx, actor, actionDef) {
 			res = append(res, actionDef.Type())
 		}
@@ -115,7 +116,7 @@ func (a *Actions) AvailableActions(ctx context.Context, actor *player.Actor) []m
 }
 
 func (a *Actions) HasActionsInCategory(ctx context.Context, actor *player.Actor, category string) bool {
-	for _, actionDef := range GetAll() {
+	for _, actionDef := range actions.GetAll() {
 		action := actionDef.New()
 
 		if !action.InCategory(category) {
@@ -131,7 +132,7 @@ func (a *Actions) HasActionsInCategory(ctx context.Context, actor *player.Actor,
 }
 
 func (a *Actions) HasActionsInCategories(ctx context.Context, actor *player.Actor, categories []string) bool {
-	for _, actionDef := range GetAll() {
+	for _, actionDef := range actions.GetAll() {
 		action := actionDef.New()
 
 		if !action.InCategories(categories) {
@@ -147,9 +148,9 @@ func (a *Actions) HasActionsInCategories(ctx context.Context, actor *player.Acto
 }
 
 func (a *Actions) GetView(ctx context.Context, actor *player.Actor, t model.ActionType) (any, error) {
-	if actionDef, ok := Get(t); ok {
+	if actionDef, ok := actions.Get(t); ok {
 		action := actionDef.New()
-		if actionWithView, ok := action.(View); ok {
+		if actionWithView, ok := action.(actions.View); ok {
 			return actionWithView.GetView(ctx, actor)
 		}
 	}

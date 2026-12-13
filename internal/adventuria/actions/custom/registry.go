@@ -19,6 +19,7 @@ import (
 	"adventuria/internal/adventuria/actions/custom/roll_wheel"
 	rollWheelRepo "adventuria/internal/adventuria/actions/custom/roll_wheel/repository"
 	"adventuria/internal/adventuria/actions/custom/start"
+	actionsService "adventuria/internal/adventuria/actions/service"
 	"adventuria/internal/adventuria/activities"
 	"adventuria/internal/adventuria/board"
 	cellsSerivce "adventuria/internal/adventuria/cells/service"
@@ -39,7 +40,7 @@ func RegisterActions(
 	players *players.Players,
 	settings *settings.Settings,
 	board *board.Board,
-	actionsService *actions.Actions,
+	actionsService *actionsService.Actions,
 	items *itemsService.Items,
 	itemsView *itemsView.Items,
 	inventories *inventories.Inventories,

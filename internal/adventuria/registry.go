@@ -3,9 +3,11 @@ package adventuria
 import (
 	"adventuria/internal/adventuria/action_events"
 	actionEventsRepo "adventuria/internal/adventuria/action_events/repository"
-	"adventuria/internal/adventuria/actions"
 	rollWheelRepo "adventuria/internal/adventuria/actions/custom/roll_wheel/repository"
 	actionsRepo "adventuria/internal/adventuria/actions/repository"
+	actionsViewRepo "adventuria/internal/adventuria/actions/repository/view"
+	actionsService "adventuria/internal/adventuria/actions/service"
+	actionsView "adventuria/internal/adventuria/actions/service/view"
 	"adventuria/internal/adventuria/activities"
 	activitiesRepo "adventuria/internal/adventuria/activities/repository"
 	"adventuria/internal/adventuria/activity_filters"
@@ -108,6 +110,7 @@ type Registry struct {
 	worldsRepo              *worldsRepo.Repository
 	worldsViewRepo          *worldsViewRepo.Repository
 	actionsRepo             *actionsRepo.Repository
+	actionsViewRepo         *actionsViewRepo.Repository
 	progressRepo            *progressRepo.Repository
 	progressNotifyRepo      *progressRepo.Notify
 	progressViewRepo        *progressViewRepo.Repository
@@ -160,7 +163,8 @@ type Registry struct {
 	worldsView           *worldsView.Worlds
 	cells                *cellsService.Cells
 	cellsView            *cellsView.Cells
-	actions              *actions.Actions
+	actions              *actionsService.Actions
+	actionsView          *actionsView.Actions
 	progress             *progressService.PlayerProgress
 	progressNotify       *progressService.PlayerProgressNotify
 	progressView         *progressView.PlayerProgress
@@ -266,6 +270,13 @@ func (r *Registry) ActionsRepo() *actionsRepo.Repository {
 		r.actionsRepo = actionsRepo.NewRepository(r.pb)
 	}
 	return r.actionsRepo
+}
+
+func (r *Registry) ActionsViewRepo() *actionsViewRepo.Repository {
+	if r.actionsViewRepo == nil {
+		r.actionsViewRepo = actionsViewRepo.NewRepository(r.pb)
+	}
+	return r.actionsViewRepo
 }
 
 func (r *Registry) PlayerProgressRepo() *progressRepo.Repository {
@@ -621,11 +632,18 @@ func (r *Registry) CellsView() *cellsView.Cells {
 	return r.cellsView
 }
 
-func (r *Registry) Actions() *actions.Actions {
+func (r *Registry) Actions() *actionsService.Actions {
 	if r.actions == nil {
-		r.actions = actions.NewActions(r.ActionsRepo(), r.Worlds(), r.Cells())
+		r.actions = actionsService.NewActions(r.ActionsRepo(), r.Worlds(), r.Cells())
 	}
 	return r.actions
+}
+
+func (r *Registry) ActionsView() *actionsView.Actions {
+	if r.actionsView == nil {
+		r.actionsView = actionsView.NewActions(r.ActionsViewRepo())
+	}
+	return r.actionsView
 }
 
 func (r *Registry) PlayerProgress() *progressService.PlayerProgress {

@@ -2,6 +2,7 @@ package adventuria
 
 import (
 	"adventuria/internal/adventuria/actions"
+	actionsService "adventuria/internal/adventuria/actions/service"
 	"adventuria/internal/adventuria/board"
 	"adventuria/internal/adventuria/board/actors/player"
 	"adventuria/internal/adventuria/board/actors/player/events"
@@ -39,7 +40,7 @@ type Game struct {
 	playerProgress   *playerProgressService.PlayerProgress
 	cells            *cellsService.Cells
 	npc              *npcs.NPCs
-	actions          *actions.Actions
+	actions          *actionsService.Actions
 	inventories      *inventories.Inventories
 	effects          *effects.Effects
 	worlds           *worldsService.Worlds
