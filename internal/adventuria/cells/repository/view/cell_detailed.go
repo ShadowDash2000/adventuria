@@ -30,10 +30,15 @@ func (c *cellDetailedRow) toCellDetailed(filter *view.CellDetailedActivityFilter
 	}
 
 	return &view.CellDetailed{
-		Id:                  c.Id,
-		Type:                c.Type,
-		Name:                c.Name,
-		Icon:                pbhelper.BuildFilePath(schema.CollectionCells, c.Id, c.Icon),
+		Id:   c.Id,
+		Type: c.Type,
+		Name: c.Name,
+		Icon: pbhelper.BuildFilePath(schema.CollectionCells, c.Id, c.Icon),
+		IconWebp: pbhelper.BuildFilePath(schema.CollectionCells, c.Id, c.Icon, pbhelper.FilePathOpts{
+			Unknown: map[string]string{
+				"webp": "",
+			},
+		}),
 		Color:               c.Color,
 		Description:         c.Description,
 		Points:              c.Points,

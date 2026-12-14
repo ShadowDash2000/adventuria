@@ -9,8 +9,10 @@ require (
 	github.com/ShadowDash2000/howlongtobeat v1.1.14
 	github.com/ShadowDash2000/is-stream-live v0.4.1
 	github.com/ShadowDash2000/steam-store-go v1.0.2
+	github.com/disintegration/imaging v1.6.2
 	github.com/google/go-querystring v1.2.0
 	github.com/joho/godotenv v1.5.1
+	github.com/kolesa-team/go-webp/v2 v2.1.0
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/exp v0.0.0-20261201173642-769317750722
 	golang.org/x/net v0.63.0
@@ -23,7 +25,6 @@ require (
 	ganigeorgiev.com/fexpr v0.7.0 // indirect
 	ganigeorgiev.com/pocketbase/ozzo-validation/v4 v4.4.1 // indirect
 	github.com/asaskevich/govalidator v0.0.0-20230301143203-a9d515a09cc2 // indirect
-	github.com/disintegration/imaging v1.6.2 // indirect
 	github.com/domodwyer/mailyak/v3 v3.6.2 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/fatih/color v1.19.0 // indirect

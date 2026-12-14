@@ -30,6 +30,8 @@ import (
 	effectsRepo "adventuria/internal/adventuria/effects/repository"
 	"adventuria/internal/adventuria/event_stats"
 	eventStatsRepo "adventuria/internal/adventuria/event_stats/repository"
+	"adventuria/internal/adventuria/filesystem"
+	filesystemRepo "adventuria/internal/adventuria/filesystem/repository"
 	"adventuria/internal/adventuria/game_types"
 	gameTypesRepo "adventuria/internal/adventuria/game_types/repository"
 	"adventuria/internal/adventuria/games/cheapshark"
@@ -86,6 +88,7 @@ import (
 	tagsRepo "adventuria/internal/adventuria/tags/repository"
 	"adventuria/internal/adventuria/themes"
 	themesRepo "adventuria/internal/adventuria/themes/repository"
+	"adventuria/internal/adventuria/webp"
 	worldsRepo "adventuria/internal/adventuria/worlds/repository"
 	worldsViewRepo "adventuria/internal/adventuria/worlds/repository/view"
 	worldsService "adventuria/internal/adventuria/worlds/service"
@@ -155,6 +158,7 @@ type Registry struct {
 	boardNotifyRepo         *boardRepo.Notify
 	actorsRepo              *actorsRepo.Repository
 	playerActionsRepo       *playerActionsRepo.Repository
+	filesystemPbRepo        *filesystemRepo.PocketBase
 
 	// services
 	seasons              *seasons.Seasons
@@ -209,6 +213,8 @@ type Registry struct {
 	actors               *actors.Actors
 	behaviors            *behaviors.Behaviors
 	playerActions        *player_actions.PlayerActions
+	filesystem           *filesystem.Filesystem
+	webp                 *webp.WebP
 }
 
 func NewRegistry(pb core.App, logger *slog.Logger) *Registry {
@@ -588,6 +594,13 @@ func (r *Registry) PlayerActionsRepo() *playerActionsRepo.Repository {
 		r.playerActionsRepo = playerActionsRepo.NewRepository(r.pb)
 	}
 	return r.playerActionsRepo
+}
+
+func (r *Registry) FilesystemPbRepo() *filesystemRepo.PocketBase {
+	if r.filesystemPbRepo == nil {
+		r.filesystemPbRepo = filesystemRepo.NewRepository(r.pb)
+	}
+	return r.filesystemPbRepo
 }
 
 func (r *Registry) Seasons() *seasons.Seasons {
@@ -1006,4 +1019,18 @@ func (r *Registry) PlayerActions() *player_actions.PlayerActions {
 		)
 	}
 	return r.playerActions
+}
+
+func (r *Registry) Filesystem() *filesystem.Filesystem {
+	if r.filesystem == nil {
+		r.filesystem = filesystem.NewFilesystem(r.FilesystemPbRepo())
+	}
+	return r.filesystem
+}
+
+func (r *Registry) WebP() *webp.WebP {
+	if r.webp == nil {
+		r.webp = webp.NewWebP(r.Filesystem())
+	}
+	return r.webp
 }

@@ -7,6 +7,7 @@ type CellDetailed struct {
 	Type                model.CellType
 	Name                string
 	Icon                string
+	IconWebp            string
 	Color               string
 	Description         string
 	Points              int

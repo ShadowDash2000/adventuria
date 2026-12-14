@@ -6,18 +6,20 @@ import (
 )
 
 type cellBoardView struct {
-	Id    string         `json:"id"`
-	Type  model.CellType `json:"type"`
-	Icon  string         `json:"icon"`
-	World string         `json:"world"`
+	Id       string         `json:"id"`
+	Type     model.CellType `json:"type"`
+	Icon     string         `json:"icon"`
+	IconWebp string         `json:"icon_webp"`
+	World    string         `json:"world"`
 }
 
 func cellBoardToView(cell *view.CellBoard) *cellBoardView {
 	return &cellBoardView{
-		Id:    cell.Id,
-		Type:  cell.Type,
-		Icon:  cell.Icon,
-		World: cell.World,
+		Id:       cell.Id,
+		Type:     cell.Type,
+		Icon:     cell.Icon,
+		IconWebp: cell.IconWebp,
+		World:    cell.World,
 	}
 }
 

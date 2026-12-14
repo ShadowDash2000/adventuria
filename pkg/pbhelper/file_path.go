@@ -1,19 +1,28 @@
 package pbhelper
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 type FilePathOpts struct {
-	Thumb *FileThumb
+	Thumb   *FileThumb
+	Unknown map[string]string
 }
 
 func (f *FilePathOpts) build(path string) string {
 	path += "?"
 
+	var opts []string
 	if f.Thumb != nil {
-		path += f.Thumb.build()
+		opts = append(opts, f.Thumb.build())
 	}
 
-	return path
+	for k, v := range f.Unknown {
+		opts = append(opts, fmt.Sprintf("%s=%s", k, v))
+	}
+
+	return path + strings.Join(opts, "&")
 }
 
 type FileThumb struct {

@@ -10,6 +10,7 @@ type cellDetailedView struct {
 	Type                model.CellType `json:"type"`
 	Name                string         `json:"name"`
 	Icon                string         `json:"icon"`
+	IconWebp            string         `json:"icon_webp"`
 	Color               string         `json:"color"`
 	Description         string         `json:"description"`
 	Points              int            `json:"points"`
@@ -27,6 +28,7 @@ func cellDetailedToView(cell *view.CellDetailed) *cellDetailedView {
 		Type:                cell.Type,
 		Name:                cell.Name,
 		Icon:                cell.Icon,
+		IconWebp:            cell.IconWebp,
 		Color:               cell.Color,
 		Description:         cell.Description,
 		Points:              cell.Points,

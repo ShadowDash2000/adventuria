@@ -44,6 +44,7 @@ func (g *Game) init(ctx context.Context, pb core.App) (*Registry, error) {
 	g.playersLocker = registry.PlayersLocker()
 	g.playerFactory = registry.PlayerFactory()
 	g.playerActions = registry.PlayerActions()
+	g.webp = registry.WebP()
 
 	customCells.RegisterCells(
 		registry.ActivityFilters(),

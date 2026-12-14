@@ -28,6 +28,15 @@ func (c *cellBoardRow) toCellBoard() *view.CellBoard {
 				Height: 0,
 			},
 		}),
+		IconWebp: pbhelper.BuildFilePath(schema.CollectionCells, c.Id, c.Icon, pbhelper.FilePathOpts{
+			Thumb: &pbhelper.FileThumb{
+				Width:  640,
+				Height: 0,
+			},
+			Unknown: map[string]string{
+				"webp": "",
+			},
+		}),
 		World: c.World,
 	}
 }

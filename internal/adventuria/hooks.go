@@ -10,6 +10,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"path"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -149,6 +150,26 @@ func (g *Game) bindHooks(ctxGlobal context.Context, pb core.App) {
 		if err != nil {
 			return err
 		}
+
+		return e.Next()
+	})
+
+	pb.OnFileDownloadRequest().BindFunc(func(e *core.FileDownloadRequestEvent) error {
+		if !e.Request.URL.Query().Has("webp") {
+			return e.Next()
+		}
+
+		if e.Record.Collection().Name != schema.CollectionCells || e.FileField.Name != schema.CellSchema.Icon {
+			return e.Next()
+		}
+
+		webpPath, err := g.webp.GetOrCreate(e.Request.Context(), e.ServedPath)
+		if err != nil {
+			return err
+		}
+
+		e.ServedPath = webpPath
+		e.ServedName = path.Base(webpPath)
 
 		return e.Next()
 	})

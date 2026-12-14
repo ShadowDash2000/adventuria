@@ -19,6 +19,7 @@ import (
 	"adventuria/internal/adventuria/players"
 	"adventuria/internal/adventuria/scope"
 	"adventuria/internal/adventuria/settings"
+	"adventuria/internal/adventuria/webp"
 	worldsService "adventuria/internal/adventuria/worlds/service"
 	"adventuria/pkg/event"
 	"adventuria/pkg/locker"
@@ -48,6 +49,7 @@ type Game struct {
 	playersLocker    *locker.Locker[string]
 	playerFactory    *player.Factory
 	playerActions    *player_actions.PlayerActions
+	webp             *webp.WebP
 
 	onKillParserEvent *event.Hook[*onKillParserEvent]
 }
