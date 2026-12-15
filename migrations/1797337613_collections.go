@@ -1066,13 +1066,16 @@ func init() {
 					}
 				],
 				"id": "pbc_2484833797",
-				"indexes": [],
-				"listRule": "",
+				"indexes": [
+					"CREATE INDEX ` + "`" + `idx_actions_created_id_desc` + "`" + ` ON ` + "`" + `actions` + "`" + ` (` + "`" + `created` + "`" + ` DESC, ` + "`" + `id` + "`" + ` DESC)",
+					"CREATE INDEX ` + "`" + `idx_actions_player_created_id_desc` + "`" + ` ON ` + "`" + `actions` + "`" + ` (\n  ` + "`" + `player` + "`" + `,\n  ` + "`" + `created` + "`" + ` DESC,\n  ` + "`" + `id` + "`" + ` DESC\n)"
+				],
+				"listRule": null,
 				"name": "actions",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -1398,12 +1401,12 @@ func init() {
 				"indexes": [
 					"CREATE UNIQUE INDEX ` + "`" + `idx_FtG3MH65DJ` + "`" + ` ON ` + "`" + `cells` + "`" + ` (` + "`" + `name` + "`" + `)"
 				],
-				"listRule": "",
+				"listRule": null,
 				"name": "cells",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -1511,12 +1514,12 @@ func init() {
 				],
 				"id": "pbc_3573984430",
 				"indexes": [],
-				"listRule": "",
+				"listRule": null,
 				"name": "inventory",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -1736,12 +1739,12 @@ func init() {
 				],
 				"id": "pbc_710432678",
 				"indexes": [],
-				"listRule": "",
+				"listRule": null,
 				"name": "items",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -1826,12 +1829,12 @@ func init() {
 				],
 				"id": "pbc_3646440256",
 				"indexes": [],
-				"listRule": "",
+				"listRule": null,
 				"name": "effects",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -2428,12 +2431,12 @@ func init() {
 				"indexes": [
 					"CREATE UNIQUE INDEX ` + "`" + `idx_zjPBSkDWUI` + "`" + ` ON ` + "`" + `platforms` + "`" + ` (` + "`" + `id_db` + "`" + `)"
 				],
-				"listRule": "",
+				"listRule": null,
 				"name": "platforms",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -2752,12 +2755,12 @@ func init() {
 					"CREATE INDEX ` + "`" + `idx_sNTdwFXX4C` + "`" + ` ON ` + "`" + `activities` + "`" + ` (\n  ` + "`" + `type` + "`" + `,\n  ` + "`" + `game_type` + "`" + `\n)",
 					"CREATE INDEX ` + "`" + `idx_vxDlOp4Aaf` + "`" + ` ON ` + "`" + `activities` + "`" + ` (` + "`" + `type` + "`" + `)"
 				],
-				"listRule": "",
+				"listRule": null,
 				"name": "activities",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -2848,12 +2851,12 @@ func init() {
 				"indexes": [
 					"CREATE UNIQUE INDEX ` + "`" + `idx_vbAmX65ekn` + "`" + ` ON ` + "`" + `companies` + "`" + ` (` + "`" + `id_db` + "`" + `)"
 				],
-				"listRule": "",
+				"listRule": null,
 				"name": "companies",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -2878,7 +2881,7 @@ func init() {
 						"autogeneratePattern": "",
 						"help": "",
 						"hidden": false,
-						"id": "_clone_OE2V",
+						"id": "_clone_R7ts",
 						"max": 0,
 						"min": 0,
 						"name": "name",
@@ -2892,7 +2895,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_kLLu",
+						"id": "_clone_e2fY",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_id",
@@ -2905,7 +2908,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_35XB",
+						"id": "_clone_5Jyx",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_price",
@@ -3015,12 +3018,12 @@ func init() {
 				"indexes": [
 					"CREATE UNIQUE INDEX ` + "`" + `idx_ZAHaMijIkp` + "`" + ` ON ` + "`" + `genres` + "`" + ` (` + "`" + `id_db` + "`" + `)"
 				],
-				"listRule": "",
+				"listRule": null,
 				"name": "genres",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -3111,12 +3114,12 @@ func init() {
 				"indexes": [
 					"CREATE UNIQUE INDEX ` + "`" + `idx_GcaAaPS94H` + "`" + ` ON ` + "`" + `tags` + "`" + ` (` + "`" + `id_db` + "`" + `)"
 				],
-				"listRule": "",
+				"listRule": null,
 				"name": "tags",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -3141,7 +3144,7 @@ func init() {
 						"autogeneratePattern": "",
 						"help": "",
 						"hidden": false,
-						"id": "_clone_R6ux",
+						"id": "_clone_Qd2W",
 						"max": 0,
 						"min": 0,
 						"name": "name",
@@ -3155,7 +3158,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_1bAJ",
+						"id": "_clone_fhf5",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_id",
@@ -3168,7 +3171,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_zXd4",
+						"id": "_clone_UVNR",
 						"max": null,
 						"min": 0,
 						"name": "hltb_id",
@@ -3181,7 +3184,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_P96E",
+						"id": "_clone_WFmg",
 						"max": null,
 						"min": 0,
 						"name": "hltb_campaign_time",
@@ -3474,12 +3477,12 @@ func init() {
 				],
 				"id": "pbc_3123535012",
 				"indexes": [],
-				"listRule": "",
+				"listRule": null,
 				"name": "activity_filter",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -3504,7 +3507,7 @@ func init() {
 						"autogeneratePattern": "",
 						"help": "",
 						"hidden": false,
-						"id": "_clone_VoSE",
+						"id": "_clone_v3Bo",
 						"max": 0,
 						"min": 0,
 						"name": "name",
@@ -3518,7 +3521,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_KbtA",
+						"id": "_clone_4z3M",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_id",
@@ -3531,7 +3534,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_zjes",
+						"id": "_clone_jNoC",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_price",
@@ -3575,7 +3578,7 @@ func init() {
 						"autogeneratePattern": "",
 						"help": "",
 						"hidden": false,
-						"id": "_clone_QjmU",
+						"id": "_clone_uhbf",
 						"max": 0,
 						"min": 0,
 						"name": "name",
@@ -3589,7 +3592,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_YOAb",
+						"id": "_clone_Drlq",
 						"max": null,
 						"min": 0,
 						"name": "steam_app_id",
@@ -3602,7 +3605,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_WoN6",
+						"id": "_clone_XOaK",
 						"max": null,
 						"min": 0,
 						"name": "hltb_id",
@@ -3615,7 +3618,7 @@ func init() {
 					{
 						"help": "",
 						"hidden": false,
-						"id": "_clone_OPM6",
+						"id": "_clone_MzXj",
 						"max": null,
 						"min": 0,
 						"name": "hltb_campaign_time",
@@ -4103,12 +4106,12 @@ func init() {
 				"indexes": [
 					"CREATE UNIQUE INDEX ` + "`" + `idx_jnDRG53LwZ` + "`" + ` ON ` + "`" + `themes` + "`" + ` (` + "`" + `id_db` + "`" + `)"
 				],
-				"listRule": "",
+				"listRule": null,
 				"name": "themes",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -4199,12 +4202,12 @@ func init() {
 				"indexes": [
 					"CREATE UNIQUE INDEX ` + "`" + `idx_6imnUib349` + "`" + ` ON ` + "`" + `game_types` + "`" + ` (` + "`" + `id_db` + "`" + `)"
 				],
-				"listRule": "",
+				"listRule": null,
 				"name": "game_types",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -4748,7 +4751,7 @@ func init() {
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -5077,12 +5080,12 @@ func init() {
 				"indexes": [
 					"CREATE UNIQUE INDEX ` + "`" + `idx_6n4c2hk6yv` + "`" + ` ON ` + "`" + `players_progress` + "`" + ` (\n  ` + "`" + `player` + "`" + `,\n  ` + "`" + `season` + "`" + `\n)"
 				],
-				"listRule": "",
+				"listRule": null,
 				"name": "players_progress",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -5217,12 +5220,12 @@ func init() {
 				],
 				"id": "pbc_3287471486",
 				"indexes": [],
-				"listRule": "",
+				"listRule": null,
 				"name": "worlds",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -5310,7 +5313,7 @@ func init() {
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -5591,12 +5594,12 @@ func init() {
 				"indexes": [
 					"CREATE UNIQUE INDEX ` + "`" + `idx_p0197fukvo` + "`" + ` ON ` + "`" + `player_stats` + "`" + ` (\n  ` + "`" + `player` + "`" + `,\n  ` + "`" + `season` + "`" + `\n)"
 				],
-				"listRule": "",
+				"listRule": null,
 				"name": "player_stats",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -5681,12 +5684,12 @@ func init() {
 				],
 				"id": "pbc_1866794342",
 				"indexes": [],
-				"listRule": "",
+				"listRule": null,
 				"name": "action_events",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -5900,12 +5903,12 @@ func init() {
 				],
 				"id": "pbc_4243604864",
 				"indexes": [],
-				"listRule": "",
+				"listRule": null,
 				"name": "npcs",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -5974,7 +5977,7 @@ func init() {
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
@@ -6086,12 +6089,12 @@ func init() {
 				],
 				"id": "pbc_632552677",
 				"indexes": [],
-				"listRule": "",
+				"listRule": null,
 				"name": "player_events",
 				"system": false,
 				"type": "base",
 				"updateRule": null,
-				"viewRule": ""
+				"viewRule": null
 			},
 			{
 				"createRule": null,
