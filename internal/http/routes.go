@@ -9,6 +9,7 @@ import (
 	"adventuria/internal/http/debug"
 	"adventuria/internal/http/event_stats"
 	"adventuria/internal/http/game_state"
+	"adventuria/internal/http/genres"
 	"adventuria/internal/http/inventory"
 	"adventuria/internal/http/leaderboard"
 	"adventuria/internal/http/response"
@@ -22,21 +23,22 @@ import (
 
 func Route(game *adventuria.Game, registry *adventuria.Registry, router *router.Router[*core.RequestEvent]) {
 	handlers := New(game, registry.Settings())
-	completedActivities := completed_activities.NewHandler(registry.CompletedActivities())
-	eventStats := event_stats.NewHandler(registry.EventStats())
-	updateReview := update_review.NewHandler(registry.Reviews())
-	gameState := game_state.NewHandler(
+	completedActivitiesHandler := completed_activities.NewHandler(registry.CompletedActivities())
+	eventStatsHandler := event_stats.NewHandler(registry.EventStats())
+	updateReviewHandler := update_review.NewHandler(registry.Reviews())
+	gameStateHandler := game_state.NewHandler(
 		registry.Settings(),
 		registry.PlayerInfo(),
 		registry.PlayerProgress(),
 		registry.Actors(),
 		registry.NPCs(),
 	)
-	debug := debug.NewHandler(game)
-	inventory := inventory.NewHandler(registry.Settings(), registry.Inventories())
-	cells := cells.NewHandler(registry.CellsView(), registry.WorldsView())
-	leaderboard := leaderboard.NewHandler(registry.PlayerProgressView())
-	actions := actions.NewHandler(registry.ActionsView())
+	debugHandler := debug.NewHandler(game)
+	inventoryHandler := inventory.NewHandler(registry.Settings(), registry.Inventories())
+	cellsHandler := cells.NewHandler(registry.CellsView(), registry.WorldsView())
+	leaderboardHandler := leaderboard.NewHandler(registry.PlayerProgressView())
+	actionsHandler := actions.NewHandler(registry.ActionsView())
+	genresHandler := genres.NewHandler(registry.GenresView())
 
 	g := router.Group("/api")
 	g.BindFunc(func(e *core.RequestEvent) error {
@@ -50,18 +52,19 @@ func Route(game *adventuria.Game, registry *adventuria.Registry, router *router.
 		return e.Next()
 	})
 
-	g.GET("/event-stats", eventStats.EventStats)
+	g.GET("/event-stats", eventStatsHandler.EventStats)
 	g.GET("/current-season", handlers.CurrentSeason)
 	g.GET("/event-ended", handlers.IsEventEnded)
-	g.GET("/completed-activities", completedActivities.GetCompletedActivitiesByCellID)
-	g.GET("/game-state", gameState.GetGameState)
-	g.GET("/active-actors-list", gameState.GetActiveActorsList)
-	g.GET("/active-actors", gameState.GetActiveActors)
-	g.GET("/inventory", inventory.GetInventoryByPlayerID)
-	g.GET("/cell", cells.GetDetailedByID)
-	g.GET("/cells-board", cells.GetAllBoard)
-	g.GET("/leaderboard", leaderboard.GetLeaderboard)
-	g.GET("/actions", actions.GetActions)
+	g.GET("/completed-activities", completedActivitiesHandler.GetCompletedActivitiesByCellID)
+	g.GET("/game-state", gameStateHandler.GetGameState)
+	g.GET("/active-actors-list", gameStateHandler.GetActiveActorsList)
+	g.GET("/active-actors", gameStateHandler.GetActiveActors)
+	g.GET("/inventory", inventoryHandler.GetInventoryByPlayerID)
+	g.GET("/cell", cellsHandler.GetDetailedByID)
+	g.GET("/cells-board", cellsHandler.GetAllBoard)
+	g.GET("/leaderboard", leaderboardHandler.GetLeaderboard)
+	g.GET("/actions", actionsHandler.GetActions)
+	g.GET("/genres", genresHandler.GetAllByName)
 
 	ga := g.Group("")
 	ga.Bind(apis.RequireAuth())
@@ -88,7 +91,7 @@ func Route(game *adventuria.Game, registry *adventuria.Registry, router *router.
 
 	gab.POST("/roll", handlers.RollHandler)
 
-	gab.POST("/update-review", updateReview.UpdateReviewByActionID)
+	gab.POST("/update-review", updateReviewHandler.UpdateReviewByActionID)
 	gab.GET("/available-actions", handlers.GetAvailableActions)
 	gab.GET("/action-view", handlers.GetActionView)
 
@@ -109,7 +112,7 @@ func Route(game *adventuria.Game, registry *adventuria.Registry, router *router.
 
 	gab.POST("/use-item", handlers.UseItemHandler)
 	gab.POST("/drop-item", handlers.DropItemHandler)
-	gab.POST("/effect-view", handlers.GetEffectView)
+	gab.GET("/effect-view", handlers.GetEffectView)
 
 	debugGroup := gab.Group("/debug")
 	debugGroup.BindFunc(func(e *core.RequestEvent) error {
@@ -124,6 +127,6 @@ func Route(game *adventuria.Game, registry *adventuria.Registry, router *router.
 		return e.Next()
 	})
 
-	debugGroup.POST("/move-to-cell-id", debug.MoveToCellID)
-	debugGroup.POST("/add-item", debug.AddItemByID)
+	debugGroup.POST("/move-to-cell-id", debugHandler.MoveToCellID)
+	debugGroup.POST("/add-item", debugHandler.AddItemByID)
 }

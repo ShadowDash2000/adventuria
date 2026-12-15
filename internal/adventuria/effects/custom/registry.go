@@ -41,7 +41,7 @@ import (
 	"adventuria/internal/adventuria/effects/custom/stay_on_cell_after_done"
 	"adventuria/internal/adventuria/effects/custom/teleport_to_closest_cell_by_type"
 	"adventuria/internal/adventuria/effects/custom/teleport_to_random_cell"
-	"adventuria/internal/adventuria/genres"
+	"adventuria/internal/adventuria/genres/service"
 	"adventuria/internal/adventuria/inventories"
 	itemsService "adventuria/internal/adventuria/items/service"
 	"adventuria/internal/adventuria/outboxes"
@@ -53,7 +53,7 @@ import (
 func RegisterEffects(
 	actions *actionsService.Actions,
 	cells *cellsService.Cells,
-	genres *genres.Genres,
+	genres *genresservice.Genres,
 	inventories *inventories.Inventories,
 	items *itemsService.Items,
 	activities *activities.Activities,

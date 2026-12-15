@@ -1,4 +1,4 @@
-package repository
+package genresrepository
 
 import (
 	"adventuria/internal/adventuria/model"

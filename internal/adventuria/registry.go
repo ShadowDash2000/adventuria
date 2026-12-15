@@ -44,8 +44,10 @@ import (
 	igdbRepo "adventuria/internal/adventuria/games/igdb/repository"
 	"adventuria/internal/adventuria/games/steam_spy"
 	steamSpyRepo "adventuria/internal/adventuria/games/steam_spy/repository"
-	"adventuria/internal/adventuria/genres"
-	genresRepo "adventuria/internal/adventuria/genres/repository"
+	"adventuria/internal/adventuria/genres/repository"
+	"adventuria/internal/adventuria/genres/repository/view"
+	"adventuria/internal/adventuria/genres/service"
+	"adventuria/internal/adventuria/genres/service/view"
 	"adventuria/internal/adventuria/inventories"
 	inventoriesRepo "adventuria/internal/adventuria/inventories/repository"
 	itemsRepo "adventuria/internal/adventuria/items/repository"
@@ -126,7 +128,8 @@ type Registry struct {
 	activityFiltersRepo     *activityFiltersRepo.Repository
 	itemsRepo               *itemsRepo.Repository
 	itemsViewRepo           *itemsViewRepo.Repository
-	genresRepo              *genresRepo.Repository
+	genresRepo              *genresrepository.Repository
+	genresViewRepo          *genresviewrepository.Repository
 	reviewsRepo             *reviewsRepo.Repository
 	reviewsFilesRepo        *reviewsStorageRepo.Repository
 	rollWheelRepo           *rollWheelRepo.Repository
@@ -183,7 +186,8 @@ type Registry struct {
 	itemsView            *itemsView.Items
 	board                *board.Board
 	boardNotify          *board.Notify
-	genres               *genres.Genres
+	genres               *genresservice.Genres
+	genresView           *genresview.Genres
 	reviews              *reviews.Reviews
 	reviewsFiles         *reviews_files.ReviewsFiles
 	outboxes             *outboxes.Outboxes
@@ -369,11 +373,18 @@ func (r *Registry) ItemsViewRepo() *itemsViewRepo.Repository {
 	return r.itemsViewRepo
 }
 
-func (r *Registry) GenresRepo() *genresRepo.Repository {
+func (r *Registry) GenresRepo() *genresrepository.Repository {
 	if r.genresRepo == nil {
-		r.genresRepo = genresRepo.NewRepository(r.pb)
+		r.genresRepo = genresrepository.NewRepository(r.pb)
 	}
 	return r.genresRepo
+}
+
+func (r *Registry) GenresViewRepo() *genresviewrepository.Repository {
+	if r.genresViewRepo == nil {
+		r.genresViewRepo = genresviewrepository.NewRepository(r.pb)
+	}
+	return r.genresViewRepo
 }
 
 func (r *Registry) ReviewsRepo() *reviewsRepo.Repository {
@@ -779,11 +790,18 @@ func (r *Registry) BoardNotify() *board.Notify {
 	return r.boardNotify
 }
 
-func (r *Registry) Genres() *genres.Genres {
+func (r *Registry) Genres() *genresservice.Genres {
 	if r.genres == nil {
-		r.genres = genres.NewGenres(r.GenresRepo())
+		r.genres = genresservice.NewGenres(r.GenresRepo())
 	}
 	return r.genres
+}
+
+func (r *Registry) GenresView() *genresview.Genres {
+	if r.genresView == nil {
+		r.genresView = genresview.NewGenres(r.GenresViewRepo())
+	}
+	return r.genresView
 }
 
 func (r *Registry) Reviews() *reviews.Reviews {

@@ -50,6 +50,7 @@ func NewDef(actions actionsService, genres genres, activities activities) effect
 	)
 }
 
+// CanUse TODO maybe we should check if there is no genre in current filter
 func (a *AddGameGenre) CanUse(ctx context.Context, actor *player.Actor) bool {
 	if !a.actions.CanDo(ctx, actor, actions.ActionTypeRollWheel) {
 		return false

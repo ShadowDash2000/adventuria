@@ -231,15 +231,9 @@ func (h *Handlers) GetAvailableActions(e *core.RequestEvent) error {
 }
 
 func (h *Handlers) GetEffectView(e *core.RequestEvent) error {
-	req := struct {
-		EffectId string `json:"effect_id"`
-	}{}
+	effectId := e.Request.URL.Query().Get("effectId")
 
-	if err := e.BindBody(&req); err != nil {
-		return response.Error(e, err)
-	}
-
-	res, err := h.game.GetEffectView(e.Request.Context(), e.Auth.Id, req.EffectId)
+	res, err := h.game.GetEffectView(e.Request.Context(), e.Auth.Id, effectId)
 	if err != nil {
 		return response.Error(e, err)
 	}

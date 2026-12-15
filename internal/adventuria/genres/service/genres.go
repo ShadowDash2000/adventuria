@@ -1,4 +1,4 @@
-package genres
+package genresservice
 
 import (
 	"adventuria/internal/adventuria/errs"
