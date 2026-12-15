@@ -12,6 +12,7 @@ import (
 
 type repository interface {
 	UpdateStreamStatusOrSkip(ctx context.Context, playerId string, status bool) (bool, error)
+	StreamStatusChangeNotify(ctx context.Context, playerId string, status bool)
 }
 
 type playerInfo interface {
@@ -68,7 +69,7 @@ func (s *StreamTracker) Start(ctx context.Context) error {
 	s.youtubePlayers = make(map[string]string, len(players))
 
 	s.client.OnStreamChange(func(e *streamlive.StreamChangeEvent) {
-		err := s.onStreamChange(e)
+		err := s.onStreamChange(ctx, e)
 		if err != nil {
 			s.logger.Error("Stream tracker stream change error", "error", err)
 		}
@@ -103,23 +104,20 @@ func (s *StreamTracker) Start(ctx context.Context) error {
 	return nil
 }
 
-func (s *StreamTracker) onStreamChange(e *streamlive.StreamChangeEvent) error {
+func (s *StreamTracker) onStreamChange(ctx context.Context, e *streamlive.StreamChangeEvent) error {
 	playerId, ok := s.playerIdForChannel(e.Channel)
 	if !ok {
 		return nil
 	}
 
-	ok, err := s.repository.UpdateStreamStatusOrSkip(context.Background(), playerId, e.Live)
+	changed, err := s.repository.UpdateStreamStatusOrSkip(ctx, playerId, e.Live)
 	if err != nil {
 		return err
 	}
 
-	/*if ok {
-		err = s.playerInfoNotify.NotifyChange(context.Background(), playerId)
-		if err != nil {
-			return err
-		}
-	}*/
+	if changed {
+		s.repository.StreamStatusChangeNotify(ctx, playerId, e.Live)
+	}
 
 	return nil
 }

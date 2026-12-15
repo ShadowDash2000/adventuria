@@ -2,8 +2,10 @@ package repository
 
 import (
 	"adventuria/internal/adventuria/schema"
+	"adventuria/pkg/pbrealtime"
 	"adventuria/pkg/pbtransaction"
 	"context"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -39,4 +41,19 @@ func (r *Repository) UpdateStreamStatusOrSkip(ctx context.Context, playerId stri
 	rowsAffected, _ := res.RowsAffected()
 
 	return rowsAffected > 0, nil
+}
+
+func (r *Repository) StreamStatusChangeNotify(ctx context.Context, playerId string, status bool) {
+	pbtransaction.AfterCommit(ctx, r.pb, func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 1*time.Minute)
+		defer cancel()
+
+		_ = pbrealtime.Notify(ctx, r.pb, "stream_status_change", struct {
+			PlayerId string `json:"player_id"`
+			Status   bool   `json:"status"`
+		}{
+			PlayerId: playerId,
+			Status:   status,
+		})
+	})
 }
