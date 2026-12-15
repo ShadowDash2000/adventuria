@@ -50,10 +50,10 @@ import (
 	"adventuria/internal/adventuria/genres/service/view"
 	"adventuria/internal/adventuria/inventories"
 	inventoriesRepo "adventuria/internal/adventuria/inventories/repository"
-	itemsRepo "adventuria/internal/adventuria/items/repository"
-	itemsViewRepo "adventuria/internal/adventuria/items/repository/view"
-	itemsService "adventuria/internal/adventuria/items/service"
-	itemsView "adventuria/internal/adventuria/items/service/view"
+	"adventuria/internal/adventuria/items/repository"
+	"adventuria/internal/adventuria/items/repository/view"
+	"adventuria/internal/adventuria/items/service"
+	"adventuria/internal/adventuria/items/service/view"
 	"adventuria/internal/adventuria/npcs"
 	"adventuria/internal/adventuria/npcs/behaviors"
 	npcsRepo "adventuria/internal/adventuria/npcs/repository"
@@ -126,8 +126,8 @@ type Registry struct {
 	effectsRepo             *effectsRepo.Repository
 	activitiesRepo          *activitiesRepo.Repository
 	activityFiltersRepo     *activityFiltersRepo.Repository
-	itemsRepo               *itemsRepo.Repository
-	itemsViewRepo           *itemsViewRepo.Repository
+	itemsRepo               *itemsrepository.Repository
+	itemsViewRepo           *itemsviewrepository.Repository
 	genresRepo              *genresrepository.Repository
 	genresViewRepo          *genresviewrepository.Repository
 	reviewsRepo             *reviewsRepo.Repository
@@ -182,8 +182,8 @@ type Registry struct {
 	inventoriesNotify    *inventories.Notify
 	activities           *activities.Activities
 	activityFilters      *activity_filters.ActivityFilters
-	items                *itemsService.Items
-	itemsView            *itemsView.Items
+	items                *itemsservice.Items
+	itemsView            *itemsview.Items
 	board                *board.Board
 	boardNotify          *board.Notify
 	genres               *genresservice.Genres
@@ -359,16 +359,16 @@ func (r *Registry) ActivityFiltersRepo() *activityFiltersRepo.Repository {
 	return r.activityFiltersRepo
 }
 
-func (r *Registry) ItemsRepo() *itemsRepo.Repository {
+func (r *Registry) ItemsRepo() *itemsrepository.Repository {
 	if r.itemsRepo == nil {
-		r.itemsRepo = itemsRepo.NewRepository(r.pb)
+		r.itemsRepo = itemsrepository.NewRepository(r.pb)
 	}
 	return r.itemsRepo
 }
 
-func (r *Registry) ItemsViewRepo() *itemsViewRepo.Repository {
+func (r *Registry) ItemsViewRepo() *itemsviewrepository.Repository {
 	if r.itemsViewRepo == nil {
-		r.itemsViewRepo = itemsViewRepo.NewRepository(r.pb)
+		r.itemsViewRepo = itemsviewrepository.NewRepository(r.pb)
 	}
 	return r.itemsViewRepo
 }
@@ -762,16 +762,16 @@ func (r *Registry) ActivityFilters() *activity_filters.ActivityFilters {
 	return r.activityFilters
 }
 
-func (r *Registry) Items() *itemsService.Items {
+func (r *Registry) Items() *itemsservice.Items {
 	if r.items == nil {
-		r.items = itemsService.NewItems(r.ItemsRepo())
+		r.items = itemsservice.NewItems(r.ItemsRepo())
 	}
 	return r.items
 }
 
-func (r *Registry) ItemsView() *itemsView.Items {
+func (r *Registry) ItemsView() *itemsview.Items {
 	if r.itemsView == nil {
-		r.itemsView = itemsView.NewItems(r.ItemsViewRepo())
+		r.itemsView = itemsview.NewItems(r.ItemsViewRepo())
 	}
 	return r.itemsView
 }

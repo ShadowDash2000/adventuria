@@ -1,4 +1,4 @@
-package service
+package itemsservice
 
 import (
 	"adventuria/internal/adventuria/items"

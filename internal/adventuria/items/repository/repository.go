@@ -1,16 +1,14 @@
-package repository
+package itemsrepository
 
 import (
 	"adventuria/internal/adventuria/errs"
 	"adventuria/internal/adventuria/items"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/schema"
-	"adventuria/pkg/pbhelper"
 	"adventuria/pkg/pbtransaction"
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -113,39 +111,4 @@ func (r *Repository) GetBySlug(ctx context.Context, slug string) (*model.Item, e
 	}
 
 	return RecordToItem(&record), nil
-}
-
-func buildQueryFromFilter(filter items.Filter, q *dbx.SelectQuery) {
-	if len(filter.Ids) > 0 {
-		q.AndWhere(dbx.In(
-			schema.ItemSchema.Id,
-			pbhelper.SliceToAny(filter.Ids)...,
-		))
-		return
-	}
-
-	if filter.ItemType != "" {
-		q.AndWhere(dbx.HashExp{
-			schema.ItemSchema.Type: filter.ItemType,
-		})
-	}
-
-	if filter.Disabled != nil {
-		q.AndWhere(dbx.HashExp{
-			schema.ItemSchema.Disabled: *filter.Disabled,
-		})
-	}
-
-	if filter.IsRollable != nil {
-		q.AndWhere(dbx.HashExp{
-			schema.ItemSchema.IsRollable: *filter.IsRollable,
-		})
-	}
-
-	if filter.PriceGreaterThan != nil {
-		q.AndWhere(dbx.NewExp(
-			fmt.Sprintf("%s > {:price_greater_than}", schema.ItemSchema.Price),
-			dbx.Params{"price_greater_than": *filter.PriceGreaterThan},
-		))
-	}
 }

@@ -14,14 +14,14 @@ import (
 	"adventuria/internal/adventuria/cells/custom/start"
 	"adventuria/internal/adventuria/cells/custom/teleport"
 	cellsService "adventuria/internal/adventuria/cells/service"
-	itemsService "adventuria/internal/adventuria/items/service"
+	"adventuria/internal/adventuria/items/service"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/player_actions"
 )
 
 func RegisterCells(
 	activityFilters *activity_filters.ActivityFilters,
-	items *itemsService.Items,
+	items *itemsservice.Items,
 	cellsService *cellsService.Cells,
 	actions *actionsService.Actions,
 	board *board.Board,

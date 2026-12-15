@@ -24,8 +24,8 @@ import (
 	"adventuria/internal/adventuria/board"
 	cellsSerivce "adventuria/internal/adventuria/cells/service"
 	"adventuria/internal/adventuria/inventories"
-	itemsService "adventuria/internal/adventuria/items/service"
-	itemsView "adventuria/internal/adventuria/items/service/view"
+	"adventuria/internal/adventuria/items/service"
+	"adventuria/internal/adventuria/items/service/view"
 	"adventuria/internal/adventuria/player_actions"
 	"adventuria/internal/adventuria/player_events"
 	playerProgressService "adventuria/internal/adventuria/player_progress/service"
@@ -41,8 +41,8 @@ func RegisterActions(
 	settings *settings.Settings,
 	board *board.Board,
 	actionsService *actionsService.Actions,
-	items *itemsService.Items,
-	itemsView *itemsView.Items,
+	items *itemsservice.Items,
+	itemsView *itemsview.Items,
 	inventories *inventories.Inventories,
 	rollWheelRepo *rollWheelRepo.Repository,
 	activities *activities.Activities,

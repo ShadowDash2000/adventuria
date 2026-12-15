@@ -4,7 +4,7 @@ import (
 	effectsRepo "adventuria/internal/adventuria/effects/repository"
 	"adventuria/internal/adventuria/errs"
 	inventoryModel "adventuria/internal/adventuria/inventories/model"
-	itemsRepo "adventuria/internal/adventuria/items/repository"
+	"adventuria/internal/adventuria/items/repository"
 	"adventuria/internal/adventuria/model"
 	"adventuria/internal/adventuria/schema"
 	"adventuria/pkg/pbhelper"
@@ -85,7 +85,7 @@ func (r *Repository) GetAllByPlayerID(ctx context.Context, playerId string) ([]*
 	items := make([]*model.InventoryItem, len(records))
 	for i, record := range records {
 		inventory := RecordToInventory(record)
-		item := itemsRepo.RecordToItem(record.ExpandedOne(schema.InventorySchema.Item))
+		item := itemsrepository.RecordToItem(record.ExpandedOne(schema.InventorySchema.Item))
 		items[i] = model.RestoreInventoryItem(inventory, item)
 	}
 
@@ -117,7 +117,7 @@ func (r *Repository) GetAllDetailedByPlayerID(ctx context.Context, playerId stri
 		inventory := RecordToInventory(inventoryRecord)
 
 		itemRecord := inventoryRecord.ExpandedOne(schema.InventorySchema.Item)
-		item := itemsRepo.RecordToItem(inventoryRecord.ExpandedOne(schema.InventorySchema.Item))
+		item := itemsrepository.RecordToItem(inventoryRecord.ExpandedOne(schema.InventorySchema.Item))
 
 		effects := effectsRepo.RecordsToEffects(itemRecord.ExpandedAll(schema.ItemSchema.Effects))
 
@@ -208,7 +208,7 @@ func (r *Repository) GetPlayerInventoryItemByID(ctx context.Context, playerId, i
 	}
 
 	inventory := RecordToInventory(&record)
-	item := itemsRepo.RecordToItem(record.ExpandedOne(schema.InventorySchema.Item))
+	item := itemsrepository.RecordToItem(record.ExpandedOne(schema.InventorySchema.Item))
 
 	return model.RestoreInventoryItem(inventory, item), nil
 }
@@ -242,7 +242,7 @@ func (r *Repository) GetPlayerInventoryItemWithEffectsByID(ctx context.Context, 
 	inventory := RecordToInventory(&inventoryRecord)
 
 	itemRecord := inventoryRecord.ExpandedOne(schema.InventorySchema.Item)
-	item := itemsRepo.RecordToItem(itemRecord)
+	item := itemsrepository.RecordToItem(itemRecord)
 
 	effects := effectsRepo.RecordsToEffects(itemRecord.ExpandedAll(schema.ItemSchema.Effects))
 
@@ -315,7 +315,7 @@ func (r *Repository) GetAllDroppableUsingSlotByPlayerID(ctx context.Context, pla
 	items := make([]*model.InventoryItem, len(records))
 	for i, record := range records {
 		inventory := RecordToInventory(record)
-		item := itemsRepo.RecordToItem(record.ExpandedOne(schema.InventorySchema.Item))
+		item := itemsrepository.RecordToItem(record.ExpandedOne(schema.InventorySchema.Item))
 		items[i] = model.RestoreInventoryItem(inventory, item)
 	}
 

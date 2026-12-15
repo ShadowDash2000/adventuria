@@ -11,6 +11,7 @@ import (
 	"adventuria/internal/http/game_state"
 	"adventuria/internal/http/genres"
 	"adventuria/internal/http/inventory"
+	"adventuria/internal/http/items"
 	"adventuria/internal/http/leaderboard"
 	"adventuria/internal/http/response"
 	"adventuria/internal/http/update_review"
@@ -39,6 +40,7 @@ func Route(game *adventuria.Game, registry *adventuria.Registry, router *router.
 	leaderboardHandler := leaderboard.NewHandler(registry.PlayerProgressView())
 	actionsHandler := actions.NewHandler(registry.ActionsView())
 	genresHandler := genres.NewHandler(registry.GenresView())
+	itemsHandler := items.NewHandler(registry.ItemsView())
 
 	g := router.Group("/api")
 	g.BindFunc(func(e *core.RequestEvent) error {
@@ -65,6 +67,8 @@ func Route(game *adventuria.Game, registry *adventuria.Registry, router *router.
 	g.GET("/leaderboard", leaderboardHandler.GetLeaderboard)
 	g.GET("/actions", actionsHandler.GetActions)
 	g.GET("/genres", genresHandler.GetAllByName)
+	g.GET("/glossary", itemsHandler.GetGlossary)
+	g.GET("/item/{id}", itemsHandler.GetByID)
 
 	ga := g.Group("")
 	ga.Bind(apis.RequireAuth())

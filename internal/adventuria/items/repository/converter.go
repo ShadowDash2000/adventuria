@@ -1,4 +1,4 @@
-package repository
+package itemsrepository
 
 import (
 	"adventuria/internal/adventuria/model"
